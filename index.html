@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>意图校准雷达 V5.1：日常搜索池 × 不可能三角图钉透视沙盘</title>
+  <title>意图校准雷达 V5.2：边框靶心书签 × 自由拆表与单页集中沙盘</title>
   <style>
     :root {
       /* 浅色软木/亚麻背景板色系 */
@@ -67,7 +67,7 @@
       flex-direction: column;
       width: 100vw;
       height: 100vh;
-      min-width: 1180px;
+      overflow: hidden;
     }
 
     /* ========== 1. 顶部情景栏 ========== */
@@ -224,36 +224,69 @@
       padding: 6px 18px 6px;
     }
 
-    /* 左侧：AI 靶心标签池（去掉 0123，点击角标可调整归属角） */
-    .targets-box {
-      width: 350px;
+    /* 左侧：模式切换与拆新表落区（靶心标签已下放到各十字图边框） */
+    .mode-deck-box {
+      width: clamp(232px, 18vw, 282px);
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 6px;
-      padding: 9px 12px;
-      background: rgba(255, 255, 255, 0.78);
+      gap: 7px;
+      padding: 9px 11px;
+      background: rgba(255, 255, 255, 0.80);
       border: 1px solid var(--border-soft);
       border-radius: 8px;
     }
 
-    .tb-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+    .mode-switch-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
     }
 
-    .tb-title {
-      font-size: 12.5px;
+    .btn-layout-mode {
+      padding: 6px 7px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-soft);
+      background: #ffffff;
+      font-size: 11.5px;
       font-weight: 700;
+      color: var(--ink-sec);
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.3;
+      transition: all 0.14s ease;
+    }
+
+    .btn-layout-mode:hover {
+      border-color: var(--ink);
       color: var(--ink);
     }
 
-    .tb-sub {
+    .btn-layout-mode.active {
+      background: #2b312e;
+      color: #ffffff;
+      border-color: #2b312e;
+    }
+
+    .new-board-dropzone {
+      padding: 7px 9px;
+      border: 1.5px dashed #8d8677;
+      border-radius: 6px;
+      background: #f7f5ee;
       font-size: 11.5px;
-      color: var(--ink-muted);
+      font-weight: 600;
+      color: var(--ink-sec);
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .new-board-dropzone:hover,
+    .new-board-dropzone.is-drop-target {
+      background: #dcfce7;
+      border-color: #15803d;
+      color: #14532d;
     }
 
     .tb-legend {
@@ -261,7 +294,6 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 4px;
       font-size: 11px;
       color: var(--ink-muted);
     }
@@ -272,32 +304,13 @@
       gap: 3px;
     }
 
-    .tags-cloud {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-content: flex-start;
-    }
-
-    .target-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 8px 3px 4px;
-      background: #ffffff;
-      border: 1px solid var(--border-soft);
-      border-radius: 999px;
-      font-size: 12px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-    }
-
     .corner-dot-btn {
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       padding: 0;
       border-radius: 50%;
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      font-size: 10px;
+      border: 1px solid rgba(0, 0, 0, 0.09);
+      font-size: 9.5px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -316,33 +329,16 @@
     .corner-B { background: #e0e7ff; color: #3730a3; }
     .corner-C { background: #dcfce7; color: #166534; }
 
-    .tp-text {
-      font-weight: 600;
-      cursor: text;
-    }
-
-    .tp-del {
-      border: none;
-      background: transparent;
-      color: var(--ink-muted);
-      cursor: pointer;
-      font-size: 13px;
-      line-height: 1;
-      padding: 0 2px;
-    }
-
-    .tp-del:hover {
-      color: #b91c1c;
-    }
-
     .btn-add-target {
-      padding: 3px 10px;
-      border-radius: 999px;
+      padding: 4px 8px;
+      border-radius: 5px;
       border: 1px dashed var(--border-strong);
-      background: rgba(255, 255, 255, 0.6);
-      font-size: 12px;
+      background: rgba(255, 255, 255, 0.72);
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
+      width: 100%;
+      text-align: center;
     }
 
     .btn-add-target:hover {
@@ -351,24 +347,24 @@
     }
 
     .tag-inline-input {
-      width: 128px;
+      width: 100%;
       border: none;
       border-bottom: 1.5px solid var(--ink);
       background: transparent;
       outline: none;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
     }
 
     /* 中间核心：不可能三角 + 图钉沙盘 */
     .triangle-stage-card {
       flex: 1;
-      min-width: 420px;
+      min-width: 340px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      padding: 6px 16px;
+      gap: 10px;
+      padding: 6px 14px;
       background: rgba(255, 255, 255, 0.82);
       border: 1px solid var(--border-soft);
       border-radius: 8px;
@@ -417,7 +413,7 @@
 
     /* 右侧：图钉选择器 + 实时三角比重读数 */
     .pin-controls-box {
-      width: 245px;
+      width: clamp(195px, 16vw, 245px);
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
@@ -678,11 +674,160 @@
       color: #ffffff;
     }
 
-    /* 十字象限主画布 */
-    .sbl-cross-stage {
-      position: relative;
+    /* 十字板主体行：左侧边框靶心书签条 + 右侧十字象限图 */
+    .sbl-body-row {
+      display: flex;
       width: 100%;
       height: calc(100% - 35px);
+    }
+
+    .sbl-tag-rail {
+      width: 178px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 7px 7px;
+      border-right: 1.5px dashed rgba(120, 115, 100, 0.36);
+      background: rgba(255, 255, 255, 0.46);
+      overflow-y: auto;
+      transition: background 0.15s ease, outline 0.15s ease;
+    }
+
+    .sticky-board-layer.is-focused-flat .sbl-tag-rail {
+      width: 192px;
+      padding: 9px 8px;
+      gap: 6px;
+    }
+
+    .sbl-tag-rail.is-drop-target {
+      background: #dcfce7;
+      outline: 2px dashed #15803d;
+      outline-offset: -3px;
+    }
+
+    .rail-head-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+
+    .border-tag-tab {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 5px;
+      border-radius: 6px 2px 2px 6px;
+      background: #ffffff;
+      border: 1.5px solid var(--border-soft);
+      border-right-width: 4px;
+      font-size: 11.5px;
+      cursor: grab;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .border-tag-tab:active {
+      cursor: grabbing;
+    }
+
+    .border-tag-tab.hit-full {
+      background: #f0fdf4;
+      border-right-color: #15803d;
+    }
+
+    .border-tag-tab.hit-part {
+      background: #fffbeb;
+      border-right-color: #d97706;
+    }
+
+    .border-tag-tab.hit-miss {
+      background: #fff5f5;
+      border-style: dashed;
+      border-color: #f87171;
+      border-right-width: 4px;
+      border-right-style: solid;
+      border-right-color: #dc2626;
+    }
+
+    .btt-hit-icon {
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .btt-text {
+      flex: 1;
+      min-width: 0;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.25;
+      cursor: text;
+      word-break: break-word;
+    }
+
+    .btt-move-btn,
+    .btt-del {
+      border: none;
+      background: rgba(0, 0, 0, 0.04);
+      color: var(--ink-sec);
+      border-radius: 3px;
+      width: 17px;
+      height: 17px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btt-move-btn:hover {
+      background: #15803d;
+      color: #ffffff;
+    }
+
+    .btt-del {
+      background: transparent;
+      color: var(--ink-muted);
+    }
+
+    .btt-del:hover {
+      color: #b91c1c;
+    }
+
+    .rail-suggest-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .btn-rail-suggest {
+      padding: 3px 6px;
+      border-radius: 4px;
+      border: 1px dotted var(--border-strong);
+      background: rgba(255, 255, 255, 0.8);
+      font-size: 11px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .btn-rail-suggest:hover {
+      background: #ffffff;
+      border-style: solid;
+    }
+
+    /* 十字象限主画布 */
+    .sbl-cross-stage {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      height: 100%;
       overflow: visible;
     }
 
@@ -803,9 +948,9 @@
       display: none;
     }
 
-    /* 形态 2：拉到最顶面完全展开态（完整大白话介绍 + 双列紧凑靶心点亮标签 + 衔接提示，确保零遮挡） */
+    /* 形态 2：拉到最顶面完全展开态（双列紧致芯片，控制在 ~156px 高以内确保 3 行零碰撞） */
     .sticky-note.lod-expanded {
-      width: 214px;
+      width: 222px;
       padding: 7px 9px 6px;
     }
 
@@ -887,19 +1032,22 @@
     }
 
     .note-lit-tags {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 3px;
     }
 
     .mini-lit-chip {
       font-size: 10.5px;
-      padding: 1px 5px;
+      padding: 1px 4px;
       border-radius: 3px;
       background: rgba(255, 255, 255, 0.78);
       border: 1px solid rgba(0, 0, 0, 0.13);
       color: var(--ink);
       font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .mini-lit-chip.is-strong {
@@ -929,7 +1077,7 @@
 
     /* ========== 3. 右侧：多项目组合靶心覆盖看板（单项目不打高低分，只看组合合体覆盖度） ========== */
     .combo-sidebar {
-      width: 336px;
+      width: clamp(276px, 20vw, 336px);
       flex-shrink: 0;
       background: var(--panel-bg);
       border-left: 1.5px solid var(--border-soft);
@@ -1104,7 +1252,7 @@
     <!-- 1. 顶部栏 -->
     <header class="topbar">
       <div class="topbar-left">
-        <span class="ver-badge">V5.1 透视便签沙盘</span>
+        <span class="ver-badge">V5.2 边框靶心沙盘</span>
         <div class="pool-switcher" id="poolSwitcher">
           <button type="button" class="pool-btn active" data-pool="search">🔍 日常搜索与信息掌握感</button>
           <button type="button" class="pool-btn" data-pool="memory">🧠 AI 长期记忆层</button>
@@ -1113,7 +1261,7 @@
         <span class="anchor-chip" id="scenarioAnchorChip"></span>
       </div>
       <div class="topbar-right">
-        <span class="archive-hint">Git 已存档 V4.2 / V5.0，可随时切换比对</span>
+        <span class="archive-hint">Git 已存档 V4.2 / V5.0 / V5.1，可放心调整</span>
         <button type="button" class="btn-top" id="btnResetDemo">重置当前场景</button>
       </div>
     </header>
@@ -1124,18 +1272,20 @@
     <!-- 2. 主工作区 -->
     <div class="main-layout">
       <div class="sandtable-column">
-        <!-- 2A. 上层战略指挥台：左靶心标签池（无0123） + 中不可能三角图钉盘 + 右图钉切换 -->
+        <!-- 2A. 上层战略指挥台：左布局模式与拆表区（标签已贴在下方各表左边框） + 中不可能三角图钉盘 -->
         <section class="command-deck">
-          <div class="targets-box">
+          <div class="mode-deck-box">
             <div>
-              <div class="tb-header">
-                <span class="tb-title">🎯 AI 靶心标签池</span>
-                <span class="tb-sub">点角标小圆点可切换三角拉向</span>
+              <div style="font-size:12px;font-weight:700;margin-bottom:5px;">🏷 边框靶心排布模式</div>
+              <div class="mode-switch-btns" id="modeSwitchBtns">
+                <button type="button" class="btn-layout-mode" id="btnModeSinglePage" title="把全部靶心集中回第1页，找单个集成方案凑合">📑 全部集中单页<br><span style="font-weight:400;font-size:10.5px;">(找单个集成凑合)</span></button>
+                <button type="button" class="btn-layout-mode active" id="btnModeSplitLayers" title="按未命中靶心自动拆出补位十字表，多层互补">🪜 按缺口拆多层<br><span style="font-weight:400;font-size:10.5px;">(多层互补命中)</span></button>
               </div>
-              <div class="tb-legend" id="targetsLegend"></div>
-              <div class="tags-cloud" id="tagsCloud" style="margin-top:6px;"></div>
             </div>
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;" id="addTagArea"></div>
+            <div class="new-board-dropzone" id="newBoardDropZone" title="把任意边框标签拖到这里，或点击把第1层未命中靶心拆到新十字表">
+              + 拖边框标签到此处 → 拆出新十字表
+            </div>
+            <div class="tb-legend" id="targetsLegend"></div>
           </div>
 
           <div class="triangle-stage-card">
@@ -1171,7 +1321,7 @@
           </aside>
 
           <div class="hoi-bottom-hint">
-            💡 <strong>试手感：</strong>① 拖动上方三角里的<strong>🟢绿图钉</strong>自动推荐便签组合；② 直接点选下方<strong>浅色便签</strong>反推图钉在三角里的真实落点；③ <strong>鼠标滚轮推拉</strong>（或点右侧层按钮）体验《钢四》式拉远看透视串线、拉到最上面完全展开便签。
+            💡 <strong>试手感：</strong>① 靶心已贴在每张十字表的<strong>左边框</strong>，点 <code>↳</code> 或拖拽标签可<strong>拆到新十字表单独命中</strong>；② 点左上角 <strong>📑全部集中单页</strong> 可把全部靶心聚到一页找“单个凑合”项目；③ <strong>滚轮推拉</strong>或拖三角图钉依然双向联动。
           </div>
 
           <div class="layers-stack" id="layersStack"></div>
@@ -1208,12 +1358,12 @@
           C: { id: "C", symbol: "▶", short: "▶ 深度沉淀",   title: "抽丝剥茧 · 沉淀掌控",   badgeClass: "corner-C", color: "#166534", x: 378, y: 162 }
         },
         defaultTargets: [
-          { text: "零折腾开箱即用",   corner: "A" },
-          { text: "无广告去营销噪音", corner: "A" },
-          { text: "跨平台破信息茧房", corner: "B" },
-          { text: "全网冷门原帖深搜", corner: "B" },
-          { text: "抽丝剥茧看脉络",   corner: "C" },
-          { text: "长期沉淀复盘掌控", corner: "C" }
+          { text: "零折腾开箱即用",   corner: "A", boardId: "board_1" },
+          { text: "无广告去营销噪音", corner: "A", boardId: "board_1" },
+          { text: "跨平台破信息茧房", corner: "B", boardId: "board_1" },
+          { text: "全网冷门原帖深搜", corner: "B", boardId: "board_1" },
+          { text: "抽丝剥茧看脉络",   corner: "C", boardId: "board_2" },
+          { text: "长期沉淀复盘掌控", corner: "C", boardId: "board_2" }
         ],
         suggestTargets: [
           { text: "关键词实时告警推送", corner: "B" },
@@ -1290,7 +1440,7 @@
           },
           "inoreader": {
             id: "inoreader", layerId: "layer_core", name: "Inoreader",
-            posX: 0.20, posY: 0.72, ease: 0.78,
+            posX: 0.28, posY: 0.74, ease: 0.78,
             intro: "老牌商业订阅器，零部署即用、关键词规则过滤与追踪极稳。",
             supply: {
               "零折腾开箱即用": 3, "跨平台破信息茧房": 2, "无广告去营销噪音": 2,
@@ -1460,11 +1610,11 @@
           C: { id: "C", symbol: "▶", short: "▶ 本地修剪", title: "本地白盒 · 可视化修剪", badgeClass: "corner-C", color: "#166534", x: 378, y: 162 }
         },
         defaultTargets: [
-          { text: "跨会话自动提炼记忆", corner: "A" },
-          { text: "多端MCP即插即用",    corner: "A" },
-          { text: "时序知识图谱推理",   corner: "B" },
-          { text: "可视化记忆审阅修剪", corner: "C" },
-          { text: "纯本地零云端依赖",   corner: "C" }
+          { text: "跨会话自动提炼记忆", corner: "A", boardId: "board_1" },
+          { text: "多端MCP即插即用",    corner: "A", boardId: "board_1" },
+          { text: "时序知识图谱推理",   corner: "B", boardId: "board_1" },
+          { text: "可视化记忆审阅修剪", corner: "C", boardId: "board_2" },
+          { text: "纯本地零云端依赖",   corner: "C", boardId: "board_2" }
         ],
         suggestTargets: [
           { text: "桌面与网页自动采集", corner: "C" },
@@ -1721,15 +1871,23 @@
       orange: { id: "orange", name: "橙图钉（对比方案）", short: "橙图钉", color: "#c2410c", light: "#ffedd5" }
     };
 
+    const BOARD_THEMES = [
+      { themeClass: "theme-core",    noteClass: "note-core",    shortTag: "第 1 层" },
+      { themeClass: "theme-prune",   noteClass: "note-prune",   shortTag: "第 2 层" },
+      { themeClass: "theme-capture", noteClass: "note-capture", shortTag: "第 3 层" }
+    ];
+
     const state = {
       poolId: "search",
-      targets: SCENARIO_POOLS.search.defaultTargets.map((t) => ({ ...t })),
-      editingTagIdx: -1,
-      addingTag: false,
+      nextTargetSeq: 1,
+      targets: [],
+      boards: [],
+      focusedBoardId: "board_1",
+      editingTargetId: null,
+      addingBoardId: null,
+      draggingTargetId: null,
 
-      visibleLayerIds: ["layer_core", "layer_prune"],
-      focusedLayerId: "layer_core",
-      // 0.0 = 高空透视沙盘总览；1.0 = 拉到最顶面完全铺平展开便签（默认 0.22 先看清上下透视串线全貌）
+      // 0.0 = 高空透视沙盘总览；1.0 = 拉到最顶面完全铺平展开便签
       camZoom: 0.22,
 
       activePinId: "green",
@@ -1747,6 +1905,200 @@
         }
       }
     };
+
+    function getBoardTargets(boardId) {
+      return state.targets.filter((t) => t.boardId === boardId);
+    }
+
+    // 动态决定每张十字表的候选便签集合：
+    // - 主表（第1层）始终放该领域核心底座全集（7个，锚点居正中）
+    // - 补位/拆出新表根据贴在该表边框上的靶心标签，从专精/扩展项目池中自动挑出最匹配的 6 张便签
+    function getBoardCandidates(board) {
+      const notesDb = getNotesDb();
+      const allNotes = Object.values(notesDb);
+      if (board.isPrimary) {
+        return allNotes.filter((n) => n.layerId === "layer_core");
+      }
+
+      const bTargets = getBoardTargets(board.id);
+      const usedByEarlierSecondary = new Set();
+      state.boards.forEach((ob) => {
+        if (!ob.isPrimary && ob.order < board.order) {
+          getBoardCandidates(ob).forEach((cn) => usedByEarlierSecondary.add(cn.id));
+        }
+      });
+
+      const specialists = allNotes.filter((n) => n.layerId !== "layer_core");
+      const scorePool = (arr) => arr
+        .map((n) => {
+          const totalSup = bTargets.reduce((s, tg) => s + getNoteSupplyForTag(n, tg.text), 0);
+          return { n, totalSup };
+        })
+        .sort((a, b) => b.totalSup - a.totalSup);
+
+      let ranked = scorePool(specialists.filter((n) => !usedByEarlierSecondary.has(n.id)));
+      if (ranked.length === 0 || ranked[0].totalSup === 0) {
+        ranked = scorePool(allNotes.filter((n) => n.layerId !== "layer_core"));
+      }
+      if (ranked.length === 0 || ranked[0].totalSup === 0) {
+        ranked = scorePool(allNotes);
+      }
+      return ranked.slice(0, 6).map((x) => x.n);
+    }
+
+    function getBoardSlotMeta(board) {
+      const layerDefs = getLayerDefs();
+      const theme = BOARD_THEMES[Math.min(board.order, BOARD_THEMES.length - 1)];
+      const bTargets = getBoardTargets(board.id);
+      if (board.isPrimary) {
+        const def0 = layerDefs[0];
+        return {
+          ...def0,
+          shortTag: theme.shortTag,
+          themeClass: theme.themeClass,
+          noteClass: theme.noteClass,
+          title: state.boards.length === 1
+            ? `${def0.title.split("（")[0]}（单页全靶心集中视图 · 找集成凑合）`
+            : def0.title
+        };
+      }
+      const def = layerDefs[Math.min(board.order, layerDefs.length - 1)];
+      const tagSummary = bTargets.map((t) => t.text).slice(0, 2).join(" / ");
+      return {
+        ...def,
+        shortTag: theme.shortTag,
+        themeClass: theme.themeClass,
+        noteClass: theme.noteClass,
+        title: bTargets.length > 0
+          ? `靶心补位表：${tagSummary}${bTargets.length > 2 ? " 等" : ""}`
+          : def.title
+      };
+    }
+
+    // 清理不含任何边框标签的非主表，并确保所有图钉绑定与各表候选同步
+    function reconcileBoardsAndPins() {
+      const notesDb = getNotesDb();
+      state.boards = state.boards.filter((b) => b.isPrimary || getBoardTargets(b.id).length > 0);
+      state.boards.sort((a, b) => a.order - b.order);
+      state.boards.forEach((b, idx) => { b.order = idx; });
+
+      if (!state.boards.some((b) => b.id === state.focusedBoardId)) {
+        state.focusedBoardId = state.boards[0]?.id || "board_1";
+      }
+
+      const boardCandSets = {};
+      state.boards.forEach((b) => {
+        boardCandSets[b.id] = getBoardCandidates(b);
+      });
+
+      ["green", "orange"].forEach((pid) => {
+        const p = state.pins[pid];
+        if (p.driveMode === "pin") {
+          p.noteIds = recommendNotesForWeights(p.weights);
+          return;
+        }
+        const nextIds = [];
+        state.boards.forEach((b) => {
+          const cands = boardCandSets[b.id];
+          const candIdSet = new Set(cands.map((c) => c.id));
+          const existing = p.noteIds.find((nid) => candIdSet.has(nid));
+          if (existing) {
+            nextIds.push(existing);
+          } else {
+            // 为新拆出来的表或刚换了标签的表自动挑出当前对本表靶心覆盖最高的那一张便签
+            const bTargets = getBoardTargets(b.id);
+            const sorted = [...cands].sort((a, c) => {
+              const sa = bTargets.reduce((s, tg) => s + getNoteSupplyForTag(a, tg.text), 0);
+              const sc = bTargets.reduce((s, tg) => s + getNoteSupplyForTag(c, tg.text), 0);
+              return sc - sa;
+            });
+            if (sorted[0]) nextIds.push(sorted[0].id);
+          }
+        });
+        p.noteIds = nextIds.filter((id) => Boolean(notesDb[id]));
+        p.weights = computeComboTriangleWeights(p.noteIds);
+      });
+    }
+
+    function moveTagToBoard(tagId, targetBoardId) {
+      const tg = state.targets.find((t) => t.id === tagId);
+      if (!tg || tg.boardId === targetBoardId) return;
+      tg.boardId = targetBoardId;
+      reconcileBoardsAndPins();
+      renderAll();
+    }
+
+    function splitTagToNewBoard(tagId) {
+      const tg = state.targets.find((t) => t.id === tagId);
+      if (!tg) return;
+      const curBoard = state.boards.find((b) => b.id === tg.boardId);
+      if (state.boards.length < 3) {
+        const nextIdx = state.boards.length;
+        const usedIds = new Set(state.boards.map((b) => b.id));
+        const nextId = ["board_1", "board_2", "board_3"].find((id) => !usedIds.has(id)) || `board_${nextIdx + 1}`;
+        if (curBoard && !curBoard.isPrimary && getBoardTargets(curBoard.id).length === 1) {
+          return;
+        }
+        state.boards.push({ id: nextId, order: nextIdx, isPrimary: false });
+        tg.boardId = nextId;
+        reconcileBoardsAndPins();
+        if (state.camZoom >= 0.58) {
+          state.camZoom = 0.22;
+          state.focusedBoardId = "board_1";
+          camZoomSlider.value = "22";
+          appRoot.classList.remove("is-closeup");
+          camModeBadge.textContent = "高空透视沙盘";
+        }
+        renderAll();
+        animateStringsDuringTransition(380);
+        return;
+      }
+      const nextBoard = state.boards.find((b) => b.id !== tg.boardId && !b.isPrimary) || state.boards[1];
+      if (nextBoard) moveTagToBoard(tagId, nextBoard.id);
+    }
+
+    function concentrateAllTagsToOnePage() {
+      state.targets.forEach((tg) => { tg.boardId = "board_1"; });
+      state.boards = state.boards.filter((b) => b.isPrimary);
+      state.focusedBoardId = "board_1";
+      reconcileBoardsAndPins();
+      state.camZoom = 1.0;
+      camZoomSlider.value = "100";
+      appRoot.classList.add("is-closeup");
+      camModeBadge.textContent = "顶面完全展开";
+      renderAll();
+      animateStringsDuringTransition(380);
+    }
+
+    function autoSplitByMissedTags() {
+      const pool = getActivePool();
+      const notesDb = getNotesDb();
+      const activePin = state.pins[state.activePinId];
+      const primaryNote = notesDb[activePin.noteIds[0]] || notesDb[pool.defaultGreenNotes[0]];
+
+      let toSplit = state.targets.filter((tg) => getNoteSupplyForTag(primaryNote, tg.text) < 2);
+      if (toSplit.length === 0) {
+        const defB2 = new Set(pool.defaultTargets.filter((dt) => dt.boardId === "board_2").map((dt) => dt.text));
+        toSplit = state.targets.filter((tg) => defB2.has(tg.text));
+      }
+      if (toSplit.length === 0 && state.targets.length >= 3) {
+        toSplit = state.targets.slice(-2);
+      }
+
+      if (!state.boards.some((b) => b.id === "board_2")) {
+        state.boards.push({ id: "board_2", order: 1, isPrimary: false });
+      }
+      state.targets.forEach((tg) => { tg.boardId = "board_1"; });
+      toSplit.forEach((tg) => { tg.boardId = "board_2"; });
+      reconcileBoardsAndPins();
+      state.camZoom = 0.22;
+      state.focusedBoardId = "board_1";
+      camZoomSlider.value = "22";
+      appRoot.classList.remove("is-closeup");
+      camModeBadge.textContent = "高空透视沙盘";
+      renderAll();
+      animateStringsDuringTransition(380);
+    }
 
     function clamp(v, min, max) {
       return Math.max(min, Math.min(max, v));
@@ -1831,32 +2183,29 @@
       };
     }
 
-    // 正向联动：当用户在三角里拖动图钉扎到 (wA, wB, wC) 时，从当前可见层里挑出重心最契合且衔接顺畅的 1~2 张便签组合！
+    // 正向联动：当用户在三角里拖动图钉扎到 (wA, wB, wC) 时，从当前激活的每张十字表中挑出重心最契合的便签组合（单页模式只挑1张！）
     function recommendNotesForWeights(weights) {
       const notesDb = getNotesDb();
       const pool = getActivePool();
-      const allNotes = Object.values(notesDb);
-      const coreNotes = allNotes.filter((n) => n.layerId === "layer_core");
-      const pruneVisible = state.visibleLayerIds.includes("layer_prune");
-      const pruneNotes = pruneVisible ? allNotes.filter((n) => n.layerId === "layer_prune") : [];
-      const capVisible = state.visibleLayerIds.includes("layer_capture");
-      const capNotes = capVisible ? allNotes.filter((n) => n.layerId === "layer_capture") : [];
+      const perBoardLists = state.boards.map((b) => getBoardCandidates(b).map((n) => n.id)).filter((arr) => arr.length > 0);
+      if (perBoardLists.length === 0) return [pool.defaultGreenNotes[0]];
 
-      const candidates = [];
-      coreNotes.forEach((cn) => {
-        candidates.push([cn.id]);
-        pruneNotes.forEach((pn) => {
-          candidates.push([cn.id, pn.id]);
+      // 笛卡尔积生成当前各层组合（1张表=单项目直出；2张表=双表组合；3张表=三表组合）
+      let combos = [[]];
+      perBoardLists.forEach((idList) => {
+        const next = [];
+        combos.forEach((prefix) => {
+          idList.forEach((nid) => {
+            next.push([...prefix, nid]);
+          });
         });
-        if (capNotes.length > 0 && (weights.B > 0.42 || weights.C > 0.42)) {
-          capNotes.forEach((kn) => candidates.push([cn.id, kn.id]));
-        }
+        combos = next;
       });
 
-      let bestCombo = [pool.defaultGreenNotes[0]];
+      let bestCombo = combos[0] || [pool.defaultGreenNotes[0]];
       let bestScore = -Infinity;
 
-      candidates.forEach((combo) => {
+      combos.forEach((combo) => {
         const cw = computeComboTriangleWeights(combo);
         const dist = Math.hypot(cw.A - weights.A, cw.B - weights.B, cw.C - weights.C);
 
@@ -1867,16 +2216,14 @@
         });
 
         let linkBonus = 0;
-        if (combo.length === 2) {
-          const lk = getLinkInfo(combo[0], combo[1]);
-          if (lk.mode === "mcp" || lk.mode === "api") linkBonus = 0.14;
-          else if (lk.mode === "semi") linkBonus = 0.06;
-          else if (lk.mode === "manual") linkBonus = -0.04;
-          else linkBonus = -0.20;
-          if (weights.A > 0.62) linkBonus -= 0.16;
-        } else if (weights.C > 0.28) {
-          linkBonus -= 0.08;
+        for (let i = 0; i < combo.length - 1; i++) {
+          const lk = getLinkInfo(combo[i], combo[i + 1]);
+          if (lk.mode === "mcp" || lk.mode === "api") linkBonus += 0.12;
+          else if (lk.mode === "semi") linkBonus += 0.05;
+          else if (lk.mode === "manual") linkBonus -= 0.04;
+          else linkBonus -= 0.18;
         }
+        if (combo.length >= 2 && weights.A > 0.65) linkBonus -= 0.12;
 
         const score = weightedCov * 1.15 - dist * 1.65 + linkBonus;
         if (score > bestScore) {
@@ -1920,8 +2267,7 @@
     // =========================================================================
     // 5. 便签固定坐标防重叠排布（预计算每层无重叠固定位置，永不乱跳）
     // =========================================================================
-    function computeFixedBoardPositions(layerId, boardW, boardH, cardW, cardH) {
-      const notes = Object.values(getNotesDb()).filter((n) => n.layerId === layerId);
+    function computeFixedBoardPositions(notes, boardW, boardH, cardW, cardH) {
       const padX = cardW / 2 + 14;
       const padY = cardH / 2 + 16;
       const cx = boardW / 2;
@@ -1979,11 +2325,12 @@
     }
 
     // =========================================================================
-    // 6. 渲染上层：靶心标签池 + 不可能三角 SVG 与可拖拽图钉
+    // 6. 渲染上层：左上模式切换与拆表落区 + 不可能三角 SVG 与可拖拽图钉
     // =========================================================================
     const targetsLegendEl = document.getElementById("targetsLegend");
-    const tagsCloudEl = document.getElementById("tagsCloud");
-    const addTagAreaEl = document.getElementById("addTagArea");
+    const btnModeSinglePage = document.getElementById("btnModeSinglePage");
+    const btnModeSplitLayers = document.getElementById("btnModeSplitLayers");
+    const newBoardDropZone = document.getElementById("newBoardDropZone");
     const triangleSvg = document.getElementById("triangleSvg");
     const pinSwitcherEl = document.getElementById("pinSwitcher");
     const pinWeightsReadoutEl = document.getElementById("pinWeightsReadout");
@@ -2007,147 +2354,55 @@
       });
     }
 
-    function renderTargetsPool() {
+    function renderModeDeck() {
       const triCorners = getTriCorners();
-      const pool = getActivePool();
+      const isSinglePage = state.boards.length === 1;
+      btnModeSinglePage.classList.toggle("active", isSinglePage);
+      btnModeSplitLayers.classList.toggle("active", !isSinglePage);
+
+      if (state.boards.length >= 3) {
+        newBoardDropZone.textContent = "已达 3 层上限 · 可在左边框间互拖或点 ↰ 合回第1层";
+      } else {
+        newBoardDropZone.textContent = "+ 拖边框标签到此处 → 拆出新十字表（或点此拆分未命中项）";
+      }
 
       targetsLegendEl.innerHTML = ["A", "B", "C"].map((cid) => {
         const c = triCorners[cid];
         return `<span class="tb-legend-item"><span class="corner-dot-btn ${c.badgeClass}" style="width:15px;height:15px;font-size:9px;cursor:default;">${c.symbol}</span><span>${escapeHtml(c.short.replace(/^[▲◀▶]\s*/, ""))}</span></span>`;
       }).join("");
-
-      tagsCloudEl.innerHTML = "";
-      const orderCycle = { A: "B", B: "C", C: "A" };
-
-      state.targets.forEach((tg, idx) => {
-        const pill = document.createElement("div");
-        pill.className = "target-pill";
-
-        if (state.editingTagIdx === idx) {
-          const inp = document.createElement("input");
-          inp.type = "text";
-          inp.className = "tag-inline-input";
-          inp.value = tg.text;
-          let done = false;
-          const finish = () => {
-            if (done) return;
-            done = true;
-            const v = inp.value.trim();
-            state.editingTagIdx = -1;
-            if (!v) state.targets.splice(idx, 1);
-            else tg.text = v;
-            syncPinsAfterTargetsChange();
-            renderAll();
-          };
-          inp.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") finish();
-            else if (e.key === "Escape") { done = true; state.editingTagIdx = -1; renderTargetsPool(); }
-          });
-          inp.addEventListener("blur", finish);
-          pill.appendChild(inp);
-          tagsCloudEl.appendChild(pill);
-          requestAnimationFrame(() => { inp.focus(); inp.select(); });
-          return;
-        }
-
-        const cMeta = triCorners[tg.corner];
-        const cBtn = document.createElement("button");
-        cBtn.type = "button";
-        cBtn.className = `corner-dot-btn ${cMeta.badgeClass}`;
-        cBtn.title = `当前拉向：【${cMeta.short}】— 点击切换三角归属角`;
-        cBtn.textContent = cMeta.symbol;
-        cBtn.addEventListener("click", () => {
-          tg.corner = orderCycle[tg.corner];
-          syncPinsAfterTargetsChange();
-          renderAll();
-        });
-        pill.appendChild(cBtn);
-
-        const txt = document.createElement("span");
-        txt.className = "tp-text";
-        txt.textContent = tg.text;
-        txt.addEventListener("click", () => {
-          state.editingTagIdx = idx;
-          renderTargetsPool();
-        });
-        pill.appendChild(txt);
-
-        if (state.targets.length > 2) {
-          const del = document.createElement("button");
-          del.type = "button";
-          del.className = "tp-del";
-          del.textContent = "×";
-          del.addEventListener("click", () => {
-            state.targets.splice(idx, 1);
-            syncPinsAfterTargetsChange();
-            renderAll();
-          });
-          pill.appendChild(del);
-        }
-
-        tagsCloudEl.appendChild(pill);
-      });
-
-      addTagAreaEl.innerHTML = "";
-      if (state.addingTag) {
-        const inp = document.createElement("input");
-        inp.type = "text";
-        inp.className = "tag-inline-input";
-        inp.placeholder = "输入新靶心回车…";
-        let committed = false;
-        const commit = (val) => {
-          if (committed) return;
-          committed = true;
-          const text = (val !== undefined ? val : inp.value).trim();
-          state.addingTag = false;
-          if (text && !state.targets.some((t) => t.text === text)) {
-            const corner = classifyTagCorner(text);
-            state.targets.push({ text, corner });
-            if ((text.includes("采集") || text.includes("告警") || text.includes("监控")) && !state.visibleLayerIds.includes("layer_capture")) {
-              state.visibleLayerIds.push("layer_capture");
-            }
-            syncPinsAfterTargetsChange();
-          }
-          renderAll();
-        };
-        inp.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") commit();
-          else if (e.key === "Escape") { committed = true; state.addingTag = false; renderTargetsPool(); }
-        });
-        inp.addEventListener("blur", () => setTimeout(() => commit(), 120));
-        addTagAreaEl.appendChild(inp);
-
-        pool.suggestTargets.filter((s) => !state.targets.some((t) => t.text === s.text)).forEach((sug) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "btn-add-target";
-          b.textContent = `+ ${sug.text}`;
-          b.addEventListener("mousedown", (e) => { e.preventDefault(); commit(sug.text); });
-          addTagAreaEl.appendChild(b);
-        });
-        requestAnimationFrame(() => inp.focus());
-      } else {
-        const addB = document.createElement("button");
-        addB.type = "button";
-        addB.className = "btn-add-target";
-        addB.textContent = "+ 添加靶心标签";
-        addB.addEventListener("click", () => {
-          state.addingTag = true;
-          renderTargetsPool();
-        });
-        addTagAreaEl.appendChild(addB);
-      }
     }
 
+    btnModeSinglePage.addEventListener("click", () => concentrateAllTagsToOnePage());
+    btnModeSplitLayers.addEventListener("click", () => autoSplitByMissedTags());
+
+    newBoardDropZone.addEventListener("dragover", (e) => {
+      if (!state.draggingTargetId) return;
+      e.preventDefault();
+      newBoardDropZone.classList.add("is-drop-target");
+    });
+    newBoardDropZone.addEventListener("dragleave", () => {
+      newBoardDropZone.classList.remove("is-drop-target");
+    });
+    newBoardDropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      newBoardDropZone.classList.remove("is-drop-target");
+      const tid = state.draggingTargetId || e.dataTransfer?.getData("text/plain");
+      state.draggingTargetId = null;
+      if (tid) splitTagToNewBoard(tid);
+    });
+    newBoardDropZone.addEventListener("click", () => {
+      const notesDb = getNotesDb();
+      const activePin = state.pins[state.activePinId];
+      const primaryNote = notesDb[activePin.noteIds[0]];
+      const b1Targets = getBoardTargets("board_1");
+      if (b1Targets.length === 0) return;
+      const candidate = (primaryNote && b1Targets.find((tg) => getNoteSupplyForTag(primaryNote, tg.text) < 2))
+        || b1Targets[b1Targets.length - 1];
+      if (candidate) splitTagToNewBoard(candidate.id);
+    });
+
     function syncPinsAfterTargetsChange() {
-      ["green", "orange"].forEach((pid) => {
-        const p = state.pins[pid];
-        if (p.driveMode === "pin") {
-          p.noteIds = recommendNotesForWeights(p.weights);
-        } else {
-          p.weights = computeComboTriangleWeights(p.noteIds);
-        }
-      });
+      reconcileBoardsAndPins();
     }
 
     let draggingPinId = null;
@@ -2388,9 +2643,9 @@
     const hudLayerBtns = document.getElementById("hudLayerBtns");
     const pinStringsSvg = document.getElementById("pinStringsSvg");
 
-    function setCameraZoom(nextZ, targetFocusLayerId) {
+    function setCameraZoom(nextZ, targetFocusBoardId) {
       state.camZoom = clamp(nextZ, 0, 1);
-      if (targetFocusLayerId) state.focusedLayerId = targetFocusLayerId;
+      if (targetFocusBoardId) state.focusedBoardId = targetFocusBoardId;
       camZoomSlider.value = String(Math.round(state.camZoom * 100));
       appRoot.classList.toggle("is-closeup", state.camZoom >= 0.58);
       camModeBadge.textContent = state.camZoom >= 0.58 ? "顶面完全展开" : "高空透视沙盘";
@@ -2411,8 +2666,6 @@
     }, { passive: false });
 
     function renderCameraHud() {
-      const layerDefs = getLayerDefs();
-      const pool = getActivePool();
       hudLayerBtns.innerHTML = "";
 
       const overviewBtn = document.createElement("button");
@@ -2422,32 +2675,31 @@
       overviewBtn.addEventListener("click", () => setCameraZoom(0.20));
       hudLayerBtns.appendChild(overviewBtn);
 
-      layerDefs.filter((ld) => state.visibleLayerIds.includes(ld.id)).forEach((ld) => {
-        const isTop = state.camZoom >= 0.58 && state.focusedLayerId === ld.id;
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "btn-hud-layer" + (isTop ? " is-top-focus" : "");
-        b.innerHTML = `<span>⤒ 拉近${ld.shortTag}展开</span><span>近</span>`;
-        b.addEventListener("click", () => setCameraZoom(1.0, ld.id));
-        hudLayerBtns.appendChild(b);
+      state.boards.forEach((b) => {
+        const meta = getBoardSlotMeta(b);
+        const isTop = state.camZoom >= 0.58 && state.focusedBoardId === b.id;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-hud-layer" + (isTop ? " is-top-focus" : "");
+        btn.innerHTML = `<span>⤒ 拉近${meta.shortTag}展开</span><span>近</span>`;
+        btn.addEventListener("click", () => setCameraZoom(1.0, b.id));
+        hudLayerBtns.appendChild(btn);
       });
 
-      if (!state.visibleLayerIds.includes("layer_capture")) {
-        const addLayerB = document.createElement("button");
-        addLayerB.type = "button";
-        addLayerB.className = "btn-hud-layer";
-        addLayerB.style.borderStyle = "dashed";
-        addLayerB.innerHTML = `<span>${escapeHtml(pool.captureHint)}</span>`;
-        addLayerB.addEventListener("click", () => {
-          state.visibleLayerIds.push("layer_capture");
-          renderAll();
-        });
-        hudLayerBtns.appendChild(addLayerB);
+      if (state.boards.length === 1) {
+        const splitBtn = document.createElement("button");
+        splitBtn.type = "button";
+        splitBtn.className = "btn-hud-layer";
+        splitBtn.style.borderStyle = "dashed";
+        splitBtn.innerHTML = `<span>🪜 按缺口拆出第2层</span>`;
+        splitBtn.addEventListener("click", () => autoSplitByMissedTags());
+        hudLayerBtns.appendChild(splitBtn);
       }
     }
 
-    function toggleNoteOnActivePin(note) {
-      const notesDb = getNotesDb();
+    function toggleNoteOnActivePin(board, note) {
+      const cands = getBoardCandidates(board);
+      const boardCandSet = new Set(cands.map((c) => c.id));
       const ps = state.pins[state.activePinId];
       const existingIdx = ps.noteIds.indexOf(note.id);
 
@@ -2456,21 +2708,253 @@
           ps.noteIds.splice(existingIdx, 1);
         }
       } else {
-        const sameLayerIdx = ps.noteIds.findIndex((id) => notesDb[id]?.layerId === note.layerId);
-        if (sameLayerIdx >= 0) {
-          ps.noteIds[sameLayerIdx] = note.id;
+        const sameBoardIdx = ps.noteIds.findIndex((id) => boardCandSet.has(id));
+        if (sameBoardIdx >= 0) {
+          ps.noteIds[sameBoardIdx] = note.id;
         } else {
           ps.noteIds.push(note.id);
         }
       }
 
-      const orderMap = { layer_core: 0, layer_prune: 1, layer_capture: 2 };
-      ps.noteIds.sort((a, b) => (orderMap[notesDb[a].layerId] || 0) - (orderMap[notesDb[b].layerId] || 0));
+      // 按当前 state.boards 顺序保持挂线自上而下串联
+      const boardOrderOf = (nid) => {
+        for (const b of state.boards) {
+          if (getBoardCandidates(b).some((c) => c.id === nid)) return b.order;
+        }
+        return 99;
+      };
+      ps.noteIds.sort((a, b) => boardOrderOf(a) - boardOrderOf(b));
 
       ps.driveMode = "manual";
       ps.weights = computeComboTriangleWeights(ps.noteIds);
 
       renderAll();
+    }
+
+    function renderBoardTagRail(board, railEl, pinnedNote) {
+      const triCorners = getTriCorners();
+      const pool = getActivePool();
+      const bTargets = getBoardTargets(board.id);
+      const orderCycle = { A: "B", B: "C", C: "A" };
+      const hitCnt = bTargets.filter((tg) => pinnedNote && getNoteSupplyForTag(pinnedNote, tg.text) >= 2).length;
+
+      railEl.innerHTML = "";
+      const head = document.createElement("div");
+      head.className = "rail-head-label";
+      head.innerHTML = `<span>贴边靶心 (${hitCnt}/${bTargets.length} 强命中)</span>`;
+      railEl.appendChild(head);
+
+      // 绑定本边框拖拽接收区（支持在层与层边框之间直接互拖靶心）
+      railEl.ondragover = (e) => {
+        if (!state.draggingTargetId) return;
+        e.preventDefault();
+        e.stopPropagation();
+        railEl.classList.add("is-drop-target");
+      };
+      railEl.ondragleave = () => {
+        railEl.classList.remove("is-drop-target");
+      };
+      railEl.ondrop = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        railEl.classList.remove("is-drop-target");
+        const tid = state.draggingTargetId || e.dataTransfer?.getData("text/plain");
+        state.draggingTargetId = null;
+        if (tid) moveTagToBoard(tid, board.id);
+      };
+
+      bTargets.forEach((tg) => {
+        const sup = pinnedNote ? getNoteSupplyForTag(pinnedNote, tg.text) : 0;
+        const hitClass = sup >= 2 ? "hit-full" : (sup === 1 ? "hit-part" : "hit-miss");
+        const hitIcon = sup >= 2 ? "✅" : (sup === 1 ? "◐" : "○");
+
+        const tab = document.createElement("div");
+        tab.className = `border-tag-tab ${hitClass}`;
+        tab.setAttribute("data-target-id", tg.id);
+        tab.draggable = true;
+
+        tab.addEventListener("dragstart", (e) => {
+          state.draggingTargetId = tg.id;
+          e.dataTransfer?.setData("text/plain", tg.id);
+        });
+        tab.addEventListener("dragend", () => {
+          state.draggingTargetId = null;
+          document.querySelectorAll(".is-drop-target").forEach((el) => el.classList.remove("is-drop-target"));
+        });
+        tab.addEventListener("click", (e) => e.stopPropagation());
+
+        if (state.editingTargetId === tg.id) {
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.className = "tag-inline-input";
+          inp.value = tg.text;
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            const v = inp.value.trim();
+            state.editingTargetId = null;
+            if (!v) state.targets = state.targets.filter((x) => x.id !== tg.id);
+            else tg.text = v;
+            reconcileBoardsAndPins();
+            renderAll();
+          };
+          inp.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") finish();
+            else if (e.key === "Escape") { done = true; state.editingTargetId = null; renderAll(); }
+          });
+          inp.addEventListener("blur", finish);
+          tab.appendChild(inp);
+          railEl.appendChild(tab);
+          requestAnimationFrame(() => { inp.focus(); inp.select(); });
+          return;
+        }
+
+        const cMeta = triCorners[tg.corner];
+        const cBtn = document.createElement("button");
+        cBtn.type = "button";
+        cBtn.className = `corner-dot-btn ${cMeta.badgeClass}`;
+        cBtn.title = `三角拉向：【${cMeta.short}】— 点击切换角`;
+        cBtn.textContent = cMeta.symbol;
+        cBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          tg.corner = orderCycle[tg.corner];
+          reconcileBoardsAndPins();
+          renderAll();
+        });
+        tab.appendChild(cBtn);
+
+        const iconEl = document.createElement("span");
+        iconEl.className = "btt-hit-icon";
+        iconEl.textContent = hitIcon;
+        iconEl.title = sup >= 2 ? "当前本层已绑便签强命中" : (sup === 1 ? "当前本层仅基础覆盖(凑合)" : "本层未命中：点 ↳ 或拖到新表单独命中");
+        tab.appendChild(iconEl);
+
+        const txtEl = document.createElement("span");
+        txtEl.className = "btt-text";
+        txtEl.textContent = tg.text;
+        txtEl.title = "点击修改靶心文字；按住可拖到其他表或拆新表";
+        txtEl.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.editingTargetId = tg.id;
+          renderAll();
+        });
+        tab.appendChild(txtEl);
+
+        // 拆表 / 合回按钮（除了拖拽外，提供零门槛一键拆分与合回）
+        if (board.isPrimary) {
+          const splitBtn = document.createElement("button");
+          splitBtn.type = "button";
+          splitBtn.className = "btt-move-btn";
+          const nextBoard = state.boards.find((b) => !b.isPrimary);
+          splitBtn.textContent = "↳";
+          splitBtn.title = nextBoard ? `移到${getBoardSlotMeta(nextBoard).shortTag}单独命中` : "拆到新十字表单独命中";
+          splitBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (nextBoard) moveTagToBoard(tg.id, nextBoard.id);
+            else splitTagToNewBoard(tg.id);
+          });
+          tab.appendChild(splitBtn);
+        } else {
+          const backBtn = document.createElement("button");
+          backBtn.type = "button";
+          backBtn.className = "btt-move-btn";
+          backBtn.textContent = "↰";
+          backBtn.title = "合回第1层边框";
+          backBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            moveTagToBoard(tg.id, "board_1");
+          });
+          tab.appendChild(backBtn);
+
+          if (bTargets.length > 1 && state.boards.length < 3) {
+            const splitMoreBtn = document.createElement("button");
+            splitMoreBtn.type = "button";
+            splitMoreBtn.className = "btt-move-btn";
+            splitMoreBtn.textContent = "↳";
+            splitMoreBtn.title = "再单独拆出一张第3层十字表";
+            splitMoreBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              splitTagToNewBoard(tg.id);
+            });
+            tab.appendChild(splitMoreBtn);
+          }
+        }
+
+        if (state.targets.length > 1) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btt-del";
+          delBtn.textContent = "×";
+          delBtn.title = "删除该靶心";
+          delBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            state.targets = state.targets.filter((x) => x.id !== tg.id);
+            reconcileBoardsAndPins();
+            renderAll();
+          });
+          tab.appendChild(delBtn);
+        }
+
+        railEl.appendChild(tab);
+      });
+
+      // 本表边框内随时贴新靶心
+      if (state.addingBoardId === board.id) {
+        const wrap = document.createElement("div");
+        wrap.className = "rail-suggest-wrap";
+        wrap.addEventListener("click", (e) => e.stopPropagation());
+
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "tag-inline-input";
+        inp.placeholder = "输入新靶心回车…";
+        let committed = false;
+        const commit = (val) => {
+          if (committed) return;
+          committed = true;
+          const text = (val !== undefined ? val : inp.value).trim();
+          state.addingBoardId = null;
+          if (text && !state.targets.some((t) => t.text === text)) {
+            state.targets.push({
+              id: `tg_${state.nextTargetSeq++}`,
+              text,
+              corner: classifyTagCorner(text),
+              boardId: board.id
+            });
+            reconcileBoardsAndPins();
+          }
+          renderAll();
+        };
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") commit();
+          else if (e.key === "Escape") { committed = true; state.addingBoardId = null; renderAll(); }
+        });
+        inp.addEventListener("blur", () => setTimeout(() => commit(), 130));
+        wrap.appendChild(inp);
+
+        pool.suggestTargets.filter((s) => !state.targets.some((t) => t.text === s.text)).forEach((sug) => {
+          const sb = document.createElement("button");
+          sb.type = "button";
+          sb.className = "btn-rail-suggest";
+          sb.textContent = `+ ${sug.text}`;
+          sb.addEventListener("mousedown", (e) => { e.preventDefault(); commit(sug.text); });
+          wrap.appendChild(sb);
+        });
+        railEl.appendChild(wrap);
+        requestAnimationFrame(() => inp.focus());
+      } else {
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "btn-add-target";
+        addBtn.textContent = "+ 贴新靶心";
+        addBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.addingBoardId = board.id;
+          renderAll();
+        });
+        railEl.appendChild(addBtn);
+      }
     }
 
     function renderStickyBoards() {
@@ -2479,94 +2963,110 @@
       const z = state.camZoom;
       const isExpanded = z >= 0.58;
 
-      const layerDefs = getLayerDefs();
       const notesDb = getNotesDb();
       const pool = getActivePool();
 
-      const visibleLayers = layerDefs.filter((ld) => state.visibleLayerIds.includes(ld.id));
-      const validSet = new Set(visibleLayers.map((l) => l.id));
+      const validSet = new Set(state.boards.map((b) => b.id));
       Array.from(layersStackEl.children).forEach((el) => {
-        if (!validSet.has(el.getAttribute("data-layer-id"))) el.remove();
+        if (!validSet.has(el.getAttribute("data-board-id"))) el.remove();
       });
 
       const activePin = state.pins[state.activePinId];
-      const corePinnedId = activePin.noteIds.find((id) => notesDb[id]?.layerId === "layer_core");
+      const corePinnedId = activePin.noteIds[0];
 
-      visibleLayers.forEach((ld, idx) => {
-        let boardEl = layersStackEl.querySelector(`.sticky-board-layer[data-layer-id="${ld.id}"]`);
+      state.boards.forEach((board, idx) => {
+        const meta = getBoardSlotMeta(board);
+        const candidates = getBoardCandidates(board);
+        const candSet = new Set(candidates.map((c) => c.id));
+        const pinnedOnThisBoard = notesDb[activePin.noteIds.find((nid) => candSet.has(nid))];
+        const boardTargets = getBoardTargets(board.id);
+
+        let boardEl = layersStackEl.querySelector(`.sticky-board-layer[data-board-id="${board.id}"]`);
         if (!boardEl) {
           boardEl = document.createElement("div");
-          boardEl.className = `sticky-board-layer ${ld.themeClass}`;
-          boardEl.setAttribute("data-layer-id", ld.id);
+          boardEl.className = `sticky-board-layer ${meta.themeClass}`;
+          boardEl.setAttribute("data-board-id", board.id);
           boardEl.innerHTML = `
             <div class="sbl-header">
               <div class="sbl-title-group">
                 <span class="sbl-layer-tag"></span>
                 <span class="sbl-title"></span>
-                <span class="sbl-axis-hint">（位置固定不乱跳 · 点击便签即可绑到当前图钉）</span>
+                <span class="sbl-axis-hint">（左侧边框可拖靶心拆表/合并）</span>
               </div>
               <button type="button" class="btn-pull-top"></button>
             </div>
-            <div class="sbl-cross-stage">
-              <div class="cross-line-h"></div>
-              <div class="cross-line-v"></div>
-              <span class="cross-quad-label tl"></span>
-              <span class="cross-quad-label tr"></span>
-              <span class="cross-quad-label bl"></span>
-              <span class="cross-quad-label br"></span>
-              <div class="notes-mount"></div>
+            <div class="sbl-body-row">
+              <aside class="sbl-tag-rail"></aside>
+              <div class="sbl-cross-stage">
+                <div class="cross-line-h"></div>
+                <div class="cross-line-v"></div>
+                <span class="cross-quad-label tl"></span>
+                <span class="cross-quad-label tr"></span>
+                <span class="cross-quad-label bl"></span>
+                <span class="cross-quad-label br"></span>
+                <div class="notes-mount"></div>
+              </div>
             </div>
           `;
           layersStackEl.appendChild(boardEl);
         }
 
-        boardEl.querySelector(".sbl-layer-tag").textContent = ld.shortTag;
-        boardEl.querySelector(".sbl-title").textContent = ld.title;
-        boardEl.querySelector(".cross-quad-label.tl").textContent = ld.quadTL;
-        boardEl.querySelector(".cross-quad-label.tr").textContent = ld.quadTR;
-        boardEl.querySelector(".cross-quad-label.bl").textContent = ld.quadBL;
-        boardEl.querySelector(".cross-quad-label.br").textContent = ld.quadBR;
+        boardEl.className = `sticky-board-layer ${meta.themeClass}`;
+        boardEl.querySelector(".sbl-layer-tag").textContent = meta.shortTag;
+        boardEl.querySelector(".sbl-title").textContent = meta.title;
+        boardEl.querySelector(".cross-quad-label.tl").textContent = meta.quadTL;
+        boardEl.querySelector(".cross-quad-label.tr").textContent = meta.quadTR;
+        boardEl.querySelector(".cross-quad-label.bl").textContent = meta.quadBL;
+        boardEl.querySelector(".cross-quad-label.br").textContent = meta.quadBR;
 
         const pullBtn = boardEl.querySelector(".btn-pull-top");
-        const isFocusedLayer = state.focusedLayerId === ld.id;
+        const isFocusedBoard = state.focusedBoardId === board.id;
 
-        if (isExpanded && isFocusedLayer) {
-          pullBtn.textContent = "↙ 退回上下透视沙盘";
-          pullBtn.onclick = (e) => { e.stopPropagation(); setCameraZoom(0.20); };
+        if (isExpanded && isFocusedBoard) {
+          if (state.boards.length === 1) {
+            pullBtn.textContent = "🪜 按缺口拆出第2层";
+            pullBtn.onclick = (e) => { e.stopPropagation(); autoSplitByMissedTags(); };
+          } else {
+            pullBtn.textContent = "↙ 退回上下透视沙盘";
+            pullBtn.onclick = (e) => { e.stopPropagation(); setCameraZoom(0.20); };
+          }
         } else {
           pullBtn.textContent = "⤒ 拉到最上面完全展开";
-          pullBtn.onclick = (e) => { e.stopPropagation(); setCameraZoom(1.0, ld.id); };
+          pullBtn.onclick = (e) => { e.stopPropagation(); setCameraZoom(1.0, board.id); };
         }
 
-        // 点击失焦下层面板空白处可直接切为焦点层
         boardEl.onclick = () => {
-          if (isExpanded && !isFocusedLayer) {
-            setCameraZoom(1.0, ld.id);
+          if (isExpanded && !isFocusedBoard) {
+            setCameraZoom(1.0, board.id);
           } else if (!isExpanded) {
-            state.focusedLayerId = ld.id;
+            state.focusedBoardId = board.id;
             renderCameraHud();
           }
         };
 
-        // 计算《钢四》拉远透视叠层 vs 拉近完全平铺的几何尺寸与独立透视变换
-        const totalL = visibleLayers.length;
-        const overviewW = clamp(vpW * 0.76, 700, 940);
-        const overviewH = totalL >= 3 ? clamp(vpH * 0.34, 195, 240) : clamp(vpH * 0.44, 245, 292);
-        const fullW = clamp(vpW - 258, 860, 1180);
-        const fullH = clamp(vpH - 22, 520, 710);
-        const expandedShiftX = vpW >= 1120 ? -104 : 0;
+        // 渲染左侧边框靶心书签条
+        const railEl = boardEl.querySelector(".sbl-tag-rail");
+        renderBoardTagRail(board, railEl, pinnedOnThisBoard);
+
+        // 计算《钢四》拉远透视叠层 vs 拉近完全平铺的几何尺寸（自适应窄屏/1920大屏，绝不截断左边框与HUD）
+        const totalL = state.boards.length;
+        const overviewW = Math.min(vpW - (vpW >= 1020 ? 228 : 24), clamp(vpW * 0.80, 680, 1020));
+        const overviewH = totalL >= 3 ? clamp(vpH * 0.34, 196, 240) : clamp(vpH * 0.44, 245, 294);
+        const fullW = vpW >= 1140 ? clamp(vpW - 246, 860, 1264) : Math.max(620, vpW - 24);
+        const fullH = clamp(vpH - 22, 520, 720);
+        const expandedShiftX = vpW >= 1140 ? -104 : 0;
 
         let curW, curH, rotX = 0;
 
         if (!isExpanded) {
-          // 战略高空透视叠层态：上下分层无遮挡斜透视排布，每层标题与便签全部露出来，纵向吊线一览无余
           const t = z / 0.58;
           curW = overviewW + (fullW - overviewW) * (t * 0.22);
           curH = overviewH + (fullH - overviewH) * (t * 0.18);
           rotX = 25 * (1 - t * 0.35);
 
           const slotSpan = totalL >= 3 ? Math.round(overviewH * 0.88) : Math.round(overviewH * 0.94);
-          const centerOffset = (idx - (totalL - 1) / 2) * slotSpan - 14;
+          const centerOffset = totalL === 1 ? -14 : ((idx - (totalL - 1) / 2) * slotSpan - 14);
+          const ovShiftX = vpW >= 1020 && (vpW - curW) / 2 < 224 ? -Math.min(104, Math.round(224 - (vpW - curW) / 2)) : 0;
 
           boardEl.style.width = `${Math.round(curW)}px`;
           boardEl.style.height = `${Math.round(curH)}px`;
@@ -2574,10 +3074,9 @@
           boardEl.style.zIndex = String(15 - idx);
           boardEl.classList.remove("is-focused-flat");
           boardEl.style.transform =
-            `translate(-50%, calc(-50% + ${centerOffset.toFixed(0)}px)) perspective(1280px) rotateX(${rotX.toFixed(1)}deg) scale(${(0.95 - idx * 0.025).toFixed(3)})`;
+            `translate(calc(-50% + ${ovShiftX}px), calc(-50% + ${centerOffset.toFixed(0)}px)) perspective(1280px) rotateX(${rotX.toFixed(1)}deg) scale(${(0.95 - idx * 0.025).toFixed(3)})`;
         } else {
-          // 战术特写态：焦点层拉到最顶面 0° 正视完全展开；左移避开右侧悬浮视角控制盒，确保右上角按钮不被遮挡
-          if (isFocusedLayer) {
+          if (isFocusedBoard) {
             curW = fullW;
             curH = fullH;
             boardEl.style.width = `${Math.round(curW)}px`;
@@ -2589,8 +3088,8 @@
           } else {
             curW = overviewW;
             curH = overviewH;
-            const focusedOrder = layerDefs.find((d) => d.id === state.focusedLayerId)?.order || 0;
-            const dir = ld.order < focusedOrder ? -1 : 1;
+            const focusedOrder = state.boards.find((b) => b.id === state.focusedBoardId)?.order || 0;
+            const dir = board.order < focusedOrder ? -1 : 1;
             const peekY = dir * (fullH / 2 + 86);
             boardEl.style.width = `${Math.round(curW)}px`;
             boardEl.style.height = `${Math.round(curH)}px`;
@@ -2601,31 +3100,30 @@
           }
         }
 
-        // 计算本层便签固定无重叠坐标（百分比定位，展开态按真实 6 标签便签高度 184px 计算防碰撞）
-        const showFullNote = isExpanded && isFocusedLayer;
-        const stageW = curW;
+        // 十字画布区域尺寸 = 总宽减去左侧边框靶心条宽度 (192px 或 178px)
+        const showFullNote = isExpanded && isFocusedBoard;
+        const railW = showFullNote ? 192 : 178;
+        const stageW = Math.max(420, curW - railW);
         const stageH = curH - 35;
-        const cardW = showFullNote ? 214 : 146;
-        const cardH = showFullNote ? 184 : 52;
-        const posMap = computeFixedBoardPositions(ld.id, stageW, stageH, cardW, cardH);
+        const cardW = showFullNote ? 222 : 146;
+        const cardH = showFullNote ? 164 : 52;
+        const posMap = computeFixedBoardPositions(candidates, stageW, stageH, cardW, cardH);
 
         const mount = boardEl.querySelector(".notes-mount");
         mount.innerHTML = "";
 
-        const layerNotes = Object.values(notesDb).filter((n) => n.layerId === ld.id);
-        layerNotes.forEach((note) => {
+        candidates.forEach((note) => {
           const pos = posMap[note.id];
           const inGreen = state.pins.green.noteIds.includes(note.id);
           const inOrange = state.orangeEnabled && state.pins.orange.noteIds.includes(note.id);
 
           const noteEl = document.createElement("div");
-          noteEl.className = `sticky-note ${ld.noteClass} ${showFullNote ? "lod-expanded" : "lod-compact"}` +
+          noteEl.className = `sticky-note ${meta.noteClass} ${showFullNote ? "lod-expanded" : "lod-compact"}` +
             (note.isAnchor ? " is-anchor-note" : "");
           noteEl.setAttribute("data-note-id", note.id);
           noteEl.style.left = `${((pos.x / stageW) * 100).toFixed(2)}%`;
           noteEl.style.top = `${((pos.y / stageH) * 100).toFixed(2)}%`;
 
-          // 被图钉串中的便签高亮对应图钉边框与钉孔色
           let pinHoleColor = "#8d8677";
           let pinTagHtml = "";
           if (inGreen && inOrange) {
@@ -2647,28 +3145,26 @@
             pinTagHtml = `<span class="note-anchor-tag">锚点</span>`;
           }
 
-          // 计算该便签对当前 AI 靶心池的覆盖情况（客观覆盖度，无高低贵贱分！）
+          // 每张便签的靶心进度条严格对照【贴在本表边框上的靶心】计算（若全部集中单页，自然对照全部靶心！）
+          const evalTargets = boardTargets.length > 0 ? boardTargets : state.targets;
           let litCount = 0;
-          const pipsHtml = state.targets.map((tg) => {
+          const pipsHtml = evalTargets.map((tg) => {
             const sup = getNoteSupplyForTag(note, tg.text);
             if (sup >= 2) { litCount++; return `<span class="cov-pip lit-full" title="强覆盖：${escapeHtml(tg.text)}"></span>`; }
             if (sup === 1) { litCount += 0.5; return `<span class="cov-pip lit-part" title="基础覆盖：${escapeHtml(tg.text)}"></span>`; }
             return `<span class="cov-pip" title="未覆盖：${escapeHtml(tg.text)}"></span>`;
           }).join("");
 
-          const shortTagLabel = (str) => {
-            return pool.shortTagMap[str] || str.slice(0, 6);
-          };
+          const shortTagLabel = (str) => pool.shortTagMap[str] || str.slice(0, 6);
 
-          const litChipsHtml = state.targets
+          const litChipsHtml = evalTargets
             .map((tg) => ({ text: tg.text, sup: getNoteSupplyForTag(note, tg.text) }))
             .filter((x) => x.sup > 0)
             .map((x) => `<span class="mini-lit-chip ${x.sup >= 2 ? "is-strong" : ""}">${x.sup >= 2 ? "✓" : "○"} ${escapeHtml(shortTagLabel(x.text))}</span>`)
             .join("");
 
-          // 若当前看的是补位层，展示与第1层已绑主便签的衔接方式
           let linkStripHtml = "";
-          if (showFullNote && ld.id !== "layer_core" && corePinnedId) {
+          if (showFullNote && !board.isPrimary && corePinnedId) {
             const lk = getLinkInfo(corePinnedId, note.id);
             const coreName = notesDb[corePinnedId]?.name || "";
             linkStripHtml = `<div class="note-link-strip">🔗 与 ${escapeHtml(coreName)}：${escapeHtml(lk.text)}</div>`;
@@ -2685,18 +3181,18 @@
             </div>
             <div class="note-cov-row">
               <div class="cov-pips">${pipsHtml}</div>
-              <span class="cov-count-txt">靶心 ${covDisp}/${state.targets.length}</span>
+              <span class="cov-count-txt">本层 ${covDisp}/${evalTargets.length}</span>
             </div>
             <div class="note-detail-body">
               <div class="note-intro-txt">${escapeHtml(note.intro)}</div>
-              <div class="note-lit-tags">${litChipsHtml || `<span class="mini-lit-chip">专精底层辅助</span>`}</div>
+              <div class="note-lit-tags">${litChipsHtml || `<span class="mini-lit-chip">专精跨层辅助</span>`}</div>
               ${linkStripHtml}
             </div>
           `;
 
           noteEl.addEventListener("click", (e) => {
             e.stopPropagation();
-            toggleNoteOnActivePin(note);
+            toggleNoteOnActivePin(board, note);
           });
 
           mount.appendChild(noteEl);
@@ -2833,7 +3329,6 @@
 
     function renderComboSidebar() {
       const notesDb = getNotesDb();
-      const layerDefs = getLayerDefs();
       comboSidebarBody.innerHTML = "";
       const list = state.orangeEnabled ? ["green", "orange"] : ["green"];
 
@@ -2842,7 +3337,7 @@
         const ps = state.pins[pid];
         const notes = ps.noteIds.map((id) => notesDb[id]).filter(Boolean);
 
-        // 统计组合合体后每个 AI 靶心的覆盖情况
+        // 统计组合合体后每个 AI 靶心的覆盖情况（并按当前所贴边框层分组展示）
         let coveredPoints = 0;
         const totalTargets = state.targets.length;
 
@@ -2879,10 +3374,11 @@
         // 串联节点与层间衔接描述
         let chainHtml = "";
         notes.forEach((n, idx) => {
-          const lDef = layerDefs.find((l) => l.id === n.layerId);
+          const bObj = state.boards.find((b) => getBoardCandidates(b).some((c) => c.id === n.id)) || state.boards[idx];
+          const bMeta = bObj ? getBoardSlotMeta(bObj) : { shortTag: `第 ${idx + 1} 层` };
           chainHtml += `
             <div class="chain-node-row">
-              <span><strong>[${lDef ? lDef.shortTag : ""}] ${escapeHtml(n.name)}</strong></span>
+              <span><strong>[${escapeHtml(bMeta.shortTag)}] ${escapeHtml(n.name)}</strong></span>
               ${notes.length > 1 ? `<button type="button" class="chain-remove-btn" data-unpin="${pid}::${n.id}" title="从图钉解绑此便签">解绑 ×</button>` : ""}
             </div>
           `;
@@ -2892,31 +3388,38 @@
           }
         });
 
-        // 逐个靶心覆盖清单（缺口提供一键聚焦对应补位层）
-        const checksHtml = targetRows.map((tr) => {
-          if (tr.bestSup >= 2) {
-            return `
-              <div class="tc-item">
-                <span>✅ ${escapeHtml(tr.tag.text)}</span>
-                <span class="tc-provider">${escapeHtml(tr.providers.join(" / "))}</span>
-              </div>
-            `;
-          }
-          if (tr.bestSup === 1) {
-            return `
-              <div class="tc-item">
-                <span>◐ ${escapeHtml(tr.tag.text)} <small style="color:#78807a;">(够用)</small></span>
-                <span class="tc-provider">${escapeHtml(tr.providers[0])}</span>
-              </div>
-            `;
-          }
-          return `
-            <div class="tc-item is-gap">
-              <span style="color:#991b1b;font-weight:600;">○ ${escapeHtml(tr.tag.text)}</span>
-              <button type="button" class="btn-patch-gap" data-patch-tag="${escapeHtml(tr.tag.text)}">去补位层挑便签</button>
-            </div>
-          `;
-        }).join("");
+        // 按所在表边框分组渲染靶心覆盖清单
+        let checksHtml = "";
+        state.boards.forEach((b) => {
+          const bMeta = getBoardSlotMeta(b);
+          const groupRows = targetRows.filter((tr) => tr.tag.boardId === b.id);
+          if (groupRows.length === 0) return;
+          checksHtml += `<div style="font-size:11px;font-weight:700;color:#78807a;margin-top:4px;">${escapeHtml(bMeta.shortTag)}边框靶心</div>`;
+          groupRows.forEach((tr) => {
+            if (tr.bestSup >= 2) {
+              checksHtml += `
+                <div class="tc-item">
+                  <span>✅ ${escapeHtml(tr.tag.text)}</span>
+                  <span class="tc-provider">${escapeHtml(tr.providers.join(" / "))}</span>
+                </div>
+              `;
+            } else if (tr.bestSup === 1) {
+              checksHtml += `
+                <div class="tc-item">
+                  <span>◐ ${escapeHtml(tr.tag.text)} <small style="color:#78807a;">(凑合够用)</small></span>
+                  <span class="tc-provider">${escapeHtml(tr.providers[0])}</span>
+                </div>
+              `;
+            } else {
+              checksHtml += `
+                <div class="tc-item is-gap">
+                  <span style="color:#991b1b;font-weight:600;">○ ${escapeHtml(tr.tag.text)}</span>
+                  <button type="button" class="btn-patch-gap" data-split-tid="${escapeHtml(tr.tag.id)}">↳ 拆到新表单独命中</button>
+                </div>
+              `;
+            }
+          });
+        });
 
         card.innerHTML = `
           <div class="cc-head">
@@ -2929,7 +3432,7 @@
 
           <div class="cov-meter-wrap">
             <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#4a524d;">
-              <span>组合合体覆盖度（共 ${notes.length} 张便签互补）</span>
+              <span>${notes.length === 1 ? "单项目全能方案" : `组合合体覆盖度（共 ${notes.length} 张便签互补）`}</span>
               <span>${coveredPoints}/${totalTargets} 靶心</span>
             </div>
             <div class="cov-meter-bar">
@@ -2958,19 +3461,12 @@
           });
         });
 
-        card.querySelectorAll("[data-patch-tag]").forEach((btn) => {
+        card.querySelectorAll("[data-split-tid]").forEach((btn) => {
           btn.addEventListener("click", (e) => {
             e.stopPropagation();
             state.activePinId = pid;
-            const tgText = btn.getAttribute("data-patch-tag");
-            const targetLayer = (tgText.includes("采集") || tgText.includes("告警") || tgText.includes("监控") || tgText.includes("冷门"))
-              ? "layer_capture"
-              : "layer_prune";
-            if (!state.visibleLayerIds.includes(targetLayer)) {
-              state.visibleLayerIds.push(targetLayer);
-            }
-            // 直接像钢四一样推近展开对应补位便签盘！
-            setCameraZoom(1.0, targetLayer);
+            const tid = btn.getAttribute("data-split-tid");
+            splitTagToNewBoard(tid);
           });
         });
 
@@ -2983,7 +3479,7 @@
     // =========================================================================
     function renderAll() {
       renderScenarioHeader();
-      renderTargetsPool();
+      renderModeDeck();
       renderImpossibleTriangle();
       renderPinControls();
       renderCameraHud();
@@ -2996,11 +3492,21 @@
       const pool = SCENARIO_POOLS[poolKey];
       if (!pool) return;
       state.poolId = pool.id;
-      state.targets = pool.defaultTargets.map((t) => ({ ...t }));
-      state.editingTagIdx = -1;
-      state.addingTag = false;
-      state.visibleLayerIds = ["layer_core", "layer_prune"];
-      state.focusedLayerId = "layer_core";
+      state.nextTargetSeq = 1;
+      state.targets = pool.defaultTargets.map((t) => ({
+        id: `tg_${state.nextTargetSeq++}`,
+        text: t.text,
+        corner: t.corner,
+        boardId: t.boardId || "board_1"
+      }));
+      state.boards = [
+        { id: "board_1", order: 0, isPrimary: true },
+        { id: "board_2", order: 1, isPrimary: false }
+      ];
+      state.focusedBoardId = "board_1";
+      state.editingTargetId = null;
+      state.addingBoardId = null;
+      state.draggingTargetId = null;
       state.activePinId = "green";
       state.orangeEnabled = false;
       state.pins.green = {
@@ -3013,9 +3519,9 @@
         noteIds: [...pool.defaultOrangeNotes],
         driveMode: "manual"
       };
-      // 切池子后清空旧层 DOM 并重建
       layersStackEl.innerHTML = "";
-      setCameraZoom(0.22, "layer_core");
+      reconcileBoardsAndPins();
+      setCameraZoom(0.22, "board_1");
       renderAll();
     }
 
