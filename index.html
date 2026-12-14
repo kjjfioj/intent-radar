@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>意图校准雷达 V4.0：线索墙连线模式</title>
+  <title>意图校准雷达 V4.1：锚点展开式线索画布</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -46,7 +46,7 @@
       flex-direction: column;
       width: 100vw;
       height: 100vh;
-      min-width: 1060px;
+      min-width: 1040px;
       background: var(--bg);
     }
 
@@ -65,7 +65,7 @@
     .scenario-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       flex-wrap: wrap;
     }
 
@@ -76,26 +76,34 @@
       padding: 2px 6px;
       border: 1px solid var(--line);
       background: var(--bg);
-      letter-spacing: 0.03em;
     }
 
     .scenario-query {
-      font-size: 13px;
+      font-size: 12.8px;
       color: var(--ink-secondary);
     }
 
     .scenario-query strong {
       color: var(--ink);
       font-weight: 700;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 1px;
+    }
+
+    .anchor-hit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      font-size: 12px;
+      font-weight: 700;
     }
 
     .satisfaction-box {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 2px 9px;
+      gap: 7px;
+      padding: 2px 8px;
       border: 1px dashed var(--ink-muted);
       background: var(--bg);
       font-size: 11.5px;
@@ -103,7 +111,7 @@
     }
 
     .meter-track {
-      width: 56px;
+      width: 52px;
       height: 6px;
       border: 1px solid var(--line);
       background: var(--bg);
@@ -119,13 +127,14 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-shrink: 0;
     }
 
-    .btn-ref-line {
-      padding: 5px 12px;
-      background: var(--bg);
-      color: var(--ink);
-      border: 1px dashed var(--line);
+    .btn-primary-trigger {
+      padding: 6px 13px;
+      background: var(--ink);
+      color: #ffffff;
+      border: 1.5px solid var(--ink);
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -133,33 +142,33 @@
       white-space: nowrap;
     }
 
-    .btn-ref-line:hover {
-      background: var(--bg-muted);
+    .btn-primary-trigger:hover {
+      background: var(--bg);
+      color: var(--ink);
     }
 
-    .btn-ref-line.active {
-      background: var(--ink);
-      color: #ffffff;
-      border-style: solid;
-    }
-
-    .btn-decompose {
-      padding: 5px 12px;
-      background: var(--ink);
-      color: #ffffff;
-      border: 1.5px solid var(--ink);
+    .btn-one-ref {
+      padding: 6px 12px;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px dashed var(--line);
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    .btn-decompose:hover {
-      background: var(--bg);
-      color: var(--ink);
+    .btn-one-ref:hover {
+      background: var(--bg-muted);
     }
 
-    /* ========== 2. 可编辑需求原子标签栏 ========== */
+    .btn-one-ref.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-style: solid;
+    }
+
+    /* ========== 2. 标签靶心栏 ========== */
     .tags-bar {
       display: flex;
       align-items: center;
@@ -169,11 +178,6 @@
       border-bottom: 1px solid var(--line-mid);
       background: var(--bg);
       flex-shrink: 0;
-      transition: background 0.3s ease;
-    }
-
-    .tags-bar.pulse-highlight {
-      background: #ececec;
     }
 
     .tags-main {
@@ -261,10 +265,6 @@
       white-space: nowrap;
     }
 
-    .tag-capsule.is-zero-demand .tag-text {
-      color: var(--ink-muted);
-    }
-
     .tag-demand-steps {
       display: inline-flex;
       align-items: center;
@@ -320,7 +320,7 @@
 
     .tag-edit-input {
       height: 20px;
-      width: 120px;
+      width: 124px;
       border: none;
       border-bottom: 1px solid var(--line);
       background: transparent;
@@ -353,12 +353,6 @@
       flex-wrap: wrap;
     }
 
-    .preset-suggestions {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
     .btn-suggest {
       height: 23px;
       padding: 0 7px;
@@ -384,17 +378,18 @@
       white-space: nowrap;
     }
 
-    /* ========== 3. 线索墙连线控制台 ========== */
-    .wiring-toolbar {
+    /* ========== 3. 画布控制工具栏 ========== */
+    .canvas-toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 7px 18px;
+      padding: 6px 18px;
       border-bottom: 1px solid var(--line-light);
       background: var(--bg-subtle);
       flex-shrink: 0;
       flex-wrap: wrap;
+      position: relative;
     }
 
     .route-tabs {
@@ -407,14 +402,13 @@
     .route-slot-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      height: 28px;
-      padding: 0 10px;
+      gap: 5px;
+      height: 27px;
+      padding: 0 9px;
       border: 1px solid var(--line-mid);
       background: var(--bg);
-      font-size: 12px;
+      font-size: 11.8px;
       cursor: pointer;
-      transition: all 0.14s ease;
     }
 
     .route-slot-pill:hover {
@@ -427,11 +421,6 @@
       font-weight: 700;
     }
 
-    .route-slot-pill .r-sym {
-      font-family: var(--font-mono);
-      font-size: 12px;
-    }
-
     .route-slot-pill .r-clear {
       border: none;
       background: transparent;
@@ -439,25 +428,68 @@
       font-size: 13px;
       cursor: pointer;
       margin-left: 2px;
-      line-height: 1;
     }
 
-    .route-slot-pill .r-clear:hover {
-      color: var(--ink);
+    .btn-new-table {
+      height: 27px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      font-size: 11.8px;
       font-weight: 700;
+      cursor: pointer;
     }
 
-    .wiring-status {
-      font-size: 11.5px;
-      color: var(--ink-secondary);
+    .btn-new-table:hover {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    .new-table-popover {
+      position: absolute;
+      top: 38px;
+      left: 18px;
+      z-index: 50;
+      width: 310px;
+      padding: 11px 12px;
+      background: var(--bg);
+      border: 1.5px solid var(--line);
+      box-shadow: 4px 4px 0 var(--line);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .new-table-popover.open {
+      display: flex;
+    }
+
+    .ntp-checks {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+
+    .ntp-check-item {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
+      font-size: 11.8px;
+      cursor: pointer;
+    }
+
+    .wiring-hint {
+      font-size: 11.3px;
+      color: var(--ink-secondary);
+      flex: 1;
+      min-width: 200px;
     }
 
     .reconnect-banner {
       padding: 2px 8px;
-      border: 1px solid var(--line);
       background: var(--ink);
       color: #ffffff;
       font-size: 11px;
@@ -467,15 +499,15 @@
     .legend-row {
       display: flex;
       align-items: center;
-      gap: 11px;
-      font-size: 11px;
+      gap: 10px;
+      font-size: 10.8px;
       color: var(--ink-muted);
       white-space: nowrap;
     }
 
     .lg-line {
       display: inline-block;
-      width: 20px;
+      width: 18px;
       height: 0;
       vertical-align: middle;
       margin-right: 3px;
@@ -486,33 +518,7 @@
     .lg-dot   { border-top: 2px dotted #111; }
     .lg-unk   { border-top: 1px solid #999; }
 
-    .stage-count-ctrl {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      font-family: var(--font-mono);
-      font-size: 10.8px;
-      color: var(--ink-muted);
-      border-left: 1px solid var(--line-mid);
-      padding-left: 10px;
-    }
-
-    .stage-n-btn {
-      padding: 1px 5px;
-      border: 1px solid var(--line-mid);
-      background: var(--bg);
-      font-size: 10.5px;
-      cursor: pointer;
-    }
-
-    .stage-n-btn.active {
-      background: var(--ink);
-      color: #ffffff;
-      border-color: var(--ink);
-      font-weight: 700;
-    }
-
-    /* ========== 4. 主工作区：左侧线索墙 + 右侧并排结算区 ========== */
+    /* ========== 4. 主工作区：自由线索画布 + 右侧总结抽屉 ========== */
     .workspace {
       display: flex;
       flex: 1;
@@ -521,84 +527,165 @@
       position: relative;
     }
 
-    .clue-wall-wrap {
+    .canvas-viewport {
       flex: 1;
       min-width: 0;
       height: 100%;
+      overflow: auto;
       position: relative;
-      padding: 12px 14px;
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      background-color: #fcfcfc;
+      background-image: radial-gradient(#dcdcdc 0.85px, transparent 0.85px);
+      background-size: 20px 20px;
     }
 
-    .ref-banner {
-      margin-bottom: 8px;
-      padding: 5px 10px;
-      border: 1px dashed #777777;
-      background: var(--bg-subtle);
-      font-size: 11.5px;
+    .canvas-plane {
+      position: relative;
+      min-width: 100%;
+      min-height: 100%;
+    }
+
+    /* 未触发前起手引导卡 */
+    .pre-trigger-card {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -50%);
+      width: 470px;
+      padding: 22px 24px;
+      background: var(--bg);
+      border: 1.5px solid var(--line);
+      box-shadow: 5px 5px 0 var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 20;
+    }
+
+    .ptc-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .ptc-desc {
+      font-size: 12.5px;
+      line-height: 1.6;
       color: var(--ink-secondary);
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      flex-shrink: 0;
     }
 
-    .ref-banner.visible {
-      display: flex;
+    /* 十字表画布节点（可拖动、可增删） */
+    .tables-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
     }
 
-    .stages-grid {
-      flex: 1;
-      min-height: 0;
-      display: grid;
-      gap: 14px;
-      position: relative;
-    }
-
-    .stage-col {
+    .canvas-table-node {
+      position: absolute;
+      width: 416px;
+      background: var(--bg);
+      border: 1.5px solid var(--line);
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.12);
       display: flex;
       flex-direction: column;
-      min-width: 0;
-      min-height: 0;
-      border: 1px solid var(--line);
-      background: var(--bg);
+      pointer-events: auto;
+      user-select: none;
     }
 
-    .stage-col-head {
+    .canvas-table-node.is-dragging {
+      box-shadow: 6px 6px 0 var(--line);
+      z-index: 25;
+    }
+
+    .ctn-header {
       padding: 7px 10px;
       border-bottom: 1px solid var(--line);
       background: var(--bg-subtle);
+      cursor: grab;
       display: flex;
-      align-items: baseline;
+      align-items: flex-start;
       justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ctn-header:active {
+      cursor: grabbing;
+    }
+
+    .ctn-title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .ctn-title {
+      font-size: 12.8px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
       gap: 6px;
+    }
+
+    .ctn-tags-sub {
+      font-size: 10.6px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .ctn-close {
+      width: 22px;
+      height: 22px;
+      border: 1px solid var(--line-mid);
+      background: var(--bg);
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
       flex-shrink: 0;
     }
 
-    .stage-col-title {
-      font-size: 13px;
+    .ctn-close:hover {
+      border-color: var(--line);
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    /* 点击候选后的“设为新锚点”操作条 */
+    .ctn-anchor-bar {
+      padding: 5px 10px;
+      border-bottom: 1px dashed var(--line-mid);
+      background: #f5f5f5;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .btn-set-anchor {
+      padding: 2px 8px;
+      border: 1px solid var(--line);
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 10.8px;
       font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-set-anchor:hover {
+      background: var(--bg);
       color: var(--ink);
     }
 
-    .stage-col-sub {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      color: var(--ink-muted);
-    }
-
-    .stage-plot {
+    /* 相对十字坐标系 */
+    .ctn-plot {
       position: relative;
-      flex: 1;
-      min-height: 240px;
+      width: 100%;
+      height: 296px;
       background: var(--bg);
       overflow: hidden;
     }
 
-    .stage-grid-svg {
+    .ctn-grid-svg {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -606,31 +693,30 @@
       pointer-events: none;
     }
 
-    .mini-axis-tag {
+    .quad-corner {
       position: absolute;
-      font-size: 10px;
-      color: var(--ink-muted);
-      background: rgba(255, 255, 255, 0.88);
-      padding: 0 3px;
+      font-size: 10.2px;
+      font-weight: 600;
+      color: #8a8a8a;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 1px 4px;
       pointer-events: none;
-      white-space: nowrap;
-      z-index: 2;
+      z-index: 1;
     }
 
-    .mini-axis-tag.top    { top: 4px; left: 50%; transform: translateX(-50%); }
-    .mini-axis-tag.bottom { bottom: 4px; left: 50%; transform: translateX(-50%); }
-    .mini-axis-tag.left   { left: 4px; top: 50%; transform: translateY(-50%); }
-    .mini-axis-tag.right  { right: 4px; top: 50%; transform: translateY(-50%); }
+    .quad-corner.tr { top: 6px; right: 7px; color: #333333; font-weight: 700; }
+    .quad-corner.br { bottom: 6px; right: 7px; }
+    .quad-corner.tl { top: 6px; left: 7px; }
+    .quad-corner.bl { bottom: 6px; left: 7px; }
 
-    /* 候选节点圆点与无截断项目名 */
     .plot-nodes-layer {
       position: absolute;
       inset: 0;
-      z-index: 8;
+      z-index: 12;
       pointer-events: none;
     }
 
-    .clue-node {
+    .cand-dot {
       position: absolute;
       transform: translate(-50%, -50%);
       border-radius: 50%;
@@ -639,99 +725,166 @@
       box-shadow: 0 0 0 1px var(--ink);
       cursor: pointer;
       pointer-events: auto;
-      transition: left 0.24s ease, top 0.24s ease, width 0.2s ease, height 0.2s ease, opacity 0.16s ease, transform 0.14s ease;
+      transition: left 0.24s ease, top 0.24s ease, width 0.2s ease, height 0.2s ease, opacity 0.16s ease;
     }
 
-    .clue-node:hover {
+    .cand-dot:hover {
       transform: translate(-50%, -50%) scale(1.16);
+      z-index: 18;
+    }
+
+    /* 锚点双圈标记 */
+    .cand-dot.is-anchor {
+      background: var(--bg);
+      border: 2.5px solid var(--ink);
+      box-shadow: 0 0 0 3px #ffffff, 0 0 0 4.5px var(--ink);
       z-index: 15;
     }
 
-    .clue-node.in-active-route {
-      box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px var(--ink);
+    .cand-dot.is-anchor::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--ink);
+      transform: translate(-50%, -50%);
     }
 
-    .clue-node-label {
+    .cand-dot.in-active-route {
+      outline: 2px solid var(--ink);
+      outline-offset: 3px;
+    }
+
+    .cand-label {
       position: absolute;
       font-size: 11px;
       font-weight: 600;
       color: var(--ink);
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.93);
       padding: 1px 4px;
       border: 1px solid transparent;
       white-space: nowrap;
       cursor: pointer;
       pointer-events: auto;
-      z-index: 9;
+      z-index: 14;
       transition: left 0.24s ease, top 0.24s ease, opacity 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
     }
 
-    .clue-node-label:hover,
-    .clue-node-label.is-focused {
+    .cand-label:hover,
+    .cand-label.is-focused {
       border-color: var(--ink);
       background: #ffffff;
       font-weight: 700;
-      z-index: 16;
+      z-index: 20;
     }
 
-    .clue-node-routes {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      margin-left: 3px;
+    .anchor-tag-chip {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 0 3px;
+      border: 1px solid var(--line);
+      background: var(--ink);
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .inline-make-anchor {
+      font-size: 9.5px;
+      padding: 0 4px;
+      border: 1px solid var(--line);
+      background: var(--bg-subtle);
       color: var(--ink);
+      cursor: pointer;
+      font-weight: 700;
     }
 
-    /* 悬停降噪 */
-    .clue-wall-wrap.is-hovering-node .clue-node:not(.keep-lit),
-    .clue-wall-wrap.is-hovering-node .clue-node-label:not(.keep-lit) {
-      opacity: 0.2;
+    .inline-make-anchor:hover {
+      background: var(--ink);
+      color: #ffffff;
     }
 
     /* 表下方淘汰区 */
-    .stage-elim-zone {
+    .ctn-elim {
       border-top: 1px dashed var(--line-mid);
-      padding: 6px 9px;
+      padding: 6px 10px;
       background: var(--bg-subtle);
-      min-height: 54px;
-      max-height: 92px;
+      min-height: 46px;
+      max-height: 82px;
       overflow-y: auto;
-      flex-shrink: 0;
+      font-size: 10.5px;
     }
 
-    .elim-title {
-      font-size: 10.5px;
+    .elim-head {
       font-weight: 700;
       color: var(--ink-muted);
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
-    .elim-item {
-      font-size: 10.5px;
-      color: var(--ink-muted);
-      line-height: 1.38;
+    .elim-row {
       display: flex;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
+      color: var(--ink-muted);
+      line-height: 1.38;
     }
 
-    .elim-name {
+    .elim-row .e-name {
       text-decoration: line-through;
       white-space: nowrap;
     }
 
-    .elim-reason {
-      color: var(--ink-secondary);
-      text-align: right;
+    /* 表右侧虚线缺口补位胶囊栏 */
+    .table-gap-rail {
+      position: absolute;
+      left: calc(100% + 12px);
+      top: 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      z-index: 16;
+      pointer-events: auto;
+    }
+
+    .btn-gap-capsule {
+      padding: 5px 11px;
+      border: 1.5px dashed var(--line);
+      border-radius: 999px;
+      background: #ffffff;
+      font-size: 11.3px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.08);
+      transition: all 0.14s ease;
+    }
+
+    .btn-gap-capsule:hover {
+      background: var(--ink);
+      color: #ffffff;
+      border-style: solid;
+    }
+
+    /* 悬停降噪 */
+    .canvas-plane.is-hovering-node .cand-dot:not(.keep-lit),
+    .canvas-plane.is-hovering-node .cand-label:not(.keep-lit) {
+      opacity: 0.2;
     }
 
     /* 全局跨表连线 SVG 覆盖层 */
-    .global-wiring-svg {
+    .canvas-wires-svg {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 6;
+      z-index: 8;
     }
 
     .seg-hit-line {
@@ -739,92 +892,109 @@
       cursor: pointer;
     }
 
-    .seg-hit-line:hover + .seg-vis-line {
-      filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.45));
-    }
-
-    /* 节点悬停浮动微卡 */
-    .hover-tooltip {
+    /* 悬停详情微卡 */
+    .hover-card {
       position: absolute;
-      z-index: 30;
-      width: 236px;
-      padding: 7px 9px;
+      z-index: 40;
+      width: 252px;
+      padding: 8px 10px;
       background: #ffffff;
       border: 1.5px solid var(--ink);
       box-shadow: 3px 3px 0 var(--ink);
       font-size: 11px;
-      line-height: 1.42;
+      line-height: 1.44;
       pointer-events: none;
       display: none;
     }
 
-    /* ========== 5. 右侧总结区（路线并排结算抽屉） ========== */
+    /* 一键参考：排除清单浮层 */
+    .exclusion-panel {
+      position: fixed;
+      left: 18px;
+      bottom: 16px;
+      width: 440px;
+      max-height: 46vh;
+      background: #ffffff;
+      border: 1.5px solid var(--line);
+      box-shadow: 5px 5px 0 var(--line);
+      z-index: 45;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .exclusion-panel.open {
+      display: flex;
+    }
+
+    .ep-head {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--line);
+      background: var(--ink);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.2px;
+      font-weight: 700;
+    }
+
+    .ep-close {
+      border: 1px solid #ffffff;
+      background: transparent;
+      color: #ffffff;
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .ep-body {
+      padding: 10px 12px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 11.3px;
+    }
+
+    .ep-group-title {
+      font-weight: 700;
+      color: var(--ink);
+      border-bottom: 1px dashed var(--line-mid);
+      padding-bottom: 2px;
+      margin-bottom: 3px;
+    }
+
+    .ep-item {
+      line-height: 1.42;
+      color: var(--ink-secondary);
+      padding-left: 8px;
+      border-left: 2px solid var(--line-mid);
+      margin-bottom: 3px;
+    }
+
+    /* ========== 5. 右侧总结抽屉（路线结算并排对比） ========== */
     .summary-drawer {
-      width: 370px;
+      width: 365px;
       border-left: 1.5px solid var(--line);
       background: var(--bg);
-      transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
 
-    .summary-drawer.cols-2 {
-      width: 570px;
-    }
-
-    .summary-drawer.cols-3 {
-      width: 760px;
-    }
-
-    .summary-drawer.collapsed {
-      width: 38px;
-    }
-
-    .drawer-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 9px 12px;
-      border-bottom: 1px solid var(--line);
-      background: var(--bg-subtle);
-      flex-shrink: 0;
-    }
-
-    .drawer-top-title {
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .drawer-top-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-drawer-toggle {
-      padding: 2px 7px;
-      border: 1px solid var(--line);
-      background: var(--bg);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-drawer-toggle:hover {
-      background: var(--ink);
-      color: #ffffff;
-    }
+    .summary-drawer.cols-2 { width: 560px; }
+    .summary-drawer.cols-3 { width: 750px; }
+    .summary-drawer.collapsed { width: 36px; }
 
     .collapsed-rail {
       display: none;
       writing-mode: vertical-rl;
       align-items: center;
       justify-content: center;
-      padding-top: 18px;
       font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.12em;
@@ -834,19 +1004,38 @@
       background: var(--bg-subtle);
     }
 
-    .summary-drawer.collapsed .drawer-content-wrap {
-      display: none;
-    }
-
-    .summary-drawer.collapsed .collapsed-rail {
-      display: flex;
-    }
+    .summary-drawer.collapsed .drawer-content-wrap { display: none; }
+    .summary-drawer.collapsed .collapsed-rail { display: flex; }
 
     .drawer-content-wrap {
       display: flex;
       flex-direction: column;
       height: 100%;
       overflow: hidden;
+    }
+
+    .drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg-subtle);
+      flex-shrink: 0;
+    }
+
+    .drawer-top-title {
+      font-size: 12.8px;
+      font-weight: 700;
+    }
+
+    .btn-drawer-toggle {
+      padding: 2px 7px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .close-diff-area {
@@ -876,10 +1065,10 @@
     }
 
     .empty-settlement {
-      padding: 22px 14px;
+      padding: 18px 13px;
       border: 1px dashed var(--line-mid);
       background: var(--bg-subtle);
-      font-size: 12px;
+      font-size: 11.8px;
       line-height: 1.6;
       color: var(--ink-secondary);
     }
@@ -908,7 +1097,7 @@
     }
 
     .rc-name {
-      font-size: 13px;
+      font-size: 12.8px;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -925,7 +1114,7 @@
       padding: 5px 10px;
       border-bottom: 1px dashed var(--line-mid);
       font-family: var(--font-mono);
-      font-size: 10.8px;
+      font-size: 10.6px;
       color: var(--ink-secondary);
       display: flex;
       justify-content: space-between;
@@ -933,7 +1122,7 @@
       background: #fcfcfc;
     }
 
-    .btn-audit-toggle {
+    .btn-mini {
       border: 1px solid var(--line-mid);
       background: var(--bg);
       font-size: 10px;
@@ -941,7 +1130,7 @@
       cursor: pointer;
     }
 
-    .btn-audit-toggle:hover {
+    .btn-mini:hover {
       border-color: var(--line);
     }
 
@@ -949,8 +1138,8 @@
       padding: 7px 10px;
       border-bottom: 1px solid var(--line);
       background: var(--bg-muted);
-      font-size: 10.5px;
-      line-height: 1.45;
+      font-size: 10.4px;
+      line-height: 1.46;
       font-family: var(--font-mono);
     }
 
@@ -963,15 +1152,12 @@
       font-size: 11px;
     }
 
-    .rc-sec:last-child {
-      border-bottom: none;
-    }
+    .rc-sec:last-child { border-bottom: none; }
 
     .rc-sec-label {
-      font-size: 10.8px;
+      font-size: 10.6px;
       font-weight: 700;
       color: var(--ink-muted);
-      letter-spacing: 0.02em;
     }
 
     .rc-part-item {
@@ -981,23 +1167,12 @@
       line-height: 1.38;
     }
 
-    .rc-part-item.is-skipped {
-      border: 1px dashed var(--ink-muted);
-      background: var(--bg-subtle);
-      color: var(--ink-muted);
-    }
-
     .rc-link-item {
-      font-size: 10.6px;
+      font-size: 10.5px;
       padding: 3px 6px;
       border-left: 2px solid var(--line);
       background: var(--bg-subtle);
       line-height: 1.36;
-    }
-
-    .rc-link-item.is-unk {
-      border-left-style: dashed;
-      border-left-color: #888;
     }
 
     .rc-tag-row {
@@ -1005,12 +1180,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 4px;
-      font-size: 10.6px;
+      font-size: 10.5px;
     }
 
     .mini-bars {
       font-family: var(--font-mono);
-      font-size: 10.2px;
+      font-size: 10px;
       white-space: nowrap;
     }
 
@@ -1018,7 +1193,7 @@
       display: flex;
       justify-content: space-between;
       gap: 6px;
-      font-size: 10.8px;
+      font-size: 10.6px;
       line-height: 1.36;
     }
   </style>
@@ -1028,61 +1203,100 @@
     <!-- 1. 顶部情景条 -->
     <header class="scenario-bar">
       <div class="scenario-left">
-        <span class="scenario-badge">V4.0 线索墙连线</span>
-        <span class="scenario-query">当前搜索主题：<strong>信息收集雷达与医疗政策脉络分析</strong></span>
+        <span class="scenario-badge">V4.1 锚点线索画布</span>
+        <span class="scenario-query">原搜索词：<strong>“给多端 AI 助手加跨会话长期记忆，且能人工可视化修剪错乱记忆”</strong></span>
+        <span class="anchor-hit-pill">◎ 搜到锚点：Mem0</span>
         <div class="satisfaction-box">
-          <span>单体上限</span>
+          <span>满意度</span>
           <div class="meter-track"><div class="meter-fill"></div></div>
-          <strong>仅满意 70%</strong>
+          <strong>70%</strong>
         </div>
       </div>
       <div class="scenario-right">
-        <button class="btn-ref-line" id="btnRefLine" type="button">┄ 给我一条参考线：关</button>
-        <button class="btn-decompose" id="btnDecompose" type="button">不满意？拆标签找搭配</button>
+        <button class="btn-one-ref" id="btnOneRef" type="button">┄ 一键参考（参考线+排除清单）</button>
+        <button class="btn-primary-trigger" id="btnTriggerExpand" type="button">差一点，展开比对</button>
       </div>
     </header>
 
-    <!-- 2. 可编辑需求原子标签栏 -->
+    <!-- 2. 标签靶心栏 -->
     <section class="tags-bar" id="tagsBar">
       <div class="tags-main" id="tagsContainer"></div>
-      <button class="btn-reset-tags" id="btnResetTags" type="button" style="display:none;">恢复默认需求原子</button>
+      <button class="btn-reset-tags" id="btnResetTags" type="button" style="display:none;">恢复默认靶心标签</button>
     </section>
 
-    <!-- 3. 路线切换与线型图例栏 -->
-    <nav class="wiring-toolbar">
-      <div class="route-tabs" id="routeTabs"></div>
-      <div class="wiring-status" id="wiringStatus"></div>
+    <!-- 3. 画布与路线工具栏 -->
+    <nav class="canvas-toolbar">
+      <div class="route-tabs">
+        <button class="btn-new-table" id="btnNewTable" type="button">+ 新建表</button>
+        <div id="routePillsWrap" style="display:inline-flex;gap:6px;flex-wrap:wrap;"></div>
+      </div>
+
+      <!-- 手动新建表：勾选负责标签弹窗 -->
+      <div class="new-table-popover" id="newTablePopover">
+        <div style="font-weight:700;">新建十字表：选择它负责哪些标签</div>
+        <div class="ntp-checks" id="ntpChecks"></div>
+        <div style="display:flex;justify-content:flex-end;gap:6px;">
+          <button type="button" class="btn-mini" id="ntpCancel" style="padding:3px 9px;">取消</button>
+          <button type="button" class="btn-set-anchor" id="ntpConfirm" style="padding:3px 10px;">生成十字表</button>
+        </div>
+      </div>
+
+      <div class="wiring-hint" id="wiringHint"></div>
+
       <div class="legend-row">
-        <span><i class="lg-line lg-solid"></i>MCP/API(0扣)</span>
+        <span>◎双圈=锚点(原点)</span>
+        <span><i class="lg-line lg-solid"></i>MCP/API</span>
         <span><i class="lg-line lg-dash"></i>半自动(-3)</span>
         <span><i class="lg-line lg-dot"></i>手动(-6)</span>
-        <span><i class="lg-line lg-unk"></i>? 未知(-8)</span>
-        <span>圆点大小=Dyn动态分</span>
-        <span class="stage-count-ctrl" id="stageCountCtrl"></span>
+        <span><i class="lg-line lg-unk"></i>?未知(-8)</span>
       </div>
     </nav>
 
-    <!-- 4. 主工作区：线索墙 + 右侧并排结算抽屉 -->
+    <!-- 4. 主工作区：自由拖拽画布 + 右侧结算区 -->
     <div class="workspace">
-      <main class="clue-wall-wrap" id="clueWallWrap">
-        <div class="ref-banner" id="refBanner"></div>
-        <div class="stages-grid" id="stagesGrid"></div>
-        <svg class="global-wiring-svg" id="wiringSvg" xmlns="http://www.w3.org/2000/svg">
-          <g id="refLineLayer"></g>
-          <g id="committedLayer"></g>
-          <g id="hoverPotentialLayer"></g>
-        </svg>
-        <div class="hover-tooltip" id="hoverTooltip"></div>
+      <main class="canvas-viewport" id="canvasViewport">
+        <div class="canvas-plane" id="canvasPlane">
+          <!-- 未展开前的起手卡片 -->
+          <div class="pre-trigger-card" id="preTriggerCard">
+            <div class="ptc-title">常规检索命中：Mem0（满意度约 70%）</div>
+            <div class="ptc-desc">
+              Mem0 能稳妥解决对话事实自动提取，但在<strong>「可视化记忆审阅修剪」</strong>上存在缺口，且时序图谱推理与纯本地零依赖各有取舍。<br>
+              点击下方按钮，以 <strong>Mem0 为原点 (0, 0)</strong> 展开首张相对十字表，并按缺口长出补位表自由连线拼装。
+            </div>
+            <div>
+              <button class="btn-primary-trigger" id="btnCardTrigger" type="button">差一点，展开比对 →</button>
+            </div>
+          </div>
+
+          <div class="tables-layer" id="tablesLayer"></div>
+
+          <svg class="canvas-wires-svg" id="wiresSvg" xmlns="http://www.w3.org/2000/svg">
+            <g id="pendingWireLayer"></g>
+            <g id="refWireLayer"></g>
+            <g id="routeWireLayer"></g>
+            <g id="hoverWireLayer"></g>
+          </svg>
+
+          <div class="hover-card" id="hoverCard"></div>
+        </div>
+
+        <!-- 一键参考：排除清单浮窗 -->
+        <div class="exclusion-panel" id="exclusionPanel">
+          <div class="ep-head">
+            <span id="epTitle">一键参考 · 排除清单（主要价值是排除不合适项）</span>
+            <button class="ep-close" id="epClose" type="button" title="关闭排除清单">×</button>
+          </div>
+          <div class="ep-body" id="epBody"></div>
+        </div>
       </main>
 
+      <!-- 右侧总结抽屉 -->
       <aside class="summary-drawer" id="summaryDrawer">
-        <div class="collapsed-rail" id="collapsedRail" title="点击展开路线结算对比">◀ 展开路线总结</div>
+        <div class="collapsed-rail" id="collapsedRail">◀ 展开路线总结</div>
         <div class="drawer-content-wrap">
           <div class="drawer-top">
             <span class="drawer-top-title" id="drawerTopTitle">路线结算对比（0/3 条）</span>
-            <div class="drawer-top-actions">
-              <button class="btn-drawer-toggle" id="btnDrawerCollapse" type="button">收起 ▶</button>
-            </div>
+            <button class="btn-drawer-toggle" id="btnDrawerCollapse" type="button">收起 ▶</button>
           </div>
           <div class="close-diff-area" id="closeDiffArea"></div>
           <div class="settlement-grid" id="settlementGrid"></div>
@@ -1093,7 +1307,7 @@
 
   <script>
     // =========================================================================
-    // 1. 常量与需求原子配置
+    // 1. 常量与默认靶心标签（AI 记忆项目案例，锚点 Mem0）
     // =========================================================================
     const DEMO_TODAY_MS = new Date("2026-12-14T12:00:00+08:00").getTime();
     const SVG_NS = "http://www.w3.org/2000/svg";
@@ -1107,393 +1321,570 @@
     const DEMAND_LABELS = ["0 不需要", "1 够用", "2 较强", "3 极致"];
 
     const CRED_META = {
-      verified: { label: "实测", short: "实测" },
-      doc:      { label: "文档", short: "文档" },
-      guess:    { label: "推测?", short: "?" },
-      unknown:  { label: "?未知", short: "?" }
+      verified: { label: "实测" },
+      doc:      { label: "文档" },
+      guess:    { label: "推测?" },
+      unknown:  { label: "?未知" }
     };
 
-    const LINK_PENALTY = {
-      mcp: 0,
-      api: 0,
-      semi: 3,
-      manual: 6,
-      unknown: 8
-    };
-
-    const LINK_LABEL = {
-      mcp: "MCP直连",
-      api: "API直连",
-      semi: "半自动",
-      manual: "手动中转",
-      unknown: "未知(?)"
-    };
-
-    // 支持 2~4 个环节的数据结构（默认启用前 3 个：盯梢 / 深挖 / 沉淀）
-    const STAGE_DEFS = [
-      { id: "watch", name: "盯梢", dutyTags: ["跨平台破信息茧房", "职业价值导向", "本地私有化部署", "零代码免维护"] },
-      { id: "dig",   name: "深挖", dutyTags: ["搜索全面雷达", "职业价值导向", "政策原文溯源", "本地私有化部署", "零代码免维护"] },
-      { id: "sink",  name: "沉淀", dutyTags: ["抽丝剥茧看脉络", "政策原文溯源", "本地私有化部署", "零代码免维护"] },
-      { id: "brief", name: "简报", dutyTags: ["职业价值导向", "零代码免维护", "本地私有化部署"] }
-    ];
+    const LINK_PENALTY = { mcp: 0, api: 0, semi: 3, manual: 6, unknown: 8 };
+    const LINK_LABEL   = { mcp: "MCP直连", api: "API直连", semi: "半自动", manual: "手动中转", unknown: "未知(?)" };
 
     const DEFAULT_TAGS = [
-      { text: "跨平台破信息茧房", demand: 2, priority: "must" },
-      { text: "搜索全面雷达",     demand: 2, priority: "important" },
-      { text: "职业价值导向",     demand: 2, priority: "important" },
-      { text: "抽丝剥茧看脉络",   demand: 2, priority: "important" },
-      { text: "本地私有化部署",   demand: 2, priority: "bonus" }
+      { text: "跨会话自动提炼记忆", demand: 2, priority: "must" },
+      { text: "时序知识图谱推理",   demand: 2, priority: "important" },
+      { text: "多端MCP即插即用",    demand: 2, priority: "important" },
+      { text: "可视化记忆审阅修剪", demand: 2, priority: "important" }, // Mem0 供给为 0 -> 预置缺口可长出补位表！
+      { text: "纯本地零云端依赖",   demand: 1, priority: "bonus" }
     ];
 
     const SUGGEST_TAGS = [
-      "零代码免维护",
-      "政策原文溯源",
-      "B站视频字幕",
-      "医保DRG精算"
+      "桌面与网页自动采集",
+      "记忆冲突版本回滚",
+      "加密联邦多租户"
     ];
 
     // =========================================================================
-    // 2. 扩充候选组件库（默认三表 7 / 6 / 6 个，外加可选第4表 5 个演示 2~4 弹性）
+    // 2. 记忆生态组件库（首表核心记忆引擎 8 个 + 审阅修剪补位池 7 个 + 采集桥接池 5 个）
     // =========================================================================
     const COMPONENTS = {
-      // ==================== 环节 1：盯梢（7 个） ====================
-      "folo": {
-        id: "folo", stage: "watch", name: "Folo",
-        ease: 0.85, setupMins: 10, maintText: "零维护", costText: "免费",
-        func: "全端聚合网站与社媒更新源",
-        why: "免搭爬虫服务器，打开客户端即可跨平台破茧",
-        supply: { "跨平台破信息茧房": 2, "搜索全面雷达": 0, "职业价值导向": 0, "抽丝剥茧看脉络": 0, "本地私有化部署": 0, "零代码免维护": 3, "政策原文溯源": 0 },
-        evidence: { "跨平台破信息茧房": "verified", "本地私有化部署": "verified", "零代码免维护": "verified" },
-        keywords: ["rss", "订阅客户端", "播客聚合"],
-        vitals: { stars: 24800, lastCommit: "2026-12-10", archived: false, createdAt: "2024-05-15" }
+      // ==================== 核心记忆引擎（首表同类池） ====================
+      "mem0": {
+        id: "mem0", pool: "core", name: "Mem0",
+        ease: 0.35, setupMins: 25, costText: "开源自建 / 云免费额度",
+        intro: "主流通用 AI 记忆层，从对话自动提取事实存入向量库与可选图存储。",
+        pros: "SDK 与生态集成极广，对话事实自动抽取开箱稳妥。",
+        cons: "开源版缺少好用的人类可视化修剪后台，复杂时序状态更迭推理偏弱。",
+        why: "生态最成熟的对话记忆底座，省去手写提取提示词",
+        supply: {
+          "跨会话自动提炼记忆": 2,
+          "时序知识图谱推理": 1,
+          "多端MCP即插即用": 2,
+          "可视化记忆审阅修剪": 0,
+          "纯本地零云端依赖": 1,
+          "桌面与网页自动采集": 0,
+          "记忆冲突版本回滚": 1
+        },
+        evidence: {
+          "跨会话自动提炼记忆": "verified",
+          "时序知识图谱推理": "doc",
+          "多端MCP即插即用": "verified",
+          "可视化记忆审阅修剪": "verified",
+          "纯本地零云端依赖": "doc",
+          "桌面与网页自动采集": "verified",
+          "记忆冲突版本回滚": "doc"
+        },
+        keywords: ["mem0", "通用对话记忆", "向量事实提取"],
+        vitals: { stars: 28500, lastCommit: "2026-12-11", archived: false, createdAt: "2023-07-20" }
       },
-      "trendradar": {
-        id: "trendradar", stage: "watch", name: "TrendRadar",
-        ease: -0.18, setupMins: 40, maintText: "偶尔调关注词", costText: "开源+极低API",
-        func: "轮询多源热榜并按行业词初筛告警",
-        why: "自带医疗/岗位关键词过滤网，不被八卦淹没",
-        supply: { "跨平台破信息茧房": 2, "搜索全面雷达": 1, "职业价值导向": 2, "抽丝剥茧看脉络": 0, "本地私有化部署": 2, "零代码免维护": 1, "政策原文溯源": 0 },
-        evidence: { "跨平台破信息茧房": "verified", "搜索全面雷达": "guess", "职业价值导向": "verified", "本地私有化部署": "verified", "零代码免维护": "doc" },
-        keywords: ["热榜监控", "飞书告警", "企微推送"],
-        vitals: { stars: 6400, lastCommit: "2026-11-29", archived: false, createdAt: "2025-08-20" }
+      "memos": {
+        id: "memos", pool: "core", name: "MemOS",
+        ease: 0.72, setupMins: 10, costText: "云服务免费档/订阅",
+        intro: "多客户端共享的记忆操作系统，内建事实、用户画像与自然语言纠偏反馈工具链。",
+        pros: "标准 MCP 即插即用，跨客户端共用同一套记忆，无需本地维护向量库。",
+        cons: "依赖云端记忆服务托管，不满足断网纯本地隐私洁癖，也缺自由画布式批量修剪。",
+        why: "多端 MCP 接入最省心，开箱自带画像与反馈闭环",
+        supply: {
+          "跨会话自动提炼记忆": 3,
+          "时序知识图谱推理": 2,
+          "多端MCP即插即用": 3,
+          "可视化记忆审阅修剪": 1,
+          "纯本地零云端依赖": 0,
+          "桌面与网页自动采集": 0,
+          "记忆冲突版本回滚": 2
+        },
+        evidence: {
+          "跨会话自动提炼记忆": "verified",
+          "时序知识图谱推理": "doc",
+          "多端MCP即插即用": "verified",
+          "可视化记忆审阅修剪": "doc",
+          "纯本地零云端依赖": "verified",
+          "记忆冲突版本回滚": "verified"
+        },
+        keywords: ["memos", "云记忆mcp", "跨端共享画像"],
+        vitals: { stars: 6800, lastCommit: "2026-12-12", archived: false, createdAt: "2025-05-10" }
       },
-      "openbiliclaw": {
-        id: "openbiliclaw", stage: "watch", name: "OpenBiliClaw",
-        ease: -0.78, setupMins: 140, maintText: "需定期续Cookie", costText: "开源本机常驻",
-        func: "本地穿透14平台深抓视频字幕与评论",
-        why: "能抓到普通网页搜不到的视频口播与一线体感",
-        supply: { "跨平台破信息茧房": 3, "搜索全面雷达": 2, "职业价值导向": 0, "抽丝剥茧看脉络": 0, "本地私有化部署": 3, "零代码免维护": 0, "政策原文溯源": 0 },
-        evidence: { "跨平台破信息茧房": "verified", "搜索全面雷达": "doc", "本地私有化部署": "verified" },
-        keywords: ["14平台", "b站", "小红书", "视频字幕", "评论爬虫"],
-        vitals: { stars: 2750, lastCommit: "2026-09-05", archived: false, createdAt: "2025-10-12" }
+      "graphiti": {
+        id: "graphiti", pool: "core", name: "Graphiti",
+        ease: -0.45, setupMins: 110, costText: "开源 + 图库与高频Token",
+        intro: "Zep 开源双时序知识图谱记忆引擎，专门记录事实何时发生、何时失效。",
+        pros: "旧事实变更时自动标记失效边而不丢历史演进，时序关系推理极强。",
+        cons: "必须部署维护 Neo4j 或 FalkorDB 图数据库，建图抽取延迟与 Token 成本高。",
+        why: "解决事实随时间推翻演变的最强开源时序图谱核",
+        supply: {
+          "跨会话自动提炼记忆": 2,
+          "时序知识图谱推理": 3,
+          "多端MCP即插即用": 2,
+          "可视化记忆审阅修剪": 0,
+          "纯本地零云端依赖": 2,
+          "桌面与网页自动采集": 0,
+          "记忆冲突版本回滚": 3
+        },
+        evidence: {
+          "跨会话自动提炼记忆": "verified",
+          "时序知识图谱推理": "verified",
+          "多端MCP即插即用": "verified",
+          "可视化记忆审阅修剪": "verified",
+          "纯本地零云端依赖": "verified",
+          "记忆冲突版本回滚": "verified"
+        },
+        keywords: ["双时序图谱", "zep", "neo4j记忆"],
+        vitals: { stars: 11200, lastCommit: "2026-12-09", archived: false, createdAt: "2024-08-12" }
       },
-      "newsnow": {
-        id: "newsnow", stage: "watch", name: "NewsNow",
-        ease: 0.52, setupMins: 15, maintText: "几乎零维护", costText: "纯免费开源",
-        func: "无算法干扰的全网实时热榜纯净看板",
-        why: "部署极简，一眼扫完各平台实时突发政策动向",
-        supply: { "跨平台破信息茧房": 2, "搜索全面雷达": 0, "职业价值导向": 0, "抽丝剥茧看脉络": 0, "本地私有化部署": 1, "零代码免维护": 2, "政策原文溯源": 0 },
-        evidence: { "跨平台破信息茧房": "verified", "本地私有化部署": "doc", "零代码免维护": "verified" },
-        keywords: ["实时热榜", "纯净看板"],
-        vitals: { stars: 9800, lastCommit: "2026-11-22", archived: false, createdAt: "2024-09-10" }
+      "cognee": {
+        id: "cognee", pool: "core", name: "Cognee",
+        ease: -0.30, setupMins: 95, costText: "开源 + 本地图/向量开销",
+        intro: "通过 Extract-Cognify-Load 管道将对话与文档统一铸造成本体语义图谱。",
+        pros: "文档与会话混合建图深度高，支持全套本地存储后端替换。",
+        cons: "ECL 管道概念偏重、配置琐碎，仅做轻量聊天记忆属于重炮打蚊子。",
+        why: "擅长把长篇业务文档与零散对话融合成结构化本体",
+        supply: {
+          "跨会话自动提炼记忆": 2,
+          "时序知识图谱推理": 3,
+          "多端MCP即插即用": 2,
+          "可视化记忆审阅修剪": 1,
+          "纯本地零云端依赖": 2,
+          "桌面与网页自动采集": 1,
+          "记忆冲突版本回滚": 1
+        },
+        evidence: {
+          "跨会话自动提炼记忆": "verified",
+          "时序知识图谱推理": "verified",
+          "多端MCP即插即用": "doc",
+          "可视化记忆审阅修剪": "doc",
+          "纯本地零云端依赖": "verified",
+          "桌面与网页自动采集": "guess"
+        },
+        keywords: ["ecl语义管道", "本体知识图谱"],
+        vitals: { stars: 9400, lastCommit: "2026-12-06", archived: false, createdAt: "2024-04-22" }
       },
-      "rsshub-freshrss": {
-        id: "rsshub-freshrss", stage: "watch", name: "RSSHub+FreshRSS",
-        ease: -0.58, setupMins: 110, maintText: "反爬路由需更新", costText: "自备轻量VPS",
-        func: "把无订阅接口的部委与公众号强转RSS",
-        why: "万物皆可转订阅，彻底摆脱平台客户端捆绑",
-        supply: { "跨平台破信息茧房": 3, "搜索全面雷达": 1, "职业价值导向": 1, "抽丝剥茧看脉络": 0, "本地私有化部署": 3, "零代码免维护": 0, "政策原文溯源": 2 },
-        evidence: { "跨平台破信息茧房": "verified", "搜索全面雷达": "guess", "职业价值导向": "guess", "本地私有化部署": "verified", "政策原文溯源": "verified" },
-        keywords: ["万物转rss", "部委公告订阅", "自建阅读器"],
-        vitals: { stars: 34500, lastCommit: "2026-12-08", archived: false, createdAt: "2018-06-05" }
+      "basic-memory": {
+        id: "basic-memory", pool: "core", name: "basic-memory",
+        ease: 0.80, setupMins: 10, costText: "完全零成本开源",
+        intro: "把 AI 记忆全部落盘为本地双链 Markdown 文件的轻量 MCP 服务。",
+        pros: "零数据库黑盒、100% 本地透明，直接用任何编辑器打开就能看和手改。",
+        cons: "提炼颗粒度较粗，缺少大规模复杂图谱自动消歧与后台静默演化。",
+        why: "纯本地 Markdown 透明可读，原生契合可视化手改修剪",
+        supply: {
+          "跨会话自动提炼记忆": 1,
+          "时序知识图谱推理": 1,
+          "多端MCP即插即用": 3,
+          "可视化记忆审阅修剪": 2,
+          "纯本地零云端依赖": 3,
+          "桌面与网页自动采集": 0,
+          "记忆冲突版本回滚": 2
+        },
+        evidence: {
+          "跨会话自动提炼记忆": "verified",
+          "时序知识图谱推理": "doc",
+          "多端MCP即插即用": "verified",
+          "可视化记忆审阅修剪": "verified",
+          "纯本地零云端依赖": "verified",
+          "记忆冲突版本回滚": "verified"
+        },
+        keywords: ["markdown记忆", "本地双链mcp"],
+        vitals: { stars: 4200, lastCommit: "2026-12-08", archived: false, createdAt: "2025-01-15" }
       },
-      "changedetection": {
-        id: "changedetection", stage: "watch", name: "changedetection.io",
-        ease: 0.08, setupMins: 35, maintText: "低维护", costText: "开源/低价云",
-        func: "死盯指定医保局官网页面改字差分告警",
-        why: "官方通知哪怕悄悄改一行字也能第一时间抓包",
-        supply: { "跨平台破信息茧房": 1, "搜索全面雷达": 0, "职业价值导向": 1, "抽丝剥茧看脉络": 0, "本地私有化部署": 2, "零代码免维护": 1, "政策原文溯源": 3 },
-        evidence: { "跨平台破信息茧房": "doc", "职业价值导向": "guess", "本地私有化部署": "verified", "政策原文溯源": "verified" },
-        keywords: ["网页改字监控", "官网差分盯梢"],
-        vitals: { stars: 21500, lastCommit: "2026-12-02", archived: false, createdAt: "2021-02-18" }
+      "letta": {
+        id: "letta", pool: "core", name: "Letta",
+        ease: -0.55, setupMins: 130, costText: "开源 + Postgres常驻服务",
+        intro: "原 MemGPT：把上下文当操作系统虚拟内存自主调度的有状态 Agent 框架。",
+        pros: "Agent 能主动决定何时改写核心记忆块，还自带 ADE 调试界面。",
+        cons: "要求接管整套 Agent 运行时，很难只作为轻量记忆插件挂进第三方客户端。",
+        why: "需要 Agent 自主编辑核心记忆块时的重装运行时",
+        supply: {
+          "跨会话自动提炼记忆": 2,
+          "时序知识图谱推理": 0,
+          "多端MCP即插即用": 1,
+          "可视化记忆审阅修剪": 2,
+          "纯本地零云端依赖": 2,
+          "桌面与网页自动采集": 0,
+          "记忆冲突版本回滚": 1
+        },
+        evidence: {
+          "跨会话自动提炼记忆": "verified",
+          "时序知识图谱推理": "verified",
+          "多端MCP即插即用": "guess",
+          "可视化记忆审阅修剪": "verified",
+          "纯本地零云端依赖": "verified"
+        },
+        keywords: ["memgpt", "自编辑记忆块", "有状态agent"],
+        vitals: { stars: 19600, lastCommit: "2026-12-10", archived: false, createdAt: "2023-10-12" }
       },
-      "huginn": {
-        id: "huginn", stage: "watch", name: "Huginn",
-        ease: -0.85, setupMins: 180, maintText: "老旧容器难修", costText: "开源自托管",
-        func: "老牌自托管网页抓取与事件触发流水线",
-        why: "早年经典自动化鼻祖（超12个月无提交，进入淘汰区）",
-        supply: { "跨平台破信息茧房": 2, "搜索全面雷达": 1, "职业价值导向": 1, "抽丝剥茧看脉络": 0, "本地私有化部署": 3, "零代码免维护": 0, "政策原文溯源": 1 },
-        evidence: { "跨平台破信息茧房": "doc", "本地私有化部署": "verified" },
-        keywords: ["huginn老牌"],
-        vitals: { stars: 44200, lastCommit: "2025-08-14", archived: false, createdAt: "2013-03-08" }
+      "langmem": {
+        id: "langmem", pool: "core", name: "LangMem",
+        ease: 0.56, setupMins: 20, costText: "免费Python SDK",
+        intro: "LangGraph 出品的嵌入式记忆提取与系统提示词自我演化轻量 SDK。",
+        pros: "纯代码库极轻免部署独立进程，适合自写 Python Agent 内嵌。",
+        cons: "无现成跨客户端 MCP 服务端，也无可视化修剪台与时序图谱。",
+        why: "自研 LangGraph 代码流里最轻便的内嵌记忆函数包",
+        supply: {
+          "跨会话自动提炼记忆": 2,
+          "时序知识图谱推理": 0,
+          "多端MCP即插即用": 0,
+          "可视化记忆审阅修剪": 0,
+          "纯本地零云端依赖": 2,
+          "桌面与网页自动采集": 0,
+          "记忆冲突版本回滚": 0
+        },
+        evidence: {
+          "跨会话自动提炼记忆": "doc",
+          "时序知识图谱推理": "verified",
+          "多端MCP即插即用": "verified",
+          "可视化记忆审阅修剪": "verified",
+          "纯本地零云端依赖": "doc"
+        },
+        keywords: ["langgraph内嵌记忆"],
+        vitals: { stars: 3100, lastCommit: "2026-11-18", archived: false, createdAt: "2025-02-10" }
+      },
+      "motorhead": {
+        id: "motorhead", pool: "core", name: "Motorhead",
+        ease: -0.20, setupMins: 75, costText: "开源 + Redis",
+        intro: "早期基于 Rust 与 Redis 的固定窗口增量摘要记忆服务端。",
+        pros: "Rust 响应极快，结构简单。",
+        cons: "超过 12 个月无维护提交，仅支持老式滑动摘要，不支持现代 MCP。",
+        why: "早期滑动窗口记忆服务（超12个月停更淘汰对照）",
+        supply: {
+          "跨会话自动提炼记忆": 1,
+          "时序知识图谱推理": 0,
+          "多端MCP即插即用": 0,
+          "可视化记忆审阅修剪": 0,
+          "纯本地零云端依赖": 2
+        },
+        evidence: { "跨会话自动提炼记忆": "doc", "纯本地零云端依赖": "verified" },
+        keywords: ["redis会话摘要"],
+        vitals: { stars: 4700, lastCommit: "2024-06-15", archived: false, createdAt: "2023-04-02" }
       },
 
-      // ==================== 环节 2：深挖（6 个） ====================
-      "bettafish-skill": {
-        id: "bettafish-skill", stage: "dig", name: "BettaFish-skill",
-        ease: 0.62, setupMins: 15, maintText: "随宿主免维护", costText: "免费Skill",
-        func: "免数据库并发检索多源舆情与政策前因",
-        why: "剥离沉重后台即插即用，补齐快速广度扫描",
-        supply: { "跨平台破信息茧房": 1, "搜索全面雷达": 2, "职业价值导向": 0, "抽丝剥茧看脉络": 0, "本地私有化部署": 0, "零代码免维护": 3, "政策原文溯源": 1 },
-        evidence: { "跨平台破信息茧房": "doc", "搜索全面雷达": "verified", "零代码免维护": "verified", "政策原文溯源": "guess" },
-        keywords: ["skill插件", "舆情快扫"],
-        vitals: { stars: 2100, lastCommit: "2026-11-24", archived: false, createdAt: "2026-02-18" }
+      // ==================== 补位池：可视化记忆审阅修剪（7 个） ====================
+      "openmemory-ui": {
+        id: "openmemory-ui", pool: "prune", name: "OpenMemory 控制台",
+        ease: 0.42, setupMins: 20, costText: "免费开源面板",
+        intro: "专为 Mem0 / MCP 生态打造的本地可视化记忆审计面板与客户端授权开关。",
+        pros: "能按来源客户端查看每条记忆、一键暂停/删除污染条目，与 Mem0 原生同源直连。",
+        cons: "需跑一个本地 Docker 前端与桥接服务，不支持复杂图谱多跳拓扑编辑。",
+        why: "补齐 Mem0 人工审阅删改与多端权限审计的最顺手官配面板",
+        supply: {
+          "可视化记忆审阅修剪": 3,
+          "多端MCP即插即用": 3,
+          "纯本地零云端依赖": 2,
+          "记忆冲突版本回滚": 2,
+          "跨会话自动提炼记忆": 1,
+          "时序知识图谱推理": 0
+        },
+        evidence: {
+          "可视化记忆审阅修剪": "verified",
+          "多端MCP即插即用": "verified",
+          "纯本地零云端依赖": "verified",
+          "记忆冲突版本回滚": "doc"
+        },
+        keywords: ["记忆可视化面板", "权限开关", "人工删改记忆"],
+        vitals: { stars: 5400, lastCommit: "2026-12-10", archived: false, createdAt: "2025-05-18" }
       },
-      "deerflow-2": {
-        id: "deerflow-2", stage: "dig", name: "DeerFlow 2.0",
-        ease: -0.75, setupMins: 150, maintText: "双栈与Key维护", costText: "高频Token消耗",
-        func: "多智能体自动拆题并多轮回溯部委原文",
-        why: "替人跑完多轮苦力补搜，把配套细则与前置试点挖透",
-        supply: { "跨平台破信息茧房": 1, "搜索全面雷达": 3, "职业价值导向": 1, "抽丝剥茧看脉络": 1, "本地私有化部署": 3, "零代码免维护": 0, "政策原文溯源": 3 },
-        evidence: { "跨平台破信息茧房": "doc", "搜索全面雷达": "verified", "职业价值导向": "guess", "抽丝剥茧看脉络": "doc", "本地私有化部署": "verified", "政策原文溯源": "verified" },
-        keywords: ["deep research", "多轮深搜", "多智能体报告"],
-        vitals: { stars: 17200, lastCommit: "2026-12-06", archived: false, createdAt: "2025-05-08" }
+      "obsidian-canvas": {
+        id: "obsidian-canvas", pool: "prune", name: "Obsidian 双链画布",
+        ease: 0.85, setupMins: 10, costText: "个人完全免费",
+        intro: "将落盘或同步出的记忆条目在本地双链图谱与白板中直观检视、合并与手改。",
+        pros: "零服务器折腾，人类审阅体验天花板，结合 Git 插件还能随时回滚错误修改。",
+        cons: "若上游是纯云端/纯数据库记忆核，需配一层 Markdown 双向同步脚本。",
+        why: "人类阅读、挑刺与手动重构记忆脉络最舒服的零成本前端",
+        supply: {
+          "可视化记忆审阅修剪": 3,
+          "纯本地零云端依赖": 3,
+          "记忆冲突版本回滚": 2,
+          "多端MCP即插即用": 2,
+          "时序知识图谱推理": 1,
+          "跨会话自动提炼记忆": 0
+        },
+        evidence: {
+          "可视化记忆审阅修剪": "verified",
+          "纯本地零云端依赖": "verified",
+          "记忆冲突版本回滚": "verified",
+          "多端MCP即插即用": "doc"
+        },
+        keywords: ["obsidian白板", "双链图谱手改"],
+        vitals: { stars: 22000, lastCommit: "2026-12-05", archived: false, createdAt: "2020-05-01" }
       },
-      "manual-framework": {
-        id: "manual-framework", stage: "dig", name: "专属分析框架",
-        ease: 0.90, setupMins: 10, maintText: "随认知随时改词", costText: "零额外费用",
-        func: "用岗位利害三连问提示词强制拆解政策得失",
-        why: "通用工具不懂你的饭碗，专属提示词才能逼出真利弊",
-        supply: { "跨平台破信息茧房": 0, "搜索全面雷达": 0, "职业价值导向": 3, "抽丝剥茧看脉络": 1, "本地私有化部署": 0, "零代码免维护": 3, "政策原文溯源": 0 },
-        evidence: { "职业价值导向": "verified", "抽丝剥茧看脉络": "verified", "零代码免维护": "verified" },
-        keywords: ["手工提示词", "岗位利害模板"],
-        vitals: { stars: 680, lastCommit: "2026-12-09", archived: false, createdAt: "2026-04-01" }
+      "neo4j-bloom": {
+        id: "neo4j-bloom", pool: "prune", name: "Neo4j Browser/Bloom",
+        ease: -0.48, setupMins: 80, costText: "社区版免费 / 吃内存",
+        intro: "直接连入 Graphiti / Cognee / Mem0 图存储底层，可视化展开实体关系边并剪除脏边。",
+        pros: "能直观看到“谁在什么时间覆盖了哪条旧关系”，对图谱型记忆掌控力极深。",
+        cons: "JVM 内存占用大、界面偏工程师数据库工具，日常随手删一条记忆偏重。",
+        why: "搭配 Graphiti/Cognee 图谱记忆核时最彻底的底层边级手术刀",
+        supply: {
+          "可视化记忆审阅修剪": 3,
+          "时序知识图谱推理": 2,
+          "纯本地零云端依赖": 2,
+          "多端MCP即插即用": 0,
+          "跨会话自动提炼记忆": 0
+        },
+        evidence: {
+          "可视化记忆审阅修剪": "verified",
+          "时序知识图谱推理": "verified",
+          "纯本地零云端依赖": "verified"
+        },
+        keywords: ["neo4j图可视化", "删脏边"],
+        vitals: { stars: 13900, lastCommit: "2026-12-03", archived: false, createdAt: "2016-09-12" }
       },
-      "gpt-researcher": {
-        id: "gpt-researcher", stage: "dig", name: "GPT-Researcher",
-        ease: -0.35, setupMins: 65, maintText: "搜索Key维护", costText: "按次API调用费",
-        func: "开源自主并发搜索并汇编带引用的调研综述",
-        why: "API接口成熟易串联，兼顾检索广度与引用溯源",
-        supply: { "跨平台破信息茧房": 1, "搜索全面雷达": 3, "职业价值导向": 1, "抽丝剥茧看脉络": 1, "本地私有化部署": 2, "零代码免维护": 1, "政策原文溯源": 2 },
-        evidence: { "搜索全面雷达": "verified", "职业价值导向": "guess", "抽丝剥茧看脉络": "doc", "本地私有化部署": "verified", "政策原文溯源": "verified" },
-        keywords: ["自主调研", "带引用综述"],
-        vitals: { stars: 21400, lastCommit: "2026-11-30", archived: false, createdAt: "2023-05-12" }
+      "nocodb-audit": {
+        id: "nocodb-audit", pool: "prune", name: "NocoDB 记忆审计表",
+        ease: -0.05, setupMins: 35, costText: "开源免费",
+        intro: "把记忆底层 Postgres / SQLite 一键映射成多维电子表格，按置信度与来源批量筛选清理。",
+        pros: "像筛 Excel 一样批量找出 `[assistant opinion]` 或低置信度噪音一键批量删除。",
+        cons: "只适合列表式批量清扫，看不出图谱多跳拓扑关系。",
+        why: "批量筛选信源标签与高效率大扫除错乱记忆的表格利器",
+        supply: {
+          "可视化记忆审阅修剪": 2,
+          "纯本地零云端依赖": 2,
+          "记忆冲突版本回滚": 1,
+          "多端MCP即插即用": 1,
+          "跨会话自动提炼记忆": 0
+        },
+        evidence: {
+          "可视化记忆审阅修剪": "verified",
+          "纯本地零云端依赖": "verified",
+          "多端MCP即插即用": "guess"
+        },
+        keywords: ["数据库电子表格审计", "批量删记忆"],
+        vitals: { stars: 51200, lastCommit: "2026-12-11", archived: false, createdAt: "2021-04-25" }
       },
-      "searxng-marginalia": {
-        id: "searxng-marginalia", stage: "dig", name: "SearXNG+Marginalia",
-        ease: -0.08, setupMins: 50, maintText: "偶尔换公共实例", costText: "纯免费开源",
-        func: "去商业排序元搜索叠加反营销号独立原帖检索",
-        why: "剥离内容农场水文，亲手抓出冷门高信噪比一手讨论",
-        supply: { "跨平台破信息茧房": 2, "搜索全面雷达": 3, "职业价值导向": 0, "抽丝剥茧看脉络": 0, "本地私有化部署": 2, "零代码免维护": 1, "政策原文溯源": 2 },
-        evidence: { "跨平台破信息茧房": "verified", "搜索全面雷达": "verified", "本地私有化部署": "verified", "政策原文溯源": "doc" },
-        keywords: ["元搜索", "去广告", "反营销号独立博客"],
-        vitals: { stars: 19200, lastCommit: "2026-12-05", archived: false, createdAt: "2014-02-20" }
+      "logseq-journal": {
+        id: "logseq-journal", pool: "prune", name: "Logseq 时间轴大纲",
+        ease: 0.72, setupMins: 12, costText: "纯免费开源",
+        intro: "按每日日记流展示 AI 新增的原子记忆块，顺手划掉胡编条目。",
+        pros: "纯本地大纲块级引用极细，天然契合“按天复盘新增记忆”。",
+        cons: "与非文件型记忆核对接需定时导出脚本。",
+        why: "习惯按每日时间线流水账审阅 AI 记忆时的轻量本地大纲",
+        supply: {
+          "可视化记忆审阅修剪": 2,
+          "纯本地零云端依赖": 3,
+          "时序知识图谱推理": 1,
+          "多端MCP即插即用": 1,
+          "跨会话自动提炼记忆": 0
+        },
+        evidence: {
+          "可视化记忆审阅修剪": "verified",
+          "纯本地零云端依赖": "verified",
+          "多端MCP即插即用": "guess"
+        },
+        keywords: ["本地大纲日记审阅"],
+        vitals: { stars: 33800, lastCommit: "2026-11-26", archived: false, createdAt: "2020-07-08" }
       },
-      "autogpt-classic": {
-        id: "autogpt-classic", stage: "dig", name: "AutoGPT-Classic",
-        ease: -0.82, setupMins: 160, maintText: "已归档无人修", costText: "空转烧Token",
-        func: "早期死循环全自动联网拆题实验代理",
-        why: "容易陷入无效搜索死循环（仓库归档停更，进入淘汰区）",
-        supply: { "跨平台破信息茧房": 0, "搜索全面雷达": 2, "职业价值导向": 0, "抽丝剥茧看脉络": 0, "本地私有化部署": 2, "零代码免维护": 0, "政策原文溯源": 1 },
-        evidence: { "搜索全面雷达": "doc", "本地私有化部署": "doc" },
-        keywords: ["早期agent"],
-        vitals: { stars: 168000, lastCommit: "2025-05-20", archived: true, createdAt: "2023-03-30" }
+      "langfuse-trace": {
+        id: "langfuse-trace", pool: "prune", name: "Langfuse 记忆追踪台",
+        ease: -0.35, setupMins: 70, costText: "重装可观测全套容器",
+        intro: "企业级 LLM 可观测平台，能回放每次记忆写入与检索的完整 Prompt 链路。",
+        pros: "排查“当初哪轮对话写坏了记忆”的根因定位极准。",
+        cons: "ClickHouse+Postgres 全家桶严重功能过剩，且偏只读追踪而非直接删改记忆面板。",
+        why: "排查记忆污染根因很强，但仅做日常修剪过于庞大（过剩对照）",
+        supply: {
+          "可视化记忆审阅修剪": 1,
+          "记忆冲突版本回滚": 3,
+          "纯本地零云端依赖": 2,
+          "多端MCP即插即用": 0,
+          "跨会话自动提炼记忆": 0
+        },
+        evidence: {
+          "可视化记忆审阅修剪": "doc",
+          "记忆冲突版本回滚": "verified",
+          "纯本地零云端依赖": "verified"
+        },
+        keywords: ["llm链路追踪回放"],
+        vitals: { stars: 16400, lastCommit: "2026-12-12", archived: false, createdAt: "2023-05-15" }
       },
-
-      // ==================== 环节 3：沉淀（6 个） ====================
-      "surfsense": {
-        id: "surfsense", stage: "sink", name: "SurfSense",
-        ease: 0.55, setupMins: 15, maintText: "插件自动更新", costText: "轻量免费/按量",
-        func: "浏览器顺手存网页并做跨期政策时间线对比",
-        why: "免搭重型向量库，看网页顺手一点即成脉络库",
-        supply: { "跨平台破信息茧房": 0, "搜索全面雷达": 1, "职业价值导向": 0, "抽丝剥茧看脉络": 2, "本地私有化部署": 1, "零代码免维护": 2, "政策原文溯源": 2 },
-        evidence: { "搜索全面雷达": "doc", "抽丝剥茧看脉络": "verified", "本地私有化部署": "doc", "零代码免维护": "verified", "政策原文溯源": "doc" },
-        keywords: ["浏览器插件入库", "跨网页串讲"],
-        vitals: { stars: 5100, lastCommit: "2026-11-16", archived: false, createdAt: "2025-04-12" }
-      },
-      "open-notebook": {
-        id: "open-notebook", stage: "sink", name: "Open Notebook",
-        ease: -0.62, setupMins: 95, maintText: "需调优重排模型", costText: "开源+向量开销",
-        func: "本地私有沉淀历年长文档并推演跨年度演变",
-        why: "数据100%留本地且支持MCP静默灌库，适合长线私密底座",
-        supply: { "跨平台破信息茧房": 0, "搜索全面雷达": 0, "职业价值导向": 1, "抽丝剥茧看脉络": 3, "本地私有化部署": 3, "零代码免维护": 0, "政策原文溯源": 2 },
-        evidence: { "职业价值导向": "guess", "抽丝剥茧看脉络": "verified", "本地私有化部署": "verified", "政策原文溯源": "verified" },
-        keywords: ["notebooklm开源", "本地向量库", "多文档推演"],
-        vitals: { stars: 5600, lastCommit: "2026-11-08", archived: false, createdAt: "2024-10-20" }
-      },
-      "local-markdown": {
-        id: "local-markdown", stage: "sink", name: "本地 Markdown",
-        ease: 0.85, setupMins: 5, maintText: "需人工整理双链", costText: "零成本",
-        func: "纯本地双链 .md 卡片亲手标注政策历史拐点",
-        why: "零黑盒幻觉且永不过期，逼自己亲手吃透每条政策脉络",
-        supply: { "跨平台破信息茧房": 0, "搜索全面雷达": 0, "职业价值导向": 1, "抽丝剥茧看脉络": 2, "本地私有化部署": 2, "零代码免维护": 3, "政策原文溯源": 1 },
-        evidence: { "职业价值导向": "guess", "抽丝剥茧看脉络": "verified", "本地私有化部署": "verified", "零代码免维护": "verified", "政策原文溯源": "verified" },
-        keywords: ["markdown", "obsidian双链", "纯文本离线"],
-        vitals: { stars: 19500, lastCommit: "2026-12-04", archived: false, createdAt: "2020-03-01" }
-      },
-      "khoj": {
-        id: "khoj", stage: "sink", name: "Khoj",
-        ease: -0.18, setupMins: 45, maintText: "常规容器更新", costText: "开源/可选云端",
-        func: "融合字面硬匹配与语义联想的个人研究大脑",
-        why: "既能精确查某条医保文号，又能跨年份做模糊脉络追问",
-        supply: { "跨平台破信息茧房": 0, "搜索全面雷达": 1, "职业价值导向": 1, "抽丝剥茧看脉络": 3, "本地私有化部署": 2, "零代码免维护": 1, "政策原文溯源": 2 },
-        evidence: { "搜索全面雷达": "doc", "职业价值导向": "guess", "抽丝剥茧看脉络": "verified", "本地私有化部署": "verified", "政策原文溯源": "verified" },
-        keywords: ["混合检索知识库", "字面加语义"],
-        vitals: { stars: 27600, lastCommit: "2026-12-07", archived: false, createdAt: "2022-08-14" }
-      },
-      "archivebox": {
-        id: "archivebox", stage: "sink", name: "ArchiveBox",
-        ease: -0.46, setupMins: 75, maintText: "磁盘空间清理", costText: "本地硬盘存储",
-        func: "将触及过的部委网页固化为本地防删快照库",
-        why: "防止关键通知原帖被撤稿404，保留100%可核查铁证",
-        supply: { "跨平台破信息茧房": 0, "搜索全面雷达": 0, "职业价值导向": 0, "抽丝剥茧看脉络": 1, "本地私有化部署": 3, "零代码免维护": 0, "政策原文溯源": 3 },
-        evidence: { "抽丝剥茧看脉络": "doc", "本地私有化部署": "verified", "政策原文溯源": "verified" },
-        keywords: ["防删网页存档", "本地快照"],
-        vitals: { stars: 23800, lastCommit: "2026-10-28", archived: false, createdAt: "2017-07-19" }
-      },
-      "omnivore": {
-        id: "omnivore", stage: "sink", name: "Omnivore",
-        ease: 0.72, setupMins: 15, maintText: "官方已停服归档", costText: "已关停",
-        func: "开源稍后读高亮批注与文章归档中心",
-        why: "曾是极佳开源稍后读（已被收购归档停更，进入淘汰区）",
-        supply: { "跨平台破信息茧房": 0, "搜索全面雷达": 0, "职业价值导向": 0, "抽丝剥茧看脉络": 1, "本地私有化部署": 1, "零代码免维护": 2, "政策原文溯源": 1 },
-        evidence: { "抽丝剥茧看脉络": "doc" },
-        keywords: ["稍后读归档"],
+      "omnivore-panel": {
+        id: "omnivore-panel", pool: "prune", name: "Omnivore 批注面板",
+        ease: 0.65, setupMins: 15, costText: "已关停",
+        intro: "开源阅读批注与高亮条目管理面板。",
+        pros: "界面简洁干净。",
+        cons: "项目已被收购并归档停更，不再维护。",
+        why: "已归档停服淘汰对照项",
+        supply: { "可视化记忆审阅修剪": 1, "纯本地零云端依赖": 1 },
+        evidence: { "可视化记忆审阅修剪": "doc" },
+        keywords: ["已归档批注"],
         vitals: { stars: 14500, lastCommit: "2024-11-15", archived: true, createdAt: "2021-10-05" }
       },
 
-      // ==================== 可选环节 4：简报（演示 2~4 环节弹性） ====================
-      "feishu-bot": {
-        id: "feishu-bot", stage: "brief", name: "飞书Webhook卡片",
-        ease: 0.65, setupMins: 15, maintText: "零维护", costText: "免费",
-        func: "将研判结论推送到手机端结构化行动卡片",
-        why: "无需打开电脑后台，通勤路上即可审阅当日政策异动",
-        supply: { "跨平台破信息茧房": 0, "搜索全面雷达": 0, "职业价值导向": 2, "抽丝剥茧看脉络": 1, "本地私有化部署": 0, "零代码免维护": 2 },
-        evidence: { "职业价值导向": "verified", "零代码免维护": "verified" },
-        keywords: ["飞书卡片推送"],
-        vitals: { stars: 3200, lastCommit: "2026-11-25", archived: false, createdAt: "2023-06-01" }
+      // ==================== 扩展补位池：桌面/网页自动采集与本地桥接 ====================
+      "screenpipe": {
+        id: "screenpipe", pool: "capture", name: "Screenpipe",
+        ease: 0.15, setupMins: 30, costText: "开源本地OCR耗电",
+        intro: "24 小时本地录制屏幕 OCR 与音频，把聊天框外的阅读与会议变成可查记忆。",
+        pros: "彻底打破“只有跟 AI 聊过才记得”的局限，全程本地不上传。",
+        cons: "后台常驻截屏 OCR 吃算力与磁盘，需过滤敏感窗口。",
+        why: "补齐会话窗口之外的桌面与阅读全景记忆采集",
+        supply: {
+          "桌面与网页自动采集": 3,
+          "纯本地零云端依赖": 3,
+          "多端MCP即插即用": 2,
+          "跨会话自动提炼记忆": 2,
+          "可视化记忆审阅修剪": 1
+        },
+        evidence: {
+          "桌面与网页自动采集": "verified",
+          "纯本地零云端依赖": "verified",
+          "多端MCP即插即用": "verified",
+          "跨会话自动提炼记忆": "doc"
+        },
+        keywords: ["屏幕录制记忆", "桌面ocr自动采集"],
+        vitals: { stars: 12800, lastCommit: "2026-12-11", archived: false, createdAt: "2024-06-10" }
       },
-      "n8n-digest": {
-        id: "n8n-digest", stage: "brief", name: "n8n 定时周报流",
-        ease: -0.35, setupMins: 70, maintText: "节点更新", costText: "自托管免费",
-        func: "按周自动汇总脉络库新增拐点生成岗位决策周报",
-        why: "把零散日更浓缩成高密度周度复盘，防止信息过载",
-        supply: { "跨平台破信息茧房": 0, "搜索全面雷达": 0, "职业价值导向": 2, "抽丝剥茧看脉络": 2, "本地私有化部署": 3, "零代码免维护": 0 },
-        evidence: { "职业价值导向": "doc", "抽丝剥茧看脉络": "doc", "本地私有化部署": "verified" },
-        keywords: ["n8n工作流", "自动周报"],
-        vitals: { stars: 49500, lastCommit: "2026-12-11", archived: false, createdAt: "2019-06-22" }
+      "surfsense-ext": {
+        id: "surfsense-ext", pool: "capture", name: "SurfSense 网页采集",
+        ease: 0.60, setupMins: 15, costText: "轻量免费",
+        intro: "浏览器插件随手将看过的网页、PDF 喂入个人长期记忆库。",
+        pros: "装扩展即用，比全屏录制更克制省电。",
+        cons: "仅覆盖浏览器内活动。",
+        why: "低打扰收集网页浏览资料并注入记忆层",
+        supply: {
+          "桌面与网页自动采集": 2,
+          "可视化记忆审阅修剪": 2,
+          "纯本地零云端依赖": 1,
+          "多端MCP即插即用": 1
+        },
+        evidence: {
+          "桌面与网页自动采集": "verified",
+          "可视化记忆审阅修剪": "doc"
+        },
+        keywords: ["网页浏览采集入库"],
+        vitals: { stars: 5100, lastCommit: "2026-11-16", archived: false, createdAt: "2025-04-12" }
       },
-      "manual-memo": {
-        id: "manual-memo", stage: "brief", name: "手写决策备忘录",
-        ease: 0.88, setupMins: 5, maintText: "纯人工", costText: "零成本",
-        func: "每周五人工提炼3条与本岗位强相关的行动结论",
-        why: "倒逼输出代替虚假收藏，掌控感最强",
-        supply: { "跨平台破信息茧房": 0, "搜索全面雷达": 0, "职业价值导向": 3, "抽丝剥茧看脉络": 2, "本地私有化部署": 2, "零代码免维护": 3 },
-        evidence: { "职业价值导向": "verified", "抽丝剥茧看脉络": "verified", "零代码免维护": "verified" },
-        keywords: ["手写周报"],
-        vitals: { stars: 950, lastCommit: "2026-12-01", archived: false, createdAt: "2025-01-10" }
+      "mcp-memory-ref": {
+        id: "mcp-memory-ref", pool: "capture", name: "MCP Memory 官方参考核",
+        ease: 0.88, setupMins: 5, costText: "完全零成本",
+        intro: "Anthropic MCP 官方仓库自带的单 JSONL 文件轻量知识图谱记忆服务。",
+        pros: "一行 npx 即开即用，单 JSONL 文件肉眼可查可 Git 版控回滚。",
+        cons: "全量加载进内存无向量检索，超过几千条实体后性能陡降。",
+        why: "极简纯本地 MCP 桥接与 Git 版本回滚小钢炮",
+        supply: {
+          "多端MCP即插即用": 3,
+          "纯本地零云端依赖": 3,
+          "记忆冲突版本回滚": 2,
+          "跨会话自动提炼记忆": 1,
+          "时序知识图谱推理": 1,
+          "可视化记忆审阅修剪": 1
+        },
+        evidence: {
+          "多端MCP即插即用": "verified",
+          "纯本地零云端依赖": "verified",
+          "记忆冲突版本回滚": "doc"
+        },
+        keywords: ["官方mcp-memory", "jsonl图谱", "git版本回滚"],
+        vitals: { stars: 48000, lastCommit: "2026-12-09", archived: false, createdAt: "2024-11-25" }
+      },
+      "promnesia": {
+        id: "promnesia", pool: "capture", name: "Promnesia 足迹引擎",
+        ease: -0.40, setupMins: 90, costText: "纯本地开源",
+        intro: "跨浏览器历史、聊天记录与本地批注建立“我上次从哪见过它”的上下文索引。",
+        pros: "回溯信息邂逅现场极刁钻，100% 本地隐私。",
+        cons: "Python 数据导出脚本配置门槛较高。",
+        why: "专治“我记得看过但忘在哪见过”的个人浏览足迹回溯",
+        supply: {
+          "桌面与网页自动采集": 3,
+          "纯本地零云端依赖": 3,
+          "可视化记忆审阅修剪": 2
+        },
+        evidence: {
+          "桌面与网页自动采集": "verified",
+          "纯本地零云端依赖": "verified",
+          "可视化记忆审阅修剪": "verified"
+        },
+        keywords: ["浏览上下文足迹", "历史回放"],
+        vitals: { stars: 2300, lastCommit: "2026-10-19", archived: false, createdAt: "2019-11-03" }
       }
     };
 
     // =========================================================================
-    // 3. 衔接矩阵 LINKS（覆盖 mcp / api / semi / manual / unknown 及跨表跳连）
+    // 3. 跨表衔接矩阵 LINKS（对称/有向兼容查询：mcp / api / semi / manual / unknown）
     // =========================================================================
     const LINKS = [
-      // --- 表1(盯梢) -> 表2(深挖) ---
-      { from: "folo", to: "bettafish-skill", mode: "semi", evidence: "verified", note: "从 Folo 点选高价值订阅链接一键唤起 Skill 扫描" },
-      { from: "folo", to: "deerflow-2", mode: "semi", evidence: "doc", note: "导出 Folo 列表 RSS/链接交由 DeerFlow 发起深度调研" },
-      { from: "folo", to: "manual-framework", mode: "manual", evidence: "verified", note: "人工阅读订阅流后复制重点段落粘贴进提示词拷问" },
-      { from: "folo", to: "gpt-researcher", mode: "api", evidence: "doc", note: "Folo Webhook/列表触发 GPT-Researcher REST API 自动调研" },
-      { from: "folo", to: "searxng-marginalia", mode: "manual", evidence: "verified", note: "看到线索词后手动去元搜索深扒冷门独立原帖" },
+      // 核心记忆核 <-> 可视化修剪台
+      { from: "mem0", to: "openmemory-ui", mode: "mcp", evidence: "verified", note: "Mem0 官方同源本地控制台，原生 MCP 与 REST API 双向直连修剪" },
+      { from: "mem0", to: "nocodb-audit", mode: "api", evidence: "verified", note: "NocoDB 直连 Mem0 底层 Postgres/SQLite 存储表，实时批量删改" },
+      { from: "mem0", to: "obsidian-canvas", mode: "semi", evidence: "doc", note: "通过导出/同步脚本把 Mem0 记忆条目落为双链 Markdown 审阅" },
+      { from: "mem0", to: "neo4j-bloom", mode: "api", evidence: "doc", note: "开启 Mem0 Graph 模式后可直连底层 Neo4j 库查边修剪" },
+      { from: "mem0", to: "logseq-journal", mode: "manual", evidence: "guess", note: "无现成双向同步器，需手工或定时单向导出日记块" },
+      { from: "mem0", to: "langfuse-trace", mode: "api", evidence: "verified", note: "一行 Callback 接入追踪每次记忆提取 Prompt，但无法反向删记忆" },
 
-      { from: "trendradar", to: "deerflow-2", mode: "mcp", evidence: "verified", note: "TrendRadar MCP 服务筛出医疗政策异动后直连唤醒 DeerFlow" },
-      { from: "trendradar", to: "bettafish-skill", mode: "mcp", evidence: "doc", note: "宿主 Agent 同时挂载 TrendRadar MCP 与 BettaFish-skill 自动接力" },
-      { from: "trendradar", to: "gpt-researcher", mode: "api", evidence: "verified", note: "告警 Webhook 直接调用 GPT-Researcher API 生成专题报告" },
-      { from: "trendradar", to: "manual-framework", mode: "manual", evidence: "verified", note: "手机收到推送告警后，人工挑真重点贴入专属框架研判" },
-      { from: "trendradar", to: "searxng-marginalia", mode: "semi", evidence: "doc", note: "告警卡片附带预拼装高级搜索算子跳转链接" },
+      { from: "memos", to: "openmemory-ui", mode: "unknown", evidence: "guess", note: "MemOS 云端专有协议与 Mem0 系本地面板数据结构不通用" },
+      { from: "memos", to: "obsidian-canvas", mode: "semi", evidence: "doc", note: "借助同一客户端同时挂载 MemOS MCP 与本地文件读写半自动归档核对" },
+      { from: "memos", to: "nocodb-audit", mode: "api", evidence: "doc", note: "通过 MemOS 检索与删除 API 同步至审计表格做批量巡检" },
+      { from: "memos", to: "logseq-journal", mode: "manual", evidence: "verified", note: "在助手中呼出记忆列表后人工挑选修正并记录至大纲" },
+      { from: "memos", to: "neo4j-bloom", mode: "unknown", evidence: "guess", note: "云端托管存储不暴露底层 Neo4j Bolt 端口，无法直连" },
+      { from: "memos", to: "langfuse-trace", mode: "api", evidence: "doc", note: "客户端侧埋点记录每次 search_memory / add_message 调用轨迹" },
 
-      { from: "openbiliclaw", to: "deerflow-2", mode: "mcp", evidence: "doc", note: "本地爬虫语料目录通过 MCP 暴露给 DeerFlow 交叉核验" },
-      { from: "openbiliclaw", to: "bettafish-skill", mode: "semi", evidence: "guess", note: "提取抓取热点标题转交 Skill 补充网页舆情" },
-      { from: "openbiliclaw", to: "gpt-researcher", mode: "api", evidence: "doc", note: "本地 JSON 语料作为上下文喂入 GPT-Researcher 本地文档接口" },
-      { from: "openbiliclaw", to: "manual-framework", mode: "unknown", evidence: "guess", note: "14平台海量原始字幕语料与纯手工提示词框之间无现成清洗桥接方案" },
-      { from: "openbiliclaw", to: "searxng-marginalia", mode: "unknown", evidence: "guess", note: "社媒爬虫库与网页元搜索无直接联动接口" },
+      { from: "graphiti", to: "neo4j-bloom", mode: "api", evidence: "verified", note: "Graphiti 原生跑在 Neo4j/FalkorDB 上，零转换直接打开图谱剪除脏边" },
+      { from: "graphiti", to: "openmemory-ui", mode: "semi", evidence: "guess", note: "需通过 MCP 包装层适配接口字段才能在通用面板列表展示" },
+      { from: "graphiti", to: "nocodb-audit", mode: "unknown", evidence: "guess", note: "图数据库节点边结构无法直接映射为关系型 NocoDB 表格" },
+      { from: "graphiti", to: "obsidian-canvas", mode: "semi", evidence: "doc", note: "定时将实体节点导出为双链 .md 在 Obsidian 图谱检视" },
+      { from: "graphiti", to: "logseq-journal", mode: "manual", evidence: "guess", note: "需手写脚本将时序事件流转为大纲块" },
+      { from: "graphiti", to: "langfuse-trace", mode: "api", evidence: "verified", note: "原生支持 OpenTelemetry / Langfuse 追踪建图抽取链路" },
 
-      { from: "newsnow", to: "bettafish-skill", mode: "manual", evidence: "verified", note: "看热榜看板发现政策词，人工唤起助手 Skill 搜索" },
-      { from: "newsnow", to: "deerflow-2", mode: "unknown", evidence: "guess", note: "纯前端热榜看板未暴露直连 DeerFlow 的结构化触发器" },
-      { from: "newsnow", to: "manual-framework", mode: "manual", evidence: "verified", note: "人工扫榜挑出政策原文贴进专属框架" },
-      { from: "newsnow", to: "gpt-researcher", mode: "manual", evidence: "doc", note: "手动复制热榜议题提交调研任务" },
-      { from: "newsnow", to: "searxng-marginalia", mode: "semi", evidence: "doc", note: "点击热榜词快捷跳转自定义元搜索引擎" },
+      { from: "cognee", to: "neo4j-bloom", mode: "api", evidence: "verified", note: "选择 Neo4j 作为 Cognee 图后端即可原地可视化查图修剪" },
+      { from: "cognee", to: "nocodb-audit", mode: "semi", evidence: "doc", note: "关系元数据表可接入 NocoDB 审阅文档切片状态" },
+      { from: "cognee", to: "obsidian-canvas", mode: "semi", evidence: "doc", note: "本地 Markdown 目录直接作为 Cognee 数据源与审阅前端" },
+      { from: "cognee", to: "openmemory-ui", mode: "unknown", evidence: "guess", note: "ECL 本体结构与 OpenMemory 扁平记忆列表协议不兼容" },
+      { from: "cognee", to: "langfuse-trace", mode: "api", evidence: "verified", note: "内置管道级可观测追踪" },
 
-      { from: "rsshub-freshrss", to: "deerflow-2", mode: "api", evidence: "doc", note: "FreshRSS Fever API 轮询高优分类自动投递调研" },
-      { from: "rsshub-freshrss", to: "gpt-researcher", mode: "api", evidence: "verified", note: "RSS 聚合流脚本直调 GPT-Researcher API" },
-      { from: "rsshub-freshrss", to: "bettafish-skill", mode: "semi", evidence: "doc", note: "RSS 阅读器分享菜单唤醒搜索插件" },
-      { from: "rsshub-freshrss", to: "manual-framework", mode: "manual", evidence: "verified", note: "阅读部委订阅全文后手工粘贴进分析模板" },
-      { from: "rsshub-freshrss", to: "searxng-marginalia", mode: "manual", evidence: "doc", note: "按订阅线索人工补充元搜索" },
+      { from: "basic-memory", to: "obsidian-canvas", mode: "mcp", evidence: "verified", note: "天作之合：basic-memory 读写的目录本身就是 Obsidian 仓库，实时零延迟共读共改" },
+      { from: "basic-memory", to: "logseq-journal", mode: "api", evidence: "verified", note: "同一本地 Markdown 文件夹直接由 Logseq 打开审阅修剪" },
+      { from: "basic-memory", to: "openmemory-ui", mode: "unknown", evidence: "guess", note: "纯文件型 MCP 无需也无法套用 Mem0 数据库面板" },
+      { from: "basic-memory", to: "nocodb-audit", mode: "unknown", evidence: "guess", note: "纯本地 .md 文件无关系数据库表可供 NocoDB 挂载" },
+      { from: "basic-memory", to: "neo4j-bloom", mode: "unknown", evidence: "guess", note: "无图数据库实例" },
 
-      { from: "changedetection", to: "deerflow-2", mode: "api", evidence: "verified", note: "官网改字触发 Webhook JSON 直推 DeerFlow 追查前后差异" },
-      { from: "changedetection", to: "gpt-researcher", mode: "api", evidence: "verified", note: "Webhook 携带变更快照直接触发深度调研 API" },
-      { from: "changedetection", to: "bettafish-skill", mode: "semi", evidence: "doc", note: "变更通知链接交由 Skill 扩展检索外部解读" },
-      { from: "changedetection", to: "manual-framework", mode: "semi", evidence: "verified", note: "Webhook 自动拼好新旧条文 Diff 直接喂入提示词" },
-      { from: "changedetection", to: "searxng-marginalia", mode: "unknown", evidence: "guess", note: "页面差分工具与元搜索之间无自动接口" },
+      { from: "letta", to: "openmemory-ui", mode: "unknown", evidence: "guess", note: "Letta 自带封闭 ADE 内存块面板，与外部记忆控制台协议隔离" },
+      { from: "letta", to: "nocodb-audit", mode: "api", evidence: "doc", note: "直连 Letta 的 PostgreSQL 归档记忆表做批量筛查" },
+      { from: "letta", to: "obsidian-canvas", mode: "manual", evidence: "guess", note: "需人工导出 Agent 归档块" },
 
-      // --- 表2(深挖) -> 表3(沉淀) ---
-      { from: "bettafish-skill", to: "surfsense", mode: "semi", evidence: "verified", note: "检索出的重点网页用 SurfSense 浏览器插件一键入库" },
-      { from: "bettafish-skill", to: "open-notebook", mode: "mcp", evidence: "doc", note: "宿主 Agent 通过 MCP 将汇总结果直接写入 Open Notebook" },
-      { from: "bettafish-skill", to: "local-markdown", mode: "semi", evidence: "verified", note: "助手直接将检索摘要落盘为本地 .md 文件" },
-      { from: "bettafish-skill", to: "khoj", mode: "semi", evidence: "doc", note: "落盘 Markdown 目录由 Khoj 自动增量索引" },
-      { from: "bettafish-skill", to: "archivebox", mode: "api", evidence: "doc", note: "将命中的部委原文 URL 列表批量调 ArchiveBox API 固化快照" },
+      { from: "langmem", to: "langfuse-trace", mode: "api", evidence: "verified", note: "LangGraph 生态原生追踪每一次后台记忆更新" },
+      { from: "langmem", to: "nocodb-audit", mode: "api", evidence: "doc", note: "挂载 LangGraph Postgres Store 后可用表格直改" },
+      { from: "langmem", to: "obsidian-canvas", mode: "manual", evidence: "guess", note: "纯代码 SDK 需自写文件落盘逻辑" },
 
-      { from: "deerflow-2", to: "open-notebook", mode: "mcp", evidence: "verified", note: "DeerFlow 产出的长报告经 MCP/API 自动灌入 Open Notebook 向量库" },
-      { from: "deerflow-2", to: "khoj", mode: "api", evidence: "verified", note: "报告输出目录直接挂载进 Khoj 本地索引源自动同步" },
-      { from: "deerflow-2", to: "local-markdown", mode: "semi", evidence: "verified", note: "调研长报告原生导出 .md，人工补打双链标签" },
-      { from: "deerflow-2", to: "surfsense", mode: "manual", evidence: "guess", note: "需手动上传生成的 Markdown 报告至浏览器知识库" },
-      { from: "deerflow-2", to: "archivebox", mode: "api", evidence: "doc", note: "提取报告全部引用链接自动送入 ArchiveBox 防删归档" },
+      // 采集增强池与其他池衔接
+      { from: "screenpipe", to: "mem0", mode: "api", evidence: "doc", note: "Screenpipe 插件定时把屏幕摘要调用 Mem0 API 写入长期记忆" },
+      { from: "screenpipe", to: "basic-memory", mode: "mcp", evidence: "verified", note: "同一宿主同时挂载 Screenpipe MCP 与 basic-memory 自动沉淀每日屏幕摘要" },
+      { from: "screenpipe", to: "memos", mode: "mcp", evidence: "doc", note: "通过客户端 Agent 将屏幕回溯重点调用 add_message 存入 MemOS" },
+      { from: "screenpipe", to: "graphiti", mode: "api", evidence: "doc", note: "OCR 时间流事件直接送入 Graphiti 构建个人活动时序图谱" },
+      { from: "screenpipe", to: "obsidian-canvas", mode: "semi", evidence: "verified", note: "Screenpipe 原生支持每日自动生成本地 Obsidian Markdown 日志" },
 
-      { from: "manual-framework", to: "local-markdown", mode: "manual", evidence: "verified", note: "人工把拷问出的岗位得失结论手写整理进双链卡片" },
-      { from: "manual-framework", to: "surfsense", mode: "manual", evidence: "verified", note: "手工复制对话结论存入 SurfSense 笔记" },
-      { from: "manual-framework", to: "open-notebook", mode: "manual", evidence: "doc", note: "手工将研判文本粘贴新建为 Notebook 来源" },
-      { from: "manual-framework", to: "khoj", mode: "semi", evidence: "verified", note: "存为本地笔记后 Khoj 后台自动完成混合索引" },
-      { from: "manual-framework", to: "archivebox", mode: "unknown", evidence: "guess", note: "纯文本研判框架与网页快照归档器定位不衔接" },
-
-      { from: "gpt-researcher", to: "open-notebook", mode: "api", evidence: "verified", note: "调研 Markdown/PDF 通过 REST API 自动入库 Open Notebook" },
-      { from: "gpt-researcher", to: "khoj", mode: "api", evidence: "verified", note: "输出文件夹与 Khoj 实时同步索引" },
-      { from: "gpt-researcher", to: "local-markdown", mode: "semi", evidence: "verified", note: "一键导出带引用 Markdown 到本地目录" },
-      { from: "gpt-researcher", to: "surfsense", mode: "semi", evidence: "doc", note: "网页端调研报告通过扩展一键剪藏" },
-      { from: "gpt-researcher", to: "archivebox", mode: "api", evidence: "doc", note: "自动归档全部参考信源 URL 快照" },
-
-      { from: "searxng-marginalia", to: "surfsense", mode: "semi", evidence: "verified", note: "点开冷门独立原帖时顺手点浏览器扩展入库串讲" },
-      { from: "searxng-marginalia", to: "archivebox", mode: "semi", evidence: "verified", note: "浏览器书签脚本一键把搜到的原帖打入 ArchiveBox 防删" },
-      { from: "searxng-marginalia", to: "local-markdown", mode: "manual", evidence: "verified", note: "人工摘录一手干货写入本地双链笔记" },
-      { from: "searxng-marginalia", to: "khoj", mode: "manual", evidence: "doc", note: "网页剪藏为 Markdown 后纳入 Khoj 检索" },
-      { from: "searxng-marginalia", to: "open-notebook", mode: "manual", evidence: "doc", note: "手动拷贝原帖链接添加为 Open Notebook 信源" },
-
-      // --- 跨表跳连：表1(盯梢) 直连 表3(沉淀)（跳过深挖环节） ---
-      { from: "folo", to: "surfsense", mode: "semi", evidence: "verified", note: "Folo 点开原文网页后直接用 SurfSense 剪藏入库（跳过深挖）" },
-      { from: "folo", to: "local-markdown", mode: "manual", evidence: "verified", note: "看订阅流直接手记双链笔记（无中段深度补搜）" },
-      { from: "folo", to: "archivebox", mode: "semi", evidence: "doc", note: "RSS 收藏星标通过 Webhook 自动送入 ArchiveBox 存快照" },
-      { from: "trendradar", to: "local-markdown", mode: "manual", evidence: "verified", note: "看到热榜告警直接手工记入本地 Markdown（跳过深挖）" },
-      { from: "trendradar", to: "open-notebook", mode: "api", evidence: "doc", note: "热榜链接直推 Open Notebook，但缺深挖导致只有标题党薄料" },
-      { from: "trendradar", to: "khoj", mode: "semi", evidence: "doc", note: "每日热榜汇总落盘 Markdown 由 Khoj 自动建索引" },
-      { from: "rsshub-freshrss", to: "archivebox", mode: "api", evidence: "verified", note: "部委 RSS 一更新自动调 ArchiveBox 永久固化网页原件" },
-      { from: "rsshub-freshrss", to: "open-notebook", mode: "api", evidence: "doc", note: "订阅全文自动同步进 Open Notebook 做跨期问答" },
-      { from: "changedetection", to: "archivebox", mode: "api", evidence: "verified", note: "官网一改字立刻触发 ArchiveBox 留存历史版本铁证" },
-
-      // --- 可选第4表(简报) 衔接 ---
-      { from: "surfsense", to: "feishu-bot", mode: "manual", evidence: "doc", note: "手动整理问答摘要发飞书" },
-      { from: "open-notebook", to: "n8n-digest", mode: "api", evidence: "verified", note: "n8n 定时拉取 Open Notebook 新增脉络汇总周报" },
-      { from: "open-notebook", to: "feishu-bot", mode: "api", evidence: "doc", note: "脚本调 API 推送飞书卡片" },
-      { from: "local-markdown", to: "manual-memo", mode: "manual", evidence: "verified", note: "翻阅双链卡片亲手提炼周五决策备忘录" },
-      { from: "khoj", to: "feishu-bot", mode: "api", evidence: "verified", note: "Khoj 定时自动化任务直推飞书机器人" },
-      { from: "khoj", to: "n8n-digest", mode: "api", evidence: "verified", note: "n8n 调 Khoj 搜索接口生成周报" }
+      { from: "surfsense-ext", to: "mem0", mode: "api", evidence: "doc", note: "网页入库摘要同步推送至 Mem0 索引" },
+      { from: "surfsense-ext", to: "obsidian-canvas", mode: "semi", evidence: "verified", note: "剪藏导出 Markdown 放入双链库统一修剪" },
+      { from: "mcp-memory-ref", to: "obsidian-canvas", mode: "manual", evidence: "doc", note: "单 JSONL 文件需脚本转换才能进 Obsidian 画布" },
+      { from: "mcp-memory-ref", to: "mem0", mode: "semi", evidence: "doc", note: "双 MCP 并存互补：轻量实体放本地 JSONL，泛化对话放 Mem0" }
     ];
 
     const LINK_MAP = new Map();
-    LINKS.forEach((lk) => LINK_MAP.set(`${lk.from}->${lk.to}`, lk));
+    LINKS.forEach((lk) => {
+      LINK_MAP.set(`${lk.from}->${lk.to}`, lk);
+      if (!LINK_MAP.has(`${lk.to}->${lk.from}`)) {
+        LINK_MAP.set(`${lk.to}->${lk.from}`, {
+          from: lk.to,
+          to: lk.from,
+          mode: lk.mode,
+          evidence: lk.evidence,
+          note: lk.note
+        });
+      }
+    });
 
-    function getLink(fromId, toId) {
-      const hit = LINK_MAP.get(`${fromId}->${toId}`);
+    function getLink(aId, bId) {
+      if (aId === bId) {
+        return { from: aId, to: bId, mode: "mcp", evidence: "verified", note: "同一组件内部直通" };
+      }
+      const hit = LINK_MAP.get(`${aId}->${bId}`);
       if (hit) return hit;
       return {
-        from: fromId,
-        to: toId,
+        from: aId,
+        to: bId,
         mode: "unknown",
         evidence: "guess",
-        note: "未查到现成桥接证据，数据格式需自行写胶水脚本验证"
+        note: "未查到现成桥接证据，需手写胶水脚本验证兼容性"
       };
     }
 
     // =========================================================================
-    // 4. 全局应用状态（无预设方案，最多 3 条用户路线 甲/乙/丙）
+    // 4. 应用状态（自由画布表数组 + 甲/乙/丙路线 + 待定灰线 + 一键参考与排除清单）
     // =========================================================================
     const ROUTE_META = [
       { id: "A", name: "路线甲", symbol: "●", strokeWidth: 3.0, offset: -3.5 },
@@ -1506,38 +1897,146 @@
     }
 
     const state = {
-      stageCount: 3, // 支持 2~4 个环节十字表（默认 3：盯梢 / 深挖 / 沉淀）
+      triggered: false, // 点击“差一点，展开比对”后激活首张锚点十字表
       tags: cloneDefaultTags(),
       editingTagIndex: -1,
       addingTag: false,
+      tables: [], // { id, title, coverTags: string[], candidateIds: string[], anchorId: string|null, focusedCompId: string|null, x, y }
+      nextTableSeq: 1,
       activeRouteId: "A",
       routes: {
-        A: [null, null, null, null],
-        B: [null, null, null, null],
-        C: [null, null, null, null]
+        A: [], // Array of { tableId, compId } —— 表的数量与顺序不限，单点也算有效路线
+        B: [],
+        C: []
       },
-      reconnecting: null, // { routeId, fromStageIdx }
-      hoveredNodeId: null,
-      showRefLine: false,
+      pendingWire: null, // { fromTableId, fromCompId, toTableId, tag }
+      reconnecting: null, // { routeId, replaceIdx }
+      hoveredNode: null, // { tableId, compId }
+      showReference: false,
+      showExclusionPanel: false,
+      newTablePopoverOpen: false,
       drawerCollapsed: false,
       expandedAuditRoutes: {}
     };
 
-    function getActiveStages() {
-      return STAGE_DEFS.slice(0, state.stageCount);
+    // 根据目标标签组为补位表或新建表挑选 6~7 个高相关候选项目
+    function pickCandidatesForTags(targetTags, isPrimaryCoreTable = false) {
+      if (isPrimaryCoreTable) {
+        return Object.values(COMPONENTS).filter((c) => c.pool === "core").map((c) => c.id);
+      }
+      // 若单一补位“可视化记忆审阅修剪”，优先返回完整修剪补位池（7个含淘汰对照）
+      if (targetTags.length === 1 && targetTags[0] === "可视化记忆审阅修剪") {
+        return Object.values(COMPONENTS).filter((c) => c.pool === "prune").map((c) => c.id);
+      }
+      if (targetTags.length === 1 && targetTags[0] === "桌面与网页自动采集") {
+        return ["screenpipe", "surfsense-ext", "promnesia", "cognee", "obsidian-canvas", "mcp-memory-ref", "omnivore-panel"];
+      }
+
+      // 通用打分挑选 7 个针对性最强的候选（兼顾 1 个淘汰对照用于展示淘汰区）
+      const all = Object.values(COMPONENTS);
+      const activePool = all.filter((c) => !c.vitals.archived && (DEMO_TODAY_MS - Date.parse(c.vitals.lastCommit)) / 86400000 <= 365);
+      const elimPool = all.filter((c) => c.vitals.archived || (DEMO_TODAY_MS - Date.parse(c.vitals.lastCommit)) / 86400000 > 365);
+
+      activePool.sort((a, b) => {
+        const sa = targetTags.reduce((s, t) => s + (getPartTagSupply(a, t).raw || 0), 0);
+        const sb = targetTags.reduce((s, t) => s + (getPartTagSupply(b, t).raw || 0), 0);
+        return sb - sa;
+      });
+
+      const picked = activePool.slice(0, 6).map((c) => c.id);
+      if (elimPool.length > 0) picked.push(elimPool[0].id);
+      return picked;
+    }
+
+    function spawnInitialAnchorTable() {
+      state.triggered = true;
+      state.tables = [];
+      state.nextTableSeq = 1;
+      state.pendingWire = null;
+      state.reconnecting = null;
+
+      // 首表默认负责核心记忆能力标签；未点亮的标签自动浮现在首表右侧为“+ 补位：xxx”
+      const coverTags = state.tags.map((t) => t.text);
+      const tId = `tbl_${state.nextTableSeq++}`;
+      state.tables.push({
+        id: tId,
+        title: "首表：长期记忆同类比对",
+        isPrimary: true,
+        coverTags,
+        candidateIds: pickCandidatesForTags(coverTags, true),
+        anchorId: "mem0",
+        focusedCompId: "mem0",
+        x: 28,
+        y: 22
+      });
+
+      // 默认将锚点 Mem0 放入路线甲作为单点起始路线（符合“单表只选一个点也算有效路线”，方便立刻看到基准分与缺口）
+      if (state.routes.A.length === 0 && state.routes.B.length === 0 && state.routes.C.length === 0) {
+        state.routes.A = [{ tableId: tId, compId: "mem0" }];
+      }
+
+      refreshAll();
+    }
+
+    function spawnGapPatchTable(sourceTable, gapTag) {
+      // 若已存在专管该标签的补位表，直接将待定线指向它并滚动聚焦
+      let existing = state.tables.find((t) => !t.isPrimary && t.coverTags.length === 1 && t.coverTags[0] === gapTag);
+      const activeSteps = state.routes[state.activeRouteId];
+      const stepInSrc = activeSteps.find((s) => s.tableId === sourceTable.id);
+      const fromCompId = stepInSrc ? stepInSrc.compId : (sourceTable.anchorId || sourceTable.candidateIds[0]);
+
+      if (!existing) {
+        const tId = `tbl_${state.nextTableSeq++}`;
+        const rightMostX = Math.max(...state.tables.map((t) => t.x + 416), sourceTable.x + 416);
+        existing = {
+          id: tId,
+          title: `补位表：${gapTag}`,
+          isPrimary: false,
+          coverTags: [gapTag],
+          candidateIds: pickCandidatesForTags([gapTag], false),
+          anchorId: null, // 补位表默认无锚点 -> 以该表候选中位数为原点
+          focusedCompId: null,
+          x: rightMostX + 90,
+          y: sourceTable.y
+        };
+        state.tables.push(existing);
+      }
+
+      state.pendingWire = {
+        fromTableId: sourceTable.id,
+        fromCompId,
+        toTableId: existing.id,
+        tag: gapTag
+      };
+
+      refreshAll();
+      requestAnimationFrame(() => {
+        const vp = document.getElementById("canvasViewport");
+        vp.scrollTo({ left: Math.max(0, existing.x - 160), behavior: "smooth" });
+      });
     }
 
     // =========================================================================
-    // 5. 核心量化计算引擎（单点动态分、单环节契合分与淘汰门槛、路线综合结算）
+    // 5. 核心量化引擎（表内相对坐标、中位数原点、路线打分、一键参考与排除清单）
     // =========================================================================
     function clamp(v, min, max) {
       return Math.max(min, Math.min(max, v));
     }
 
+    function median(nums) {
+      if (nums.length === 0) return 0;
+      const arr = [...nums].sort((a, b) => a - b);
+      const mid = Math.floor(arr.length / 2);
+      return arr.length % 2 === 1 ? arr[mid] : (arr[mid - 1] + arr[mid]) / 2;
+    }
+
     function doesPartCoverTag(part, rawTag) {
       const t = rawTag.trim().toLowerCase();
       if (!t) return false;
-      if ((t.includes("部署") || t.includes("自托管") || t.includes("私有")) && (part.supply["本地私有化部署"] || 0) >= 2) {
+      if ((t.includes("本地") || t.includes("离线") || t.includes("隐私")) && (part.supply["纯本地零云端依赖"] || 0) >= 2) {
+        return true;
+      }
+      if ((t.includes("可视化") || t.includes("修剪") || t.includes("审阅") || t.includes("面板")) && (part.supply["可视化记忆审阅修剪"] || 0) >= 2) {
         return true;
       }
       for (const kw of part.keywords) {
@@ -1577,156 +2076,172 @@
 
       const logStars = Math.log10(Math.max(1, v.stars));
       const baseStarNorm = clamp((logStars - 1.5) / 3.3, 0, 1) * 100;
-      const starsPerYear = v.stars / ageYears;
-      const velNorm = clamp((Math.log10(Math.max(1, starsPerYear)) - 1.4) / 2.9, 0, 1) * 100;
+      const velNorm = clamp((Math.log10(Math.max(1, v.stars / ageYears)) - 1.4) / 2.9, 0, 1) * 100;
       const heatScore = clamp(0.65 * baseStarNorm + 0.35 * velNorm, 0, 100);
       const dynScore = 0.6 * maintScore + 0.4 * heatScore;
-
-      // Dyn(0~100) 映射圆点半径 6~16px
       const radius = 6 + (clamp(dynScore, 0, 100) / 100) * 10;
 
-      return {
-        daysSinceCommit,
-        ageYears,
-        maintScore,
-        heatScore,
-        dynScore,
-        radius
-      };
+      return { daysSinceCommit, maintScore, heatScore, dynScore, radius };
     }
 
-    const BUILT_IN_TAGS = new Set([
-      "跨平台破信息茧房",
-      "搜索全面雷达",
-      "职业价值导向",
-      "抽丝剥茧看脉络",
-      "本地私有化部署",
-      "零代码免维护",
-      "政策原文溯源"
-    ]);
+    // 评估单张表内各候选点的门槛淘汰、表内契合分及相对锚点（或中位数）的 ΔX / ΔY
+    function evaluateCanvasTable(table) {
+      // 该表负责的有效标签（跟随顶部当前仍然存在的标签，若首表则覆盖全部顶部标签）
+      const activeTagNames = new Set(state.tags.map((t) => t.text));
+      const scopedTagObjs = table.isPrimary
+        ? state.tags
+        : state.tags.filter((t) => table.coverTags.includes(t.text));
+      const effectiveTags = scopedTagObjs.length > 0 ? scopedTagObjs : state.tags;
 
-    function isTagDutyOfStage(stageDef, tagText) {
-      if (BUILT_IN_TAGS.has(tagText)) {
-        return stageDef.dutyTags.includes(tagText);
-      }
-      // 自定义标签：若该环节内任一候选组件对其有明确供给或关键词命中，则归入该环节主责；若全表均未知则全局共同承担
-      const stageParts = Object.values(COMPONENTS).filter((c) => c.stage === stageDef.id);
-      if (stageParts.some((c) => {
-        const s = getPartTagSupply(c, tagText);
-        return s.raw !== null && s.raw > 0;
-      })) {
-        return true;
-      }
-      const anyPartKnows = Object.values(COMPONENTS).some((c) => {
-        const s = getPartTagSupply(c, tagText);
-        return s.raw !== null && s.raw > 0;
-      });
-      return !anyPartKnows;
-    }
+      const rawItems = table.candidateIds
+        .map((cid) => COMPONENTS[cid])
+        .filter(Boolean)
+        .map((part) => {
+          const dyn = computePartDynamics(part);
+          const elimReasons = [];
 
-    // 计算单组件在其所属环节十字表上的门槛状态、本环节契合分 Fit(0~100) 与半径
-    function evaluateStageComponent(part, stageDef) {
-      const dyn = computePartDynamics(part);
-      const elimReasons = [];
-
-      if (part.vitals.archived) {
-        elimReasons.push("仓库已归档");
-      } else if (dyn.daysSinceCommit > 365) {
-        elimReasons.push(`12个月无提交(${part.vitals.lastCommit})`);
-      }
-
-      // 环节门槛：本环节主责范围内的「必须」标签若供给为 0（或未知）则淘汰下表
-      let totalDed = 0;
-      let maxDed = 0;
-
-      for (const tagObj of state.tags) {
-        const prioW = PRIORITY_META[tagObj.priority].weight;
-        const isDuty = isTagDutyOfStage(stageDef, tagObj.text);
-        // 本环节主责标签权重 1.0，跨环节联动权重 0.22（确保改任意标签需求量时三张表 Y 坐标均平滑联动，且本环节职责主导高度）
-        const stageCoupling = isDuty ? 1.0 : 0.22;
-        const w = prioW * stageCoupling;
-
-        const sup = getPartTagSupply(part, tagObj.text);
-
-        if (isDuty && tagObj.priority === "must" && tagObj.demand > 0) {
-          if (sup.raw === 0) {
-            elimReasons.push(`必须项【${tagObj.text}】供给为0`);
-          } else if (sup.raw === null) {
-            elimReasons.push(`必须项【${tagObj.text}】供给未知(?)`);
+          if (part.vitals.archived) {
+            elimReasons.push("已归档停更");
+          } else if (dyn.daysSinceCommit > 365) {
+            elimReasons.push(`超12个月无提交(${part.vitals.lastCommit})`);
           }
-        }
 
-        const eff = sup.raw === null ? 0 : sup.eff;
-        const gap = sup.raw === null && tagObj.demand === 0 ? 0 : (eff - tagObj.demand);
-        let ded = 0;
-        if (sup.raw === null) {
-          ded = tagObj.demand > 0 ? tagObj.demand * 1.0 * w : 0;
-        } else if (gap < -1e-6) {
-          ded = Math.abs(gap) * 1.0 * w;
-        } else if (gap > 1e-6) {
-          ded = gap * 0.4 * w;
-        }
+          let totalDed = 0;
+          let maxDed = 0;
 
-        const mDed = Math.max(tagObj.demand * 1.0, (3 - tagObj.demand) * 0.4) * w;
-        totalDed += ded;
-        maxDed += mDed;
+          // 表内契合分基于该表负责的标签组（同时对全局其他标签赋 0.18 轻耦合使任意标签需求量变化均能同步反馈）
+          for (const tagObj of state.tags) {
+            const isScoped = effectiveTags.some((et) => et.text === tagObj.text);
+            const prioW = PRIORITY_META[tagObj.priority].weight;
+            const w = prioW * (isScoped ? 1.0 : 0.18);
+            const sup = getPartTagSupply(part, tagObj.text);
+
+            // 若该标签属于本表主责标签且为「必须」(demand>0)，供给为0则淘汰下表（但若它是当前锚点且非停更，允许锚点保留在原点以便展示缺口补位，或若是补位表直接淘汰）
+            if (isScoped && tagObj.priority === "must" && tagObj.demand > 0) {
+              const isPrimaryGapTag = table.isPrimary && part.id === table.anchorId;
+              if (!isPrimaryGapTag) {
+                if (sup.raw === 0) elimReasons.push(`必须项【${tagObj.text}】供给为0`);
+                else if (sup.raw === null) elimReasons.push(`必须项【${tagObj.text}】未知(?)`);
+              }
+            }
+
+            const eff = sup.raw === null ? 0 : sup.eff;
+            const gap = sup.raw === null && tagObj.demand === 0 ? 0 : (eff - tagObj.demand);
+            let ded = 0;
+            if (sup.raw === null) ded = tagObj.demand > 0 ? tagObj.demand * 1.0 * w : 0;
+            else if (gap < -1e-6) ded = Math.abs(gap) * 1.0 * w;
+            else if (gap > 1e-6) ded = gap * 0.4 * w;
+
+            totalDed += ded;
+            maxDed += Math.max(tagObj.demand * 1.0, (3 - tagObj.demand) * 0.4) * w;
+          }
+
+          const tableFit = maxDed > 0 ? clamp(100 * (1 - totalDed / maxDed), 0, 100) : 100;
+
+          return {
+            part,
+            eliminated: elimReasons.length > 0,
+            elimReasons,
+            ease: part.ease,
+            tableFit,
+            dynScore: dyn.dynScore,
+            maintScore: dyn.maintScore,
+            heatScore: dyn.heatScore,
+            daysSinceCommit: dyn.daysSinceCommit,
+            radius: dyn.radius,
+            relX: 0,
+            relY: 0
+          };
+        });
+
+      const activeItems = rawItems.filter((it) => !it.eliminated);
+      const elimItems = rawItems.filter((it) => it.eliminated);
+
+      // 计算原点：有在表锚点时以锚点为 (0,0)，无锚点（如补位表）时以候选中位数为 (0,0)
+      const anchorItem = table.anchorId ? activeItems.find((it) => it.part.id === table.anchorId) : null;
+      const originEase = anchorItem ? anchorItem.ease : median(activeItems.map((it) => it.ease));
+      const originFit = anchorItem ? anchorItem.tableFit : median(activeItems.map((it) => it.tableFit));
+
+      activeItems.forEach((it) => {
+        it.relX = it.ease - originEase;
+        it.relY = it.tableFit - originFit;
+      });
+
+      const maxAbsX = Math.max(0.45, ...activeItems.map((it) => Math.abs(it.relX) * 1.22));
+      const maxAbsY = Math.max(14, ...activeItems.map((it) => Math.abs(it.relY) * 1.25));
+
+      // 计算该表右侧待长出的缺口标签胶囊（基于当前编辑路线或本表锚点未点亮的 demand>0 标签）
+      let gapTags = [];
+      if (table.isPrimary || anchorItem) {
+        const refParts = [];
+        const activeSteps = state.routes[state.activeRouteId];
+        if (table.isPrimary && activeSteps.length > 0) {
+          activeSteps.forEach((st) => {
+            if (COMPONENTS[st.compId]) refParts.push(COMPONENTS[st.compId]);
+          });
+        } else if (anchorItem) {
+          refParts.push(anchorItem.part);
+        }
+        if (refParts.length > 0) {
+          gapTags = state.tags
+            .filter((t) => t.demand > 0 && activeTagNames.has(t.text))
+            .filter((t) => {
+              const maxSup = Math.max(...refParts.map((p) => {
+                const s = getPartTagSupply(p, t.text);
+                return s.raw === null ? 0 : s.raw;
+              }));
+              return maxSup === 0;
+            })
+            .map((t) => t.text);
+        }
       }
 
-      const stageFit = maxDed > 0 ? clamp(100 * (1 - totalDed / maxDed), 0, 100) : 100;
-
       return {
-        part,
-        stageId: stageDef.id,
-        eliminated: elimReasons.length > 0,
-        elimReasons,
-        ease: part.ease,
-        stageFit,
-        dynScore: dyn.dynScore,
-        maintScore: dyn.maintScore,
-        heatScore: dyn.heatScore,
-        daysSinceCommit: dyn.daysSinceCommit,
-        radius: dyn.radius
+        table,
+        effectiveTags,
+        activeItems,
+        elimItems,
+        anchorItem,
+        originEase,
+        originFit,
+        maxAbsX,
+        maxAbsY,
+        gapTags
       };
     }
 
-    // 评估一条用户连线（或参考线）slots: [compIdOrNull, ...]
-    function evaluateRoute(routeMeta, rawSlots, stageEvalsByCompId) {
-      const stages = getActiveStages();
-      const slots = rawSlots.slice(0, stages.length);
+    // 评估任意一条路线（steps: [{tableId, compId}, ...]，单点也算有效路线）
+    function evaluateRouteSteps(routeMeta, steps) {
+      const validSteps = steps.filter((s) => COMPONENTS[s.compId]);
+      if (validSteps.length === 0) return null;
 
-      // 若路线中已选节点因标签调整变成淘汰状态，仍据实展示并在短板里告警
-      const pickedEntries = [];
-      stages.forEach((st, idx) => {
-        const cid = slots[idx];
-        if (cid && COMPONENTS[cid]) {
-          pickedEntries.push({
-            stageIdx: idx,
-            stageDef: st,
-            part: COMPONENTS[cid],
-            compEval: stageEvalsByCompId[cid]
-          });
+      // 去重零件集（用于计算组合供给与多零件扣分）同时保留连线顺序
+      const orderedParts = validSteps.map((s) => ({
+        tableId: s.tableId,
+        tableObj: state.tables.find((t) => t.id === s.tableId),
+        part: COMPONENTS[s.compId]
+      }));
+
+      const uniqueParts = [];
+      const seenIds = new Set();
+      orderedParts.forEach((op) => {
+        if (!seenIds.has(op.part.id)) {
+          seenIds.add(op.part.id);
+          uniqueParts.push(op.part);
         }
       });
 
-      if (pickedEntries.length === 0) {
-        return null;
-      }
-
-      const parts = pickedEntries.map((e) => e.part);
-
-      // 串联衔接段（支持跨表跳过环节：如 stage 0 直连 stage 2）
       const segments = [];
-      for (let i = 0; i < pickedEntries.length - 1; i++) {
-        const up = pickedEntries[i];
-        const down = pickedEntries[i + 1];
+      for (let i = 0; i < orderedParts.length - 1; i++) {
+        const up = orderedParts[i];
+        const down = orderedParts[i + 1];
         const lk = getLink(up.part.id, down.part.id);
-        const skippedCount = down.stageIdx - up.stageIdx - 1;
         segments.push({
-          fromStageIdx: up.stageIdx,
-          toStageIdx: down.stageIdx,
+          idx: i,
+          fromTableId: up.tableId,
+          toTableId: down.tableId,
           fromPart: up.part,
           toPart: down.part,
-          skippedCount,
           mode: lk.mode,
           modeLabel: LINK_LABEL[lk.mode],
           evidence: lk.evidence,
@@ -1736,7 +2251,6 @@
         });
       }
 
-      // 组合标签供给 = 各零件供给最大值
       const tagAudits = [];
       const tagDedMap = {};
       let totalDed = 0;
@@ -1745,8 +2259,7 @@
       for (const tagObj of state.tags) {
         const weight = PRIORITY_META[tagObj.priority].weight;
         const demand = tagObj.demand;
-
-        const recs = parts.map((p) => getPartTagSupply(p, tagObj.text));
+        const recs = uniqueParts.map((p) => getPartTagSupply(p, tagObj.text));
         const known = recs.filter((r) => r.raw !== null);
 
         let rawSupply = null;
@@ -1771,13 +2284,9 @@
         const gap = rawSupply === null && demand === 0 ? 0 : (calcEff - demand);
 
         let deduction = 0;
-        if (rawSupply === null) {
-          deduction = demand > 0 ? demand * 1.0 * weight : 0;
-        } else if (gap < -1e-6) {
-          deduction = Math.abs(gap) * 1.0 * weight;
-        } else if (gap > 1e-6) {
-          deduction = gap * 0.4 * weight;
-        }
+        if (rawSupply === null) deduction = demand > 0 ? demand * 1.0 * weight : 0;
+        else if (gap < -1e-6) deduction = Math.abs(gap) * 1.0 * weight;
+        else if (gap > 1e-6) deduction = gap * 0.4 * weight;
 
         const mTagDed = Math.max(demand * 1.0, (3 - demand) * 0.4) * weight;
         totalDed += deduction;
@@ -1801,56 +2310,35 @@
 
       const baseTagFit = maxDed > 0 ? 100 * (1 - totalDed / maxDed) : 100;
       const linkPenalty = segments.reduce((s, seg) => s + seg.penalty, 0);
-      const partCount = parts.length;
+      const partCount = uniqueParts.length;
       const partPenalty = Math.max(0, (partCount - 1) * 2);
       const fitScore = clamp(baseTagFit - linkPenalty - partPenalty, 0, 100);
 
-      // Dyn = 各零件动态分最小值
-      const partDyns = pickedEntries.map((e) => ({
-        part: e.part,
-        dynScore: e.compEval.dynScore,
-        maintScore: e.compEval.maintScore,
-        heatScore: e.compEval.heatScore,
-        eliminated: e.compEval.eliminated,
-        elimReasons: e.compEval.elimReasons
+      const partDyns = uniqueParts.map((p) => ({
+        part: p,
+        ...computePartDynamics(p)
       }));
       const minDynEntry = [...partDyns].sort((a, b) => a.dynScore - b.dynScore)[0];
       const dynScore = minDynEntry.dynScore;
-
       const totalScore = 0.6 * fitScore + 0.4 * dynScore;
 
-      // 最弱衔接段
       const weakestSeg = segments.length > 0
         ? [...segments].sort((a, b) => b.penalty - a.penalty)[0]
         : null;
 
-      // 跳过的空缺环节
-      const skippedStages = stages.filter((_, idx) => !slots[idx]).map((s) => s.name);
-
-      // 耗时、维护、费用汇总
-      const totalMins = parts.reduce((s, p) => s + p.setupMins, 0);
+      const totalMins = uniqueParts.reduce((s, p) => s + p.setupMins, 0);
       const setupText = totalMins < 60 ? `约 ${totalMins} 分钟` : `约 ${(totalMins / 60).toFixed(1).replace(/\.0$/, "")} 小时`;
-      const maintSummary = [...new Set(parts.map((p) => p.maintText))].join(" + ");
-      const costSummary = [...new Set(parts.map((p) => p.costText))].join(" + ");
+      const costSummary = [...new Set(uniqueParts.map((p) => p.costText))].join(" + ");
 
-      // 检查路线内是否有被门槛淘汰或必选项缺失警告
-      const warnings = [];
-      partDyns.forEach((pd) => {
-        if (pd.eliminated) warnings.push(`${pd.part.name} 已触发淘汰(${pd.elimReasons.join("/")})`);
-      });
-      tagAudits.forEach((ta) => {
-        if (ta.priority === "must" && ta.demand > 0 && (ta.rawSupply === 0 || ta.rawSupply === null)) {
-          warnings.push(`必须标签【${ta.text}】整条路线供给为 ${ta.rawSupply === null ? "?" : "0"}`);
-        }
-      });
+      const mustGaps = tagAudits
+        .filter((ta) => ta.priority === "must" && ta.demand > 0 && (ta.rawSupply === 0 || ta.rawSupply === null))
+        .map((ta) => ta.text);
 
       return {
         meta: routeMeta,
-        slots,
-        stages,
-        pickedEntries,
-        skippedStages,
-        parts,
+        steps: validSteps,
+        orderedParts,
+        uniqueParts,
         partCount,
         segments,
         tagAudits,
@@ -1867,60 +2355,225 @@
         totalScore,
         weakestSeg,
         setupText,
-        maintSummary,
         costSummary,
-        warnings
+        mustGaps
       };
     }
 
-    // 搜索当前通过门槛节点中 Total 最高的参考线（不自动写入用户路线）
-    function findBestReferenceRoute(stageEvaluations, stageEvalsByCompId) {
-      const stages = getActiveStages();
-      const optionsPerStage = stages.map((st) => {
-        const activeIds = stageEvaluations[st.id]
-          .filter((ev) => !ev.eliminated)
-          .map((ev) => ev.part.id);
-        return [null, ...activeIds];
-      });
+    // 一键参考：在当前已展开的表集合中寻找 Total 最高的单点或跨表组合路线，并按 4 类原因生成排除清单
+    function computeReferenceAndExclusions(tableEvals) {
+      if (tableEvals.length === 0) {
+        return { bestRef: null, exclusions: { stale: [], mustMissing: [], unlinkable: [], overkill: [] } };
+      }
 
-      let bestEval = null;
-      const cur = new Array(stages.length).fill(null);
+      // 枚举当前画布各表候选的可行单点或最多前 3 张表的组合路线
+      const cappedTables = tableEvals.slice(0, 3);
+      const optionsPerTbl = cappedTables.map((te) => [
+        null,
+        ...te.activeItems.map((it) => ({ tableId: te.table.id, compId: it.part.id }))
+      ]);
 
-      function dfs(idx) {
-        if (idx === stages.length) {
-          const nonNull = cur.filter(Boolean).length;
-          if (nonNull < 2 && stages.length >= 2) return; // 参考线至少连接 2 个环节构成搭配路线
-          const ev = evaluateRoute({ id: "REF", name: "参考线", symbol: "◇" }, cur, stageEvalsByCompId);
+      let bestRef = null;
+      const cur = [];
+
+      function search(idx) {
+        if (idx === cappedTables.length) {
+          const steps = cur.filter(Boolean);
+          if (steps.length === 0) return;
+          const ev = evaluateRouteSteps({ id: "REF", name: "参考线", symbol: "◇" }, steps);
           if (!ev) return;
-          // 参考线同样要求整条路线满足所有必须标签
-          const failsMust = ev.tagAudits.some(
-            (ta) => ta.priority === "must" && ta.demand > 0 && (ta.rawSupply === 0 || ta.rawSupply === null)
-          );
-          if (failsMust) return;
-          if (!bestEval || ev.totalScore > bestEval.totalScore) {
-            bestEval = ev;
+          if (ev.mustGaps.length > 0) return;
+          if (!bestRef || ev.totalScore > bestRef.totalScore) {
+            bestRef = ev;
           }
           return;
         }
-        for (const cand of optionsPerStage[idx]) {
-          cur[idx] = cand;
-          dfs(idx + 1);
+        for (const opt of optionsPerTbl[idx]) {
+          cur.push(opt);
+          search(idx + 1);
+          cur.pop();
         }
       }
+      search(0);
 
-      dfs(0);
-      return bestEval;
+      // 若严苛必须项下没有任何满配组合，退回无必须过滤的最高分供参考对比
+      if (!bestRef) {
+        function searchFallback(idx) {
+          if (idx === cappedTables.length) {
+            const steps = cur.filter(Boolean);
+            if (steps.length === 0) return;
+            const ev = evaluateRouteSteps({ id: "REF", name: "参考线", symbol: "◇" }, steps);
+            if (ev && (!bestRef || ev.totalScore > bestRef.totalScore)) bestRef = ev;
+            return;
+          }
+          for (const opt of optionsPerTbl[idx]) {
+            cur.push(opt);
+            searchFallback(idx + 1);
+            cur.pop();
+          }
+        }
+        searchFallback(0);
+      }
+
+      const refIds = new Set(bestRef ? bestRef.uniqueParts.map((p) => p.id) : []);
+      const primaryRefPart = bestRef ? bestRef.uniqueParts[0] : COMPONENTS["mem0"];
+
+      // 收集画布涉及的所有候选组件（若只开了首表，连同常见补位候选一并扫描排除，体现“排除”价值）
+      const seenPool = new Map();
+      tableEvals.forEach((te) => {
+        te.table.candidateIds.forEach((cid) => {
+          if (COMPONENTS[cid]) seenPool.set(cid, COMPONENTS[cid]);
+        });
+      });
+      Object.values(COMPONENTS).forEach((c) => {
+        if (!seenPool.has(c.id)) seenPool.set(c.id, c);
+      });
+
+      const exclusions = {
+        stale: [],       // 已停更
+        unlinkable: [],  // 接不上
+        overkill: [],    // 功能过剩
+        mustMissing: []  // 必须标签缺失
+      };
+
+      const mustTags = state.tags.filter((t) => t.priority === "must" && t.demand > 0);
+
+      seenPool.forEach((part) => {
+        if (refIds.has(part.id)) return;
+        const dyn = computePartDynamics(part);
+
+        // 1) 已停更 / 归档
+        if (part.vitals.archived) {
+          exclusions.stale.push(`${part.name}：仓库已归档关停（最后提交 ${part.vitals.lastCommit}），无法长期依赖。`);
+          return;
+        }
+        if (dyn.daysSinceCommit > 365) {
+          exclusions.stale.push(`${part.name}：距上次代码提交已 ${dyn.daysSinceCommit} 天（超 12 个月），维护停滞。`);
+          return;
+        }
+
+        // 2) 必须标签缺失（对核心池组件检查核心必须标签）
+        if (part.pool === "core") {
+          const missedMust = mustTags.filter((mt) => {
+            const s = getPartTagSupply(part, mt.text);
+            return s.raw === 0 || s.raw === null;
+          });
+          if (missedMust.length > 0) {
+            exclusions.mustMissing.push(`${part.name}：在必须标签【${missedMust.map((m) => m.text).join("、")}】上供给为 0，一票否决。`);
+            return;
+          }
+        }
+
+        // 3) 接不上（与当前参考主干或锚点之间为 unknown 或封闭运行时）
+        const lkToAnchor = getLink(primaryRefPart.id, part.id);
+        if (part.id === "letta" || (part.pool !== primaryRefPart.pool && (lkToAnchor.mode === "unknown" || lkToAnchor.penalty >= 6))) {
+          const reason = part.id === "letta"
+            ? "要求接管整套有状态 Agent 运行时，难以低侵入直连现有多端客户端。"
+            : `与主干「${primaryRefPart.name}」之间为【${LINK_LABEL[lkToAnchor.mode]}】（${lkToAnchor.note}）。`;
+          exclusions.unlinkable.push(`${part.name}：${reason}`);
+          return;
+        }
+
+        // 4) 功能过剩 / 部署太重
+        const excessTags = state.tags.filter((t) => {
+          const s = getPartTagSupply(part, t.text);
+          return s.raw !== null && s.raw > t.demand;
+        });
+        if (excessTags.length > 0 || part.ease < -0.25) {
+          const exTagNames = excessTags.slice(0, 2).map((t) => `【${t.text}】`).join("");
+          const msg = excessTags.length > 0
+            ? `在${exTagNames}上供给超出当前需求档位，且需承担 ${part.setupMins} 分钟部署维护成本。`
+            : `架构偏重（省心度 ${part.ease}），相比参考路线性价比不占优。`;
+          exclusions.overkill.push(`${part.name}：${msg}`);
+        }
+      });
+
+      return { bestRef, exclusions };
     }
 
     // =========================================================================
-    // 6. 顶部需求原子栏与路线控制栏渲染
+    // 6. 顶部按钮、标签栏与新建表工具栏交互
     // =========================================================================
     const tagsContainer = document.getElementById("tagsContainer");
     const btnResetTags = document.getElementById("btnResetTags");
-    const routeTabs = document.getElementById("routeTabs");
-    const wiringStatus = document.getElementById("wiringStatus");
-    const stageCountCtrl = document.getElementById("stageCountCtrl");
-    const btnRefLine = document.getElementById("btnRefLine");
+    const btnTriggerExpand = document.getElementById("btnTriggerExpand");
+    const btnCardTrigger = document.getElementById("btnCardTrigger");
+    const btnOneRef = document.getElementById("btnOneRef");
+    const preTriggerCard = document.getElementById("preTriggerCard");
+    const routePillsWrap = document.getElementById("routePillsWrap");
+    const wiringHint = document.getElementById("wiringHint");
+    const newTablePopover = document.getElementById("newTablePopover");
+    const ntpChecks = document.getElementById("ntpChecks");
+    const exclusionPanel = document.getElementById("exclusionPanel");
+
+    btnTriggerExpand.addEventListener("click", () => {
+      spawnInitialAnchorTable();
+    });
+    btnCardTrigger.addEventListener("click", () => {
+      spawnInitialAnchorTable();
+    });
+
+    btnOneRef.addEventListener("click", () => {
+      if (!state.triggered) {
+        spawnInitialAnchorTable();
+      }
+      state.showReference = !state.showReference;
+      state.showExclusionPanel = state.showReference;
+      refreshAll();
+    });
+
+    document.getElementById("epClose").addEventListener("click", () => {
+      state.showExclusionPanel = false;
+      exclusionPanel.classList.remove("open");
+    });
+
+    // 手动“+ 新建表”
+    document.getElementById("btnNewTable").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!state.triggered) spawnInitialAnchorTable();
+      state.newTablePopoverOpen = !state.newTablePopoverOpen;
+      if (state.newTablePopoverOpen) {
+        ntpChecks.innerHTML = state.tags.map((t, idx) => `
+          <label class="ntp-check-item">
+            <input type="checkbox" value="${escapeHtml(t.text)}" ${idx === 0 ? "checked" : ""} />
+            <span>${escapeHtml(t.text)}（需${t.demand}·${PRIORITY_META[t.priority].label}）</span>
+          </label>
+        `).join("");
+      }
+      newTablePopover.classList.toggle("open", state.newTablePopoverOpen);
+    });
+
+    document.getElementById("ntpCancel").addEventListener("click", () => {
+      state.newTablePopoverOpen = false;
+      newTablePopover.classList.remove("open");
+    });
+
+    document.getElementById("ntpConfirm").addEventListener("click", () => {
+      const checked = Array.from(ntpChecks.querySelectorAll("input:checked")).map((el) => el.value);
+      const chosen = checked.length > 0 ? checked : (state.tags[0] ? [state.tags[0].text] : ["跨会话自动提炼记忆"]);
+      const tId = `tbl_${state.nextTableSeq++}`;
+      const rightMostX = state.tables.length > 0
+        ? Math.max(...state.tables.map((t) => t.x + 416)) + 70
+        : 28;
+      const newTbl = {
+        id: tId,
+        title: `自定义表：${chosen.slice(0, 2).join(" / ")}${chosen.length > 2 ? "…" : ""}`,
+        isPrimary: false,
+        coverTags: chosen,
+        candidateIds: pickCandidatesForTags(chosen, false),
+        anchorId: null,
+        focusedCompId: null,
+        x: rightMostX,
+        y: 26 + ((state.tables.length % 2) * 24)
+      };
+      state.tables.push(newTbl);
+      state.newTablePopoverOpen = false;
+      newTablePopover.classList.remove("open");
+      refreshAll();
+      requestAnimationFrame(() => {
+        document.getElementById("canvasViewport").scrollTo({ left: Math.max(0, newTbl.x - 140), behavior: "smooth" });
+      });
+    });
 
     function isDefaultTags() {
       if (state.tags.length !== DEFAULT_TAGS.length) return false;
@@ -1936,7 +2589,7 @@
 
       const lw = document.createElement("div");
       lw.className = "tags-label-wrap";
-      lw.innerHTML = `<span class="tags-label">需求原子（靶心）：</span><span class="tags-hint">点权重切换 · 点0~3调需求</span>`;
+      lw.innerHTML = `<span class="tags-label">AI 标签靶心：</span><span class="tags-hint">点权重切换 · 点0~3调需求</span>`;
       tagsContainer.appendChild(lw);
 
       state.tags.forEach((tagObj, idx) => {
@@ -1953,9 +2606,16 @@
             if (committed) return;
             committed = true;
             const val = inp.value.trim();
+            const oldText = tagObj.text;
             state.editingTagIndex = -1;
-            if (!val) state.tags.splice(idx, 1);
-            else if (!state.tags.some((t, i) => i !== idx && t.text === val)) state.tags[idx].text = val;
+            if (!val) {
+              state.tags.splice(idx, 1);
+            } else if (!state.tags.some((t, i) => i !== idx && t.text === val)) {
+              state.tags[idx].text = val;
+              state.tables.forEach((tb) => {
+                tb.coverTags = tb.coverTags.map((ct) => (ct === oldText ? val : ct));
+              });
+            }
             refreshAll();
           };
           inp.addEventListener("keydown", (e) => {
@@ -1974,7 +2634,7 @@
         pBtn.type = "button";
         pBtn.className = `tag-prio-btn prio-${tagObj.priority}`;
         pBtn.textContent = pMeta.label;
-        pBtn.title = `优先级：${pMeta.label}(权重×${pMeta.weight}) · 点击切换`;
+        pBtn.title = `优先级：${pMeta.label}(×${pMeta.weight}) · 点击切换`;
         pBtn.addEventListener("click", (e) => {
           e.stopPropagation();
           tagObj.priority = pMeta.next;
@@ -1984,7 +2644,7 @@
 
         const span = document.createElement("span");
         span.className = "tag-text";
-        span.title = "点击修改标签名称";
+        span.title = "点击修改标签文字";
         span.textContent = tagObj.text;
         span.addEventListener("click", () => {
           state.editingTagIndex = idx;
@@ -2016,7 +2676,6 @@
         del.type = "button";
         del.className = "tag-remove";
         del.textContent = "×";
-        del.title = "删除标签";
         del.addEventListener("click", (e) => {
           e.stopPropagation();
           state.tags.splice(idx, 1);
@@ -2035,7 +2694,7 @@
         const inp = document.createElement("input");
         inp.type = "text";
         inp.className = "tag-edit-input";
-        inp.placeholder = "输入自定义标签回车...";
+        inp.placeholder = "输入标签回车...";
         let done = false;
         const finish = (v) => {
           if (done) return;
@@ -2044,6 +2703,9 @@
           state.addingTag = false;
           if (val && !state.tags.some((t) => t.text === val)) {
             state.tags.push({ text: val, demand: 2, priority: "important" });
+            state.tables.forEach((tb) => {
+              if (tb.isPrimary && !tb.coverTags.includes(val)) tb.coverTags.push(val);
+            });
           }
           refreshAll();
         };
@@ -2056,19 +2718,14 @@
         box.appendChild(cap);
 
         const unused = SUGGEST_TAGS.filter((s) => !state.tags.some((t) => t.text === s));
-        if (unused.length > 0) {
-          const sw = document.createElement("div");
-          sw.className = "preset-suggestions";
-          unused.forEach((sug) => {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.className = "btn-suggest";
-            b.textContent = `+ ${sug}`;
-            b.addEventListener("mousedown", (e) => { e.preventDefault(); finish(sug); });
-            sw.appendChild(b);
-          });
-          box.appendChild(sw);
-        }
+        unused.forEach((sug) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "btn-suggest";
+          b.textContent = `+ ${sug}`;
+          b.addEventListener("mousedown", (e) => { e.preventDefault(); finish(sug); });
+          box.appendChild(b);
+        });
         tagsContainer.appendChild(box);
         requestAnimationFrame(() => inp.focus());
       } else {
@@ -2089,58 +2746,35 @@
 
     btnResetTags.addEventListener("click", () => {
       state.tags = cloneDefaultTags();
-      state.editingTagIndex = -1;
-      state.addingTag = false;
       refreshAll();
     });
 
-    document.getElementById("btnDecompose").addEventListener("click", () => {
-      if (state.tags.length === 0) state.tags = cloneDefaultTags();
-      const bar = document.getElementById("tagsBar");
-      bar.classList.add("pulse-highlight");
-      setTimeout(() => bar.classList.remove("pulse-highlight"), 400);
-      refreshAll();
-    });
+    function renderCanvasToolbar(routeEvals) {
+      btnTriggerExpand.textContent = state.triggered ? "↺ 重置首表锚点(Mem0)" : "差一点，展开比对";
+      btnOneRef.classList.toggle("active", state.showReference);
+      btnOneRef.textContent = state.showReference ? "┄ 一键参考：已开启" : "┄ 一键参考（参考线+排除清单）";
 
-    btnRefLine.addEventListener("click", () => {
-      state.showRefLine = !state.showRefLine;
-      btnRefLine.classList.toggle("active", state.showRefLine);
-      btnRefLine.textContent = state.showRefLine ? "┄ 给我一条参考线：开" : "┄ 给我一条参考线：关";
-      refreshAll();
-    });
-
-    function renderWiringToolbar(routeEvaluations) {
-      routeTabs.innerHTML = "";
-      const stages = getActiveStages();
-
+      routePillsWrap.innerHTML = "";
       ROUTE_META.forEach((rm) => {
-        const slots = state.routes[rm.id].slice(0, stages.length);
-        const count = slots.filter(Boolean).length;
-        const ev = routeEvaluations[rm.id];
+        const steps = state.routes[rm.id];
+        const ev = routeEvals[rm.id];
         const isAct = state.activeRouteId === rm.id;
 
         const pill = document.createElement("div");
         pill.className = "route-slot-pill" + (isAct ? " active" : "");
-        pill.title = `切换到${rm.name}进行点选连线（线宽 ${rm.strokeWidth}px，符号 ${rm.symbol}）`;
+        const txt = ev ? `${rm.symbol} ${rm.name} · ${ev.totalScore.toFixed(1)}分` : `${rm.symbol} ${rm.name} (空)`;
+        pill.innerHTML = `<span>${txt}</span>`;
 
-        const scoreTag = ev ? ` · ${ev.totalScore.toFixed(1)}分` : ` (${count}/${stages.length})`;
-        pill.innerHTML = `
-          <span class="r-sym">${rm.symbol}</span>
-          <span>${rm.name}${scoreTag}</span>
-        `;
-
-        if (count > 0) {
+        if (steps.length > 0) {
           const clr = document.createElement("button");
           clr.type = "button";
           clr.className = "r-clear";
-          clr.title = `清空${rm.name}`;
+          clr.title = `删除${rm.name}`;
           clr.textContent = "×";
           clr.addEventListener("click", (e) => {
             e.stopPropagation();
-            state.routes[rm.id] = [null, null, null, null];
-            if (state.reconnecting && state.reconnecting.routeId === rm.id) {
-              state.reconnecting = null;
-            }
+            state.routes[rm.id] = [];
+            if (state.reconnecting && state.reconnecting.routeId === rm.id) state.reconnecting = null;
             refreshAll();
           });
           pill.appendChild(clr);
@@ -2151,58 +2785,34 @@
           state.reconnecting = null;
           refreshAll();
         });
-
-        routeTabs.appendChild(pill);
+        routePillsWrap.appendChild(pill);
       });
 
-      // 连线状态提示
       const curMeta = ROUTE_META.find((r) => r.id === state.activeRouteId);
-      if (state.reconnecting) {
-        const fromComp = COMPONENTS[state.routes[state.reconnecting.routeId][state.reconnecting.fromStageIdx]];
-        wiringStatus.innerHTML = `
-          <span class="reconnect-banner">
-            正在重连【${curMeta.symbol}${curMeta.name}】从「${escapeHtml(fromComp ? fromComp.name : "")}」出发的连线 → 请点击后续环节表中的目标圆点
-          </span>
-        `;
+      if (!state.triggered) {
+        wiringHint.innerHTML = `<span>请先点击右上角或画布中央的<strong>「差一点，展开比对」</strong>展开首张锚点十字表</span>`;
+      } else if (state.reconnecting) {
+        wiringHint.innerHTML = `<span class="reconnect-banner">正在重连【${curMeta.symbol}${curMeta.name}】断开的节点 → 请点击任意表中的新目标圆点（按 Esc 取消）</span>`;
       } else {
-        wiringStatus.innerHTML = `
-          <span>当前连线：<strong>${curMeta.symbol} ${curMeta.name}</strong>（依次点各表圆点即可连线，可跳过中间表；点已有线段可断开重连）</span>
-        `;
+        wiringHint.innerHTML = `<span>当前路线：<strong>${curMeta.symbol} ${curMeta.name}</strong>（拖拽表头可自由移动十字表；点圆点组路线或设为新锚点；点表右侧虚线胶囊长出补位表）</span>`;
       }
-
-      // 2~4 环节数弹性切换器
-      stageCountCtrl.innerHTML = `<span>环节数:</span>`;
-      [2, 3, 4].forEach((n) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "stage-n-btn" + (state.stageCount === n ? " active" : "");
-        b.textContent = String(n);
-        b.title = `切换为 ${n} 个横向环节十字表`;
-        b.addEventListener("click", () => {
-          if (state.stageCount !== n) {
-            state.stageCount = n;
-            state.reconnecting = null;
-            refreshAll();
-          }
-        });
-        stageCountCtrl.appendChild(b);
-      });
     }
 
     // =========================================================================
-    // 7. 线索墙多环节十字表 + 节点标签防遮挡 + 全局 SVG 跨表连线层
+    // 7. 自由线索画布渲染（可拖拽相对十字表 + 缺口补位胶囊 + 全局 SVG 连线 + 排除清单）
     // =========================================================================
-    const clueWallWrap = document.getElementById("clueWallWrap");
-    const stagesGrid = document.getElementById("stagesGrid");
-    const refBanner = document.getElementById("refBanner");
-    const refLineLayer = document.getElementById("refLineLayer");
-    const committedLayer = document.getElementById("committedLayer");
-    const hoverPotentialLayer = document.getElementById("hoverPotentialLayer");
-    const hoverTooltip = document.getElementById("hoverTooltip");
+    const canvasViewport = document.getElementById("canvasViewport");
+    const canvasPlane = document.getElementById("canvasPlane");
+    const tablesLayer = document.getElementById("tablesLayer");
+    const pendingWireLayer = document.getElementById("pendingWireLayer");
+    const refWireLayer = document.getElementById("refWireLayer");
+    const routeWireLayer = document.getElementById("routeWireLayer");
+    const hoverWireLayer = document.getElementById("hoverWireLayer");
+    const hoverCard = document.getElementById("hoverCard");
 
-    // 缓存每个活跃节点在全局 wiringSvg 坐标系中的圆心位置 (gx, gy, r, stageIdx)
-    let nodePositions = {};
-    let builtStageCount = 0;
+    // 节点屏幕坐标表：key = `${tableId}::${compId}` -> { gx, gy, r, tableId, compId, itemEval }
+    let canvasNodeCoords = {};
+    let dragState = null;
 
     function svgEl(tag, attrs) {
       const el = document.createElementNS(SVG_NS, tag);
@@ -2212,530 +2822,665 @@
       return el;
     }
 
-    function ensureStageColumnsDom() {
-      const stages = getActiveStages();
-      if (builtStageCount === stages.length) return;
-      builtStageCount = stages.length;
-
-      stagesGrid.style.gridTemplateColumns = `repeat(${stages.length}, minmax(0, 1fr))`;
-      stagesGrid.innerHTML = "";
-
-      stages.forEach((st, idx) => {
-        const col = document.createElement("div");
-        col.className = "stage-col";
-        col.innerHTML = `
-          <div class="stage-col-head">
-            <span class="stage-col-title">[环节 ${idx + 1}：${escapeHtml(st.name)}]</span>
-            <span class="stage-col-sub" id="stageSub_${st.id}">X:省心 · Y:契合</span>
-          </div>
-          <div class="stage-plot" id="stagePlot_${st.id}">
-            <svg class="stage-grid-svg" id="stageGridSvg_${st.id}" xmlns="http://www.w3.org/2000/svg"></svg>
-            <span class="mini-axis-tag top">契合 100</span>
-            <span class="mini-axis-tag bottom">契合 0</span>
-            <span class="mini-axis-tag left">折腾</span>
-            <span class="mini-axis-tag right">省心</span>
-            <div class="plot-nodes-layer" id="plotNodes_${st.id}"></div>
-          </div>
-          <div class="stage-elim-zone" id="stageElim_${st.id}"></div>
-        `;
-        stagesGrid.appendChild(col);
-      });
-    }
-
-    function drawStageBackgroundCross(svgNode, w, h, padX, padY) {
+    function drawRelativeCrossSvg(svgNode, W, H, padX, padY, hasAnchor) {
       svgNode.innerHTML = "";
-      const innerW = Math.max(40, w - padX * 2);
-      const innerH = Math.max(40, h - padY * 2);
-      const midX = padX + innerW / 2;
-      const midY = padY + innerH / 2;
+      const iw = Math.max(60, W - padX * 2);
+      const ih = Math.max(60, H - padY * 2);
+      const ox = padX + iw / 2;
+      const oy = padY + ih / 2;
 
       svgNode.appendChild(svgEl("rect", {
-        x: padX, y: padY, width: innerW, height: innerH,
-        fill: "none", stroke: "#ececec", "stroke-width": 1
+        x: padX, y: padY, width: iw, height: ih,
+        fill: "none", stroke: "#ededed", "stroke-width": 1
       }));
 
-      for (const f of [0.25, 0.75]) {
-        svgNode.appendChild(svgEl("line", {
-          x1: padX + innerW * f, y1: padY, x2: padX + innerW * f, y2: padY + innerH,
-          stroke: "#f1f1f1", "stroke-width": 1, "stroke-dasharray": "3,3"
-        }));
-        svgNode.appendChild(svgEl("line", {
-          x1: padX, y1: padY + innerH * f, x2: padX + innerW, y2: padY + innerH * f,
-          stroke: "#f1f1f1", "stroke-width": 1, "stroke-dasharray": "3,3"
-        }));
-      }
-
-      // 十字主轴 (X=0, Y=50)
       svgNode.appendChild(svgEl("line", {
-        x1: padX - 4, y1: midY, x2: padX + innerW + 4, y2: midY,
-        stroke: "#222222", "stroke-width": 1.1
+        x1: padX, y1: oy, x2: padX + iw, y2: oy,
+        stroke: "#1a1a1a", "stroke-width": 1.15,
+        "stroke-dasharray": hasAnchor ? "none" : "4,3"
       }));
       svgNode.appendChild(svgEl("line", {
-        x1: midX, y1: padY - 4, x2: midX, y2: padY + innerH + 4,
-        stroke: "#222222", "stroke-width": 1.1
+        x1: ox, y1: padY, x2: ox, y2: padY + ih,
+        stroke: "#1a1a1a", "stroke-width": 1.15,
+        "stroke-dasharray": hasAnchor ? "none" : "4,3"
       }));
     }
 
-    function handleNodeClick(compId, stageIdx) {
+    function onCandidateClick(table, compId) {
+      table.focusedCompId = compId;
       const rId = state.activeRouteId;
-      const slots = state.routes[rId];
+      const steps = state.routes[rId];
+
+      // 若存在指向该补位表的灰色待定线，点击候选后正式接通并清除待定灰线
+      if (state.pendingWire && state.pendingWire.toTableId === table.id) {
+        const pw = state.pendingWire;
+        state.pendingWire = null;
+        if (steps.length === 0 && pw.fromCompId) {
+          steps.push({ tableId: pw.fromTableId, compId: pw.fromCompId });
+        }
+      }
 
       if (state.reconnecting && state.reconnecting.routeId === rId) {
-        // 重连模式下点击目标节点
-        if (stageIdx > state.reconnecting.fromStageIdx) {
-          slots[stageIdx] = compId;
-          state.reconnecting = null;
-          refreshAll();
-          return;
-        }
+        steps.splice(state.reconnecting.replaceIdx, 0, { tableId: table.id, compId });
         state.reconnecting = null;
+        refreshAll();
+        return;
       }
 
-      if (slots[stageIdx] === compId) {
-        // 再次点击已选节点 -> 取消该环节节点（便于腾出空缺跳过该环节）
-        slots[stageIdx] = null;
+      const existIdx = steps.findIndex((s) => s.tableId === table.id);
+      if (existIdx >= 0) {
+        if (steps[existIdx].compId === compId) {
+          // 再次点击同一点可从当前路线移除
+          steps.splice(existIdx, 1);
+        } else {
+          steps[existIdx].compId = compId;
+        }
       } else {
-        slots[stageIdx] = compId;
+        steps.push({ tableId: table.id, compId });
       }
+
       refreshAll();
     }
 
-    function renderClueWall(stageEvaluations, stageEvalsByCompId, bestRefRoute) {
-      ensureStageColumnsDom();
-      const stages = getActiveStages();
+    function setTableNewAnchor(table, newAnchorCompId) {
+      table.anchorId = newAnchorCompId;
+      table.focusedCompId = newAnchorCompId;
+      refreshAll();
+    }
 
-      // 参考线顶条
-      if (state.showRefLine && bestRefRoute) {
-        refBanner.classList.add("visible");
-        const chainStr = stages.map((st, idx) => {
-          const cid = bestRefRoute.slots[idx];
-          return cid ? COMPONENTS[cid].name : `(${st.name}空缺)`;
-        }).join(" ⇢ ");
-        refBanner.innerHTML = `
-          <span><strong>┄ 参考线（当前需求最高分 ${bestRefRoute.totalScore.toFixed(1)} 分）：</strong>${escapeHtml(chainStr)}</span>
-          <span style="color:#666;">仅供参考，未自动加入你的甲/乙/丙路线</span>
-        `;
-      } else if (state.showRefLine && !bestRefRoute) {
-        refBanner.classList.add("visible");
-        refBanner.innerHTML = `<span><strong>┄ 参考线：</strong>当前严苛门槛下无满足全部「必须」标签的可行组合，请放宽必须标签。</span>`;
-      } else {
-        refBanner.classList.remove("visible");
+    function renderCanvasTables(tableEvals, bestRef) {
+      preTriggerCard.style.display = state.triggered && state.tables.length > 0 ? "none" : "flex";
+
+      if (!state.triggered || state.tables.length === 0) {
+        tablesLayer.innerHTML = "";
+        pendingWireLayer.innerHTML = "";
+        refWireLayer.innerHTML = "";
+        routeWireLayer.innerHTML = "";
+        hoverWireLayer.innerHTML = "";
+        return;
       }
 
-      const wallRect = clueWallWrap.getBoundingClientRect();
-      nodePositions = {};
+      // 调整画布平面尺寸以容纳最右/最下表及右侧补位胶囊
+      const vpW = canvasViewport.clientWidth;
+      const vpH = canvasViewport.clientHeight;
+      const maxRight = Math.max(...state.tables.map((t) => t.x + 416 + 220), vpW);
+      const maxBottom = Math.max(...state.tables.map((t) => t.y + 440), vpH);
+      canvasPlane.style.width = `${maxRight}px`;
+      canvasPlane.style.height = `${maxBottom}px`;
 
-      const padX = 26;
-      const padY = 24;
+      // 清理已删除的表 DOM
+      const validTableIds = new Set(state.tables.map((t) => t.id));
+      Array.from(tablesLayer.children).forEach((el) => {
+        if (!validTableIds.has(el.getAttribute("data-table-id"))) el.remove();
+      });
 
-      stages.forEach((st, stageIdx) => {
-        const evals = stageEvaluations[st.id];
-        const activeList = evals.filter((e) => !e.eliminated);
-        const elimList = evals.filter((e) => e.eliminated);
+      const planeRect = canvasPlane.getBoundingClientRect();
+      canvasNodeCoords = {};
 
-        const subEl = document.getElementById(`stageSub_${st.id}`);
-        subEl.textContent = `${activeList.length} 在表 / ${elimList.length} 淘汰`;
+      const padX = 30;
+      const padY = 28;
 
-        const plotEl = document.getElementById(`stagePlot_${st.id}`);
-        const gridSvg = document.getElementById(`stageGridSvg_${st.id}`);
-        const nodesLayer = document.getElementById(`plotNodes_${st.id}`);
-        const elimEl = document.getElementById(`stageElim_${st.id}`);
+      tableEvals.forEach((te) => {
+        const tbl = te.table;
+        let cardEl = tablesLayer.querySelector(`.canvas-table-node[data-table-id="${tbl.id}"]`);
+
+        if (!cardEl) {
+          cardEl = document.createElement("div");
+          cardEl.className = "canvas-table-node";
+          cardEl.setAttribute("data-table-id", tbl.id);
+          cardEl.innerHTML = `
+            <div class="ctn-header">
+              <div class="ctn-title-wrap">
+                <div class="ctn-title"></div>
+                <div class="ctn-tags-sub"></div>
+              </div>
+              <button type="button" class="ctn-close" title="删除此表">×</button>
+            </div>
+            <div class="ctn-anchor-bar" style="display:none;"></div>
+            <div class="ctn-plot">
+              <svg class="ctn-grid-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+              <span class="quad-corner tr">更省心也更合你意</span>
+              <span class="quad-corner br">更省心但差点意思</span>
+              <span class="quad-corner tl">更合你意但更折腾</span>
+              <span class="quad-corner bl">不如原来的</span>
+              <div class="plot-nodes-layer"></div>
+            </div>
+            <div class="ctn-elim"></div>
+            <div class="table-gap-rail"></div>
+          `;
+
+          // 拖拽表头移动位置
+          const headerEl = cardEl.querySelector(".ctn-header");
+          headerEl.addEventListener("mousedown", (e) => {
+            if (e.target.closest(".ctn-close")) return;
+            e.preventDefault();
+            cardEl.classList.add("is-dragging");
+            dragState = {
+              table: tbl,
+              cardEl,
+              startMouseX: e.clientX,
+              startMouseY: e.clientY,
+              origX: tbl.x,
+              origY: tbl.y
+            };
+          });
+
+          cardEl.querySelector(".ctn-close").addEventListener("click", () => {
+            state.tables = state.tables.filter((t) => t.id !== tbl.id);
+            ROUTE_META.forEach((rm) => {
+              state.routes[rm.id] = state.routes[rm.id].filter((s) => s.tableId !== tbl.id);
+            });
+            if (state.pendingWire && (state.pendingWire.fromTableId === tbl.id || state.pendingWire.toTableId === tbl.id)) {
+              state.pendingWire = null;
+            }
+            if (state.tables.length === 0) state.triggered = false;
+            refreshAll();
+          });
+
+          tablesLayer.appendChild(cardEl);
+        }
+
+        cardEl.style.left = `${tbl.x}px`;
+        cardEl.style.top = `${tbl.y}px`;
+
+        const originNote = te.anchorItem
+          ? `原点锚点：${te.anchorItem.part.name}`
+          : `原点：本表候选中位数`;
+        cardEl.querySelector(".ctn-title").textContent = `${tbl.title}（${originNote}）`;
+        cardEl.querySelector(".ctn-tags-sub").textContent =
+          `负责标签：${te.effectiveTags.map((t) => `[${t.text}]`).join(" ")}`;
+
+        // 设为新锚点操作条
+        const anchorBar = cardEl.querySelector(".ctn-anchor-bar");
+        const focusedActive = tbl.focusedCompId
+          ? te.activeItems.find((it) => it.part.id === tbl.focusedCompId)
+          : null;
+
+        if (focusedActive && (!te.anchorItem || focusedActive.part.id !== te.anchorItem.part.id)) {
+          anchorBar.style.display = "flex";
+          anchorBar.innerHTML = `
+            <span>已点选：<strong>${escapeHtml(focusedActive.part.name)}</strong></span>
+            <button type="button" class="btn-set-anchor">◎ 设为新锚点（以它为中心重排）</button>
+          `;
+          anchorBar.querySelector(".btn-set-anchor").onclick = (e) => {
+            e.stopPropagation();
+            setTableNewAnchor(tbl, focusedActive.part.id);
+          };
+        } else {
+          anchorBar.style.display = "none";
+        }
+
+        // 绘制相对十字坐标系与候选圆点
+        const plotEl = cardEl.querySelector(".ctn-plot");
+        const gridSvg = cardEl.querySelector(".ctn-grid-svg");
+        const nodesLayer = cardEl.querySelector(".plot-nodes-layer");
 
         const pRect = plotEl.getBoundingClientRect();
-        const W = pRect.width;
-        const H = pRect.height;
+        const W = pRect.width || 413;
+        const H = pRect.height || 296;
+        const iw = W - padX * 2;
+        const ih = H - padY * 2;
+        const cx0 = padX + iw / 2;
+        const cy0 = padY + ih / 2;
 
-        drawStageBackgroundCross(gridSvg, W, H, padX, padY);
+        drawRelativeCrossSvg(gridSvg, W, H, padX, padY, Boolean(te.anchorItem));
 
-        const innerW = Math.max(40, W - padX * 2);
-        const innerH = Math.max(40, H - padY * 2);
-
-        // 复用或创建圆点与项目名标签 DOM（保证平滑过渡且名字绝不截断）
-        const activeIds = new Set(activeList.map((e) => e.part.id));
+        const activeCompIds = new Set(te.activeItems.map((it) => it.part.id));
         Array.from(nodesLayer.children).forEach((ch) => {
-          if (!activeIds.has(ch.getAttribute("data-comp-id"))) {
-            ch.remove();
-          }
+          if (!activeCompIds.has(ch.getAttribute("data-comp-id"))) ch.remove();
         });
 
-        // 预计算标签防重叠位置
-        const labelBoxes = [];
+        const labelRects = [];
 
-        activeList.forEach((ev) => {
-          const cid = ev.part.id;
-          const lx = padX + ((ev.ease + 1) / 2) * innerW;
-          const ly = padY + (1 - ev.stageFit / 100) * innerH;
-          const r = ev.radius;
+        te.activeItems.forEach((it) => {
+          const cid = it.part.id;
+          const isAnchor = Boolean(te.anchorItem && te.anchorItem.part.id === cid);
+          const lx = cx0 + (it.relX / te.maxAbsX) * (iw / 2);
+          const ly = cy0 - (it.relY / te.maxAbsY) * (ih / 2);
+          const r = it.radius;
 
-          const gx = (pRect.left - wallRect.left) + lx;
-          const gy = (pRect.top - wallRect.top) + ly;
-          nodePositions[cid] = { gx, gy, lx, ly, r, stageIdx, ev };
+          const gx = (pRect.left - planeRect.left) + lx;
+          const gy = (pRect.top - planeRect.top) + ly;
+          const key = `${tbl.id}::${cid}`;
+          canvasNodeCoords[key] = { gx, gy, lx, ly, r, tableId: tbl.id, compId: cid, itemEval: it };
 
-          // 找出哪些用户路线选中了此节点
-          const routeSymbols = ROUTE_META
-            .filter((rm) => state.routes[rm.id][stageIdx] === cid)
+          const routeSyms = ROUTE_META
+            .filter((rm) => state.routes[rm.id].some((s) => s.tableId === tbl.id && s.compId === cid))
             .map((rm) => rm.symbol);
+          const inActive = state.routes[state.activeRouteId].some((s) => s.tableId === tbl.id && s.compId === cid);
 
-          let dotEl = nodesLayer.querySelector(`.clue-node[data-comp-id="${cid}"]`);
+          let dotEl = nodesLayer.querySelector(`.cand-dot[data-comp-id="${cid}"]`);
           if (!dotEl) {
             dotEl = document.createElement("div");
-            dotEl.className = "clue-node";
             dotEl.setAttribute("data-comp-id", cid);
-            dotEl.addEventListener("click", (e) => {
-              e.stopPropagation();
-              handleNodeClick(cid, stageIdx);
-            });
-            dotEl.addEventListener("mouseenter", () => setHoveredNode(cid));
-            dotEl.addEventListener("mouseleave", () => clearHoveredNode(cid));
             nodesLayer.appendChild(dotEl);
           }
-
-          const inActiveRoute = state.routes[state.activeRouteId][stageIdx] === cid;
-          dotEl.className = "clue-node" + (inActiveRoute ? " in-active-route" : "");
+          dotEl.className = "cand-dot" +
+            (isAnchor ? " is-anchor" : "") +
+            (inActive ? " in-active-route" : "");
+          dotEl.setAttribute("data-node-key", key);
           dotEl.style.width = `${(r * 2).toFixed(1)}px`;
           dotEl.style.height = `${(r * 2).toFixed(1)}px`;
           dotEl.style.left = `${lx.toFixed(1)}px`;
           dotEl.style.top = `${ly.toFixed(1)}px`;
+          dotEl.onclick = (e) => { e.stopPropagation(); onCandidateClick(tbl, cid); };
+          dotEl.onmouseenter = () => setHoverNode(tbl.id, cid);
+          dotEl.onmouseleave = () => clearHoverNode(tbl.id, cid);
 
-          let lblEl = nodesLayer.querySelector(`.clue-node-label[data-comp-id="${cid}"]`);
+          let lblEl = nodesLayer.querySelector(`.cand-label[data-comp-id="${cid}"]`);
           if (!lblEl) {
             lblEl = document.createElement("div");
-            lblEl.className = "clue-node-label";
             lblEl.setAttribute("data-comp-id", cid);
-            lblEl.addEventListener("click", (e) => {
-              e.stopPropagation();
-              handleNodeClick(cid, stageIdx);
-            });
-            lblEl.addEventListener("mouseenter", () => setHoveredNode(cid));
-            lblEl.addEventListener("mouseleave", () => clearHoveredNode(cid));
             nodesLayer.appendChild(lblEl);
           }
+          const isFocused = tbl.focusedCompId === cid;
+          lblEl.className = "cand-label" + (isFocused ? " is-focused" : "");
+          lblEl.setAttribute("data-node-key", key);
 
-          lblEl.innerHTML = `${escapeHtml(ev.part.name)}${routeSymbols.length > 0 ? `<span class="clue-node-routes">${routeSymbols.join("")}</span>` : ""}`;
+          lblEl.innerHTML = `
+            ${isAnchor ? `<span class="anchor-tag-chip">锚点</span>` : ""}
+            <span>${escapeHtml(it.part.name)}</span>
+            ${routeSyms.length > 0 ? `<span style="font-family:var(--font-mono);font-size:10px;">${routeSyms.join("")}</span>` : ""}
+            ${(!isAnchor && isFocused) ? `<button type="button" class="inline-make-anchor" title="以该项目为新锚点重新排布">设为锚点</button>` : ""}
+          `;
 
-          // 测量真实文字宽高（绝不加 ellipsis）
-          const lw = lblEl.offsetWidth || (ev.part.name.length * 11 + 14);
-          const lh = lblEl.offsetHeight || 18;
+          lblEl.onclick = (e) => {
+            if (e.target.closest(".inline-make-anchor")) {
+              e.stopPropagation();
+              setTableNewAnchor(tbl, cid);
+              return;
+            }
+            e.stopPropagation();
+            onCandidateClick(tbl, cid);
+          };
+          lblEl.onmouseenter = () => setHoverNode(tbl.id, cid);
+          lblEl.onmouseleave = () => clearHoverNode(tbl.id, cid);
 
-          // 靠右半区的圆点文字放左侧，靠左半区放右侧，确保不超出单表边框
-          let tx = lx + r + 5;
-          if (tx + lw > W - 4) {
-            tx = lx - r - 5 - lw;
-          }
-          tx = clamp(tx, 3, Math.max(3, W - lw - 3));
-          let ty = clamp(ly - lh / 2, 3, Math.max(3, H - lh - 3));
+          const lw = lblEl.offsetWidth || (it.part.name.length * 11 + 24);
+          const lh = lblEl.offsetHeight || 19;
 
-          labelBoxes.push({ cid, lblEl, tx, ty, lw, lh, lx, ly, r });
+          let tx = lx + r + 6;
+          if (tx + lw > W - 5) tx = lx - r - 6 - lw;
+          tx = clamp(tx, 4, Math.max(4, W - lw - 4));
+          let ty = clamp(ly - lh / 2, 22, Math.max(22, H - lh - 20));
+
+          labelRects.push({ lblEl, tx, ty, lw, lh });
         });
 
-        // 简易表内文字标签纵向防重叠微调
-        labelBoxes.sort((a, b) => a.ty - b.ty);
-        for (let iter = 0; iter < 16; iter++) {
-          for (let i = 0; i < labelBoxes.length; i++) {
-            for (let j = i + 1; j < labelBoxes.length; j++) {
-              const a = labelBoxes[i];
-              const b = labelBoxes[j];
+        // 表内项目名防遮挡微调（严禁截断）
+        labelRects.sort((a, b) => a.ty - b.ty);
+        for (let iter = 0; iter < 14; iter++) {
+          for (let i = 0; i < labelRects.length; i++) {
+            for (let j = i + 1; j < labelRects.length; j++) {
+              const a = labelRects[i];
+              const b = labelRects[j];
               const ox = Math.min(a.tx + a.lw, b.tx + b.lw) - Math.max(a.tx, b.tx);
               const oy = Math.min(a.ty + a.lh + 2, b.ty + b.lh + 2) - Math.max(a.ty, b.ty);
               if (ox > 0 && oy > 0) {
-                const shift = oy / 2;
-                a.ty = clamp(a.ty - shift, 2, Math.max(2, H - a.lh - 2));
-                b.ty = clamp(b.ty + shift, 2, Math.max(2, H - b.lh - 2));
+                a.ty = clamp(a.ty - oy / 2, 20, H - a.lh - 18);
+                b.ty = clamp(b.ty + oy / 2, 20, H - b.lh - 18);
               }
             }
           }
         }
-
-        labelBoxes.forEach((lb) => {
-          lb.lblEl.style.left = `${lb.tx.toFixed(1)}px`;
-          lb.lblEl.style.top = `${lb.ty.toFixed(1)}px`;
+        labelRects.forEach((lr) => {
+          lr.lblEl.style.left = `${lr.tx.toFixed(1)}px`;
+          lr.lblEl.style.top = `${lr.ty.toFixed(1)}px`;
         });
 
-        // 渲染该表下方的淘汰区
-        if (elimList.length === 0) {
-          elimEl.innerHTML = `<div class="elim-title">淘汰区（0）</div><div style="font-size:10.5px;color:#999;">本环节候选全部通过门槛</div>`;
+        // 下方淘汰区
+        const elimEl = cardEl.querySelector(".ctn-elim");
+        if (te.elimItems.length === 0) {
+          elimEl.innerHTML = `<div class="elim-head">淘汰区（0）</div><div style="color:#999;">本表候选均通过门槛</div>`;
         } else {
           elimEl.innerHTML = `
-            <div class="elim-title">淘汰区（${elimList.length} 个不上表）：</div>
-            ${elimList.map((e) => `
-              <div class="elim-item">
-                <span class="elim-name">${escapeHtml(e.part.name)}</span>
-                <span class="elim-reason">${escapeHtml(e.elimReasons.join(" / "))}</span>
+            <div class="elim-head">淘汰区（${te.elimItems.length} 个不上表）：</div>
+            ${te.elimItems.map((el) => `
+              <div class="elim-row">
+                <span class="e-name">${escapeHtml(el.part.name)}</span>
+                <span>${escapeHtml(el.elimReasons.join(" / "))}</span>
               </div>
             `).join("")}
           `;
         }
+
+        // 表右侧缺口虚线胶囊按钮：“+ 补位：xxx”
+        const gapRail = cardEl.querySelector(".table-gap-rail");
+        gapRail.innerHTML = "";
+        te.gapTags.forEach((gTag) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-gap-capsule";
+          btn.textContent = `+ 补位：${gTag}`;
+          btn.title = `当前锚点/路线未点亮「${gTag}」，点击在右侧长出专项补位表`;
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            spawnGapPatchTable(tbl, gTag);
+          });
+          gapRail.appendChild(btn);
+        });
       });
 
-      renderGlobalSvgLines(bestRefRoute);
-      syncHoverPotentialLines();
+      renderAllWires(tableEvals, bestRef);
+      syncHoverWires();
     }
 
-    // 线型样式映射：mcp/api=实线，semi=虚线，manual=点线，unknown=灰色细线 + 中点"?"
-    function applyLinkStrokeStyle(lineEl, mode, widthOverride) {
-      const w = widthOverride || (mode === "mcp" || mode === "api" ? 2 : (mode === "unknown" ? 1.15 : 1.6));
-      lineEl.setAttribute("stroke-width", String(w));
+    // 全局鼠标拖拽十字表监听
+    window.addEventListener("mousemove", (e) => {
+      if (!dragState) return;
+      const dx = e.clientX - dragState.startMouseX;
+      const dy = e.clientY - dragState.startMouseY;
+      dragState.table.x = Math.max(10, Math.round(dragState.origX + dx));
+      dragState.table.y = Math.max(10, Math.round(dragState.origY + dy));
+      dragState.cardEl.style.left = `${dragState.table.x}px`;
+      dragState.cardEl.style.top = `${dragState.table.y}px`;
+
+      // 实时刷新节点全局坐标与跨表连线
+      const { tableEvals, bestRef } = computeAll();
+      renderCanvasTables(tableEvals, bestRef);
+    });
+
+    window.addEventListener("mouseup", () => {
+      if (dragState) {
+        dragState.cardEl.classList.remove("is-dragging");
+        dragState = null;
+      }
+    });
+
+    function applyLinkStroke(el, mode, customWidth) {
+      const w = customWidth || (mode === "mcp" || mode === "api" ? 2 : (mode === "unknown" ? 1.15 : 1.6));
+      el.setAttribute("stroke-width", String(w));
       if (mode === "mcp" || mode === "api") {
-        lineEl.setAttribute("stroke", "#111111");
-        lineEl.setAttribute("stroke-dasharray", "none");
+        el.setAttribute("stroke", "#111111");
+        el.setAttribute("stroke-dasharray", "none");
       } else if (mode === "semi") {
-        lineEl.setAttribute("stroke", "#111111");
-        lineEl.setAttribute("stroke-dasharray", "7,4.5");
+        el.setAttribute("stroke", "#111111");
+        el.setAttribute("stroke-dasharray", "7,4.5");
       } else if (mode === "manual") {
-        lineEl.setAttribute("stroke", "#222222");
-        lineEl.setAttribute("stroke-dasharray", "1.8,4.5");
-        lineEl.setAttribute("stroke-linecap", "round");
+        el.setAttribute("stroke", "#222222");
+        el.setAttribute("stroke-dasharray", "1.8,4.5");
+        el.setAttribute("stroke-linecap", "round");
       } else {
-        lineEl.setAttribute("stroke", "#909090");
-        lineEl.setAttribute("stroke-dasharray", "none");
+        el.setAttribute("stroke", "#909090");
+        el.setAttribute("stroke-dasharray", "none");
       }
     }
 
-    function appendUnknownQuestionBadge(layer, mx, my) {
-      const g = svgEl("g", { transform: `translate(${mx.toFixed(1)}, ${my.toFixed(1)})` });
+    function drawQuestionMark(layer, x, y) {
+      const g = svgEl("g", { transform: `translate(${x.toFixed(1)}, ${y.toFixed(1)})` });
       g.appendChild(svgEl("rect", {
         x: -7, y: -7, width: 14, height: 14, rx: 3,
         fill: "#ffffff", stroke: "#777777", "stroke-width": 1
       }));
-      const txt = svgEl("text", {
+      const t = svgEl("text", {
         x: 0, y: 3.5, "text-anchor": "middle",
-        fill: "#333333", "font-size": "10", "font-weight": "700",
+        fill: "#222222", "font-size": "10", "font-weight": "700",
         "font-family": "ui-monospace, Consolas, monospace"
       });
-      txt.textContent = "?";
-      g.appendChild(txt);
+      t.textContent = "?";
+      g.appendChild(t);
       layer.appendChild(g);
     }
 
-    function appendRouteSymbolMarker(layer, symbol, x, y) {
+    function drawRouteEndpointSymbol(layer, symbol, x, y) {
       const g = svgEl("g", { transform: `translate(${x.toFixed(1)}, ${y.toFixed(1)})` });
       if (symbol === "●") {
-        g.appendChild(svgEl("circle", {
-          cx: 0, cy: 0, r: 4.5, fill: "#111111", stroke: "#ffffff", "stroke-width": 1.3
-        }));
+        g.appendChild(svgEl("circle", { cx: 0, cy: 0, r: 4.6, fill: "#111111", stroke: "#ffffff", "stroke-width": 1.3 }));
       } else if (symbol === "■") {
-        g.appendChild(svgEl("rect", {
-          x: -4.2, y: -4.2, width: 8.4, height: 8.4, fill: "#111111", stroke: "#ffffff", "stroke-width": 1.3
-        }));
+        g.appendChild(svgEl("rect", { x: -4.2, y: -4.2, width: 8.4, height: 8.4, fill: "#111111", stroke: "#ffffff", "stroke-width": 1.3 }));
       } else {
-        g.appendChild(svgEl("polygon", {
-          points: "0,-5.4 5,4 -5,4", fill: "#111111", stroke: "#ffffff", "stroke-width": 1.2
-        }));
+        g.appendChild(svgEl("polygon", { points: "0,-5.4 5,4 -5,4", fill: "#111111", stroke: "#ffffff", "stroke-width": 1.2 }));
       }
       layer.appendChild(g);
     }
 
-    function buildCurvePath(x1, y1, x2, y2, yOffset = 0) {
-      const sy1 = y1 + yOffset;
-      const sy2 = y2 + yOffset;
-      const dx = Math.abs(x2 - x1);
-      const cpx1 = x1 + dx * 0.36;
-      const cpx2 = x2 - dx * 0.36;
+    function makeBezier(x1, y1, x2, y2, yOff = 0) {
+      const sy1 = y1 + yOff;
+      const sy2 = y2 + yOff;
+      const dx = x2 - x1;
+      const span = Math.max(45, Math.abs(dx) * 0.36);
+      const dir = dx >= 0 ? 1 : -1;
+      const c1x = x1 + span * dir;
+      const c2x = x2 - span * dir;
       return {
-        d: `M ${x1.toFixed(1)} ${sy1.toFixed(1)} C ${cpx1.toFixed(1)} ${sy1.toFixed(1)}, ${cpx2.toFixed(1)} ${sy2.toFixed(1)}, ${x2.toFixed(1)} ${sy2.toFixed(1)}`,
+        d: `M ${x1.toFixed(1)} ${sy1.toFixed(1)} C ${c1x.toFixed(1)} ${sy1.toFixed(1)}, ${c2x.toFixed(1)} ${sy2.toFixed(1)}, ${x2.toFixed(1)} ${sy2.toFixed(1)}`,
         mx: (x1 + x2) / 2,
         my: (sy1 + sy2) / 2
       };
     }
 
-    function renderGlobalSvgLines(bestRefRoute) {
-      refLineLayer.innerHTML = "";
-      committedLayer.innerHTML = "";
-      const stages = getActiveStages();
+    function renderAllWires(tableEvals, bestRef) {
+      pendingWireLayer.innerHTML = "";
+      refWireLayer.innerHTML = "";
+      routeWireLayer.innerHTML = "";
 
-      // 1) 参考线（默认关闭，开启时浅灰虚线绘制，不加入用户路线）
-      if (state.showRefLine && bestRefRoute) {
-        const refPicked = [];
-        for (let i = 0; i < stages.length; i++) {
-          const cid = bestRefRoute.slots[i];
-          if (cid && nodePositions[cid]) refPicked.push(nodePositions[cid]);
-        }
-        for (let i = 0; i < refPicked.length - 1; i++) {
-          const a = refPicked[i];
-          const b = refPicked[i + 1];
-          const curve = buildCurvePath(a.gx, a.gy, b.gx, b.gy, -6);
-          refLineLayer.appendChild(svgEl("path", {
-            d: curve.d,
+      const planeRect = canvasPlane.getBoundingClientRect();
+
+      // 1) 缺口补位表生成后的“灰色待定线”
+      if (state.pendingWire) {
+        const pw = state.pendingWire;
+        const srcKey = `${pw.fromTableId}::${pw.fromCompId}`;
+        const srcPos = canvasNodeCoords[srcKey];
+        const targetCard = tablesLayer.querySelector(`.canvas-table-node[data-table-id="${pw.toTableId}"] .ctn-plot`);
+
+        if (srcPos && targetCard) {
+          const tRect = targetCard.getBoundingClientRect();
+          const tx = (tRect.left - planeRect.left) + tRect.width / 2;
+          const ty = (tRect.top - planeRect.top) + tRect.height / 2;
+          const bz = makeBezier(srcPos.gx, srcPos.gy, tx, ty, 0);
+
+          pendingWireLayer.appendChild(svgEl("path", {
+            d: bz.d,
             fill: "none",
-            stroke: "#9a9a9a",
-            "stroke-width": 2.2,
-            "stroke-dasharray": "6,5"
+            stroke: "#888888",
+            "stroke-width": 1.8,
+            "stroke-dasharray": "5,4"
           }));
+
+          const g = svgEl("g", { transform: `translate(${bz.mx.toFixed(1)}, ${(bz.my - 10).toFixed(1)})` });
+          g.appendChild(svgEl("rect", {
+            x: -54, y: -8, width: 108, height: 16, rx: 3,
+            fill: "#ffffff", stroke: "#888888", "stroke-width": 1, "stroke-dasharray": "3,2"
+          }));
+          const txt = svgEl("text", {
+            x: 0, y: 3.5, "text-anchor": "middle",
+            fill: "#555555", "font-size": "9.8", "font-weight": "700"
+          });
+          txt.textContent = "待定补位：点候选接通";
+          g.appendChild(txt);
+          pendingWireLayer.appendChild(g);
         }
       }
 
-      // 2) 用户路线（甲 3px ● / 乙 2px ■ / 丙 1.5px ▲）
-      ROUTE_META.forEach((rm) => {
-        const slots = state.routes[rm.id].slice(0, stages.length);
-        const pts = [];
-        slots.forEach((cid, sIdx) => {
-          if (cid && nodePositions[cid]) {
-            pts.push({ cid, sIdx, pos: nodePositions[cid] });
+      // 2) 一键参考：浅灰虚线绘出 Total 最高路线（不写入用户路线）
+      if (state.showReference && bestRef) {
+        const refPts = bestRef.steps
+          .map((s) => canvasNodeCoords[`${s.tableId}::${s.compId}`])
+          .filter(Boolean);
+
+        if (refPts.length === 1) {
+          refWireLayer.appendChild(svgEl("circle", {
+            cx: refPts[0].gx, cy: refPts[0].gy, r: refPts[0].r + 7,
+            fill: "none", stroke: "#888888", "stroke-width": 2, "stroke-dasharray": "4,3"
+          }));
+        } else {
+          for (let i = 0; i < refPts.length - 1; i++) {
+            const bz = makeBezier(refPts[i].gx, refPts[i].gy, refPts[i + 1].gx, refPts[i + 1].gy, -6);
+            refWireLayer.appendChild(svgEl("path", {
+              d: bz.d,
+              fill: "none",
+              stroke: "#8d8d8d",
+              "stroke-width": 2.2,
+              "stroke-dasharray": "6,5"
+            }));
           }
-        });
+        }
+      }
+
+      // 3) 用户路线（甲 ● 3px / 乙 ■ 2px / 丙 ▲ 1.5px）
+      ROUTE_META.forEach((rm) => {
+        const steps = state.routes[rm.id];
+        const pts = steps
+          .map((s, idx) => ({ idx, s, pos: canvasNodeCoords[`${s.tableId}::${s.compId}`] }))
+          .filter((x) => Boolean(x.pos));
 
         for (let i = 0; i < pts.length - 1; i++) {
           const pA = pts[i];
           const pB = pts[i + 1];
-          const lk = getLink(pA.cid, pB.cid);
-          const curve = buildCurvePath(pA.pos.gx, pA.pos.gy, pB.pos.gx, pB.pos.gy, rm.offset);
+          const lk = getLink(pA.s.compId, pB.s.compId);
+          const bz = makeBezier(pA.pos.gx, pA.pos.gy, pB.pos.gx, pB.pos.gy, rm.offset);
 
-          // 透明宽热区：支持点击某段断开重连
-          const hitPath = svgEl("path", {
-            d: curve.d,
+          const hit = svgEl("path", {
+            d: bz.d,
             fill: "none",
             stroke: "transparent",
             "stroke-width": 14,
             class: "seg-hit-line"
           });
-          const titleEl = svgEl("title", {});
-          titleEl.textContent = `${rm.symbol}${rm.name} [${LINK_LABEL[lk.mode]}]：点击此段可断开并重新连接目标节点`;
-          hitPath.appendChild(titleEl);
-          hitPath.addEventListener("click", (e) => {
+          const tt = svgEl("title", {});
+          tt.textContent = `${rm.symbol}${rm.name} [${LINK_LABEL[lk.mode]}]：点击此段可断开重连`;
+          hit.appendChild(tt);
+          hit.addEventListener("click", (e) => {
             e.stopPropagation();
             state.activeRouteId = rm.id;
-            state.routes[rm.id][pB.sIdx] = null;
-            state.reconnecting = { routeId: rm.id, fromStageIdx: pA.sIdx };
+            state.routes[rm.id].splice(pB.idx, 1);
+            state.reconnecting = { routeId: rm.id, replaceIdx: pB.idx };
             refreshAll();
           });
-          committedLayer.appendChild(hitPath);
+          routeWireLayer.appendChild(hit);
 
-          const visPath = svgEl("path", {
-            d: curve.d,
-            fill: "none",
-            class: "seg-vis-line"
-          });
-          applyLinkStrokeStyle(visPath, lk.mode, rm.strokeWidth);
-          committedLayer.appendChild(visPath);
+          const vis = svgEl("path", { d: bz.d, fill: "none" });
+          applyLinkStroke(vis, lk.mode, rm.strokeWidth);
+          routeWireLayer.appendChild(vis);
 
           if (lk.mode === "unknown") {
-            appendUnknownQuestionBadge(committedLayer, curve.mx, curve.my);
+            drawQuestionMark(routeWireLayer, bz.mx, bz.my);
           }
         }
 
-        // 绘制端点符号 ● / ■ / ▲
         pts.forEach((pt) => {
-          appendRouteSymbolMarker(committedLayer, rm.symbol, pt.pos.gx, pt.pos.gy + rm.offset);
+          drawRouteEndpointSymbol(routeWireLayer, rm.symbol, pt.pos.gx, pt.pos.gy + rm.offset);
         });
       });
     }
 
-    function setHoveredNode(cid) {
-      state.hoveredNodeId = cid;
-      syncHoverPotentialLines();
+    function setHoverNode(tableId, compId) {
+      state.hoveredNode = { tableId, compId };
+      syncHoverWires();
     }
 
-    function clearHoveredNode(cid) {
-      if (state.hoveredNodeId === cid) {
-        state.hoveredNodeId = null;
-        syncHoverPotentialLines();
+    function clearHoverNode(tableId, compId) {
+      if (state.hoveredNode && state.hoveredNode.tableId === tableId && state.hoveredNode.compId === compId) {
+        state.hoveredNode = null;
+        syncHoverWires();
       }
     }
 
-    // 悬停某点：浮现它到下一张表所有活跃点的潜在线（按 LINKS 线型显示），其余元素降噪变淡
-    function syncHoverPotentialLines() {
-      hoverPotentialLayer.innerHTML = "";
-      const hid = state.hoveredNodeId;
+    // 悬停某点：浮现它到其他表各点的潜在线 + 显示一句话介绍与优缺点浮卡 + 其余降噪
+    function syncHoverWires() {
+      hoverWireLayer.innerHTML = "";
+      document.querySelectorAll(".keep-lit").forEach((el) => el.classList.remove("keep-lit"));
 
-      document.querySelectorAll(".clue-node.keep-lit, .clue-node-label.keep-lit, .clue-node-label.is-focused").forEach((el) => {
-        el.classList.remove("keep-lit", "is-focused");
-      });
-
-      if (!hid || !nodePositions[hid]) {
-        clueWallWrap.classList.remove("is-hovering-node");
-        hoverTooltip.style.display = "none";
-        committedLayer.setAttribute("opacity", "1");
+      if (!state.hoveredNode) {
+        canvasPlane.classList.remove("is-hovering-node");
+        hoverCard.style.display = "none";
+        routeWireLayer.setAttribute("opacity", "1");
         return;
       }
 
-      clueWallWrap.classList.add("is-hovering-node");
-      committedLayer.setAttribute("opacity", "0.22");
+      const srcKey = `${state.hoveredNode.tableId}::${state.hoveredNode.compId}`;
+      const src = canvasNodeCoords[srcKey];
+      if (!src) return;
 
-      const src = nodePositions[hid];
-      const stages = getActiveStages();
-      const nextStageIdx = src.stageIdx + 1;
+      const otherEntries = Object.entries(canvasNodeCoords).filter(([_, pos]) => pos.tableId !== src.tableId);
+      const keepKeys = new Set([srcKey]);
 
-      const keepIds = new Set([hid]);
+      if (otherEntries.length > 0) {
+        canvasPlane.classList.add("is-hovering-node");
+        routeWireLayer.setAttribute("opacity", "0.22");
 
-      // 下一张表所有在表节点
-      if (nextStageIdx < stages.length) {
-        Object.entries(nodePositions).forEach(([targetId, tPos]) => {
-          if (tPos.stageIdx !== nextStageIdx) return;
-          keepIds.add(targetId);
-
-          const lk = getLink(hid, targetId);
-          const curve = buildCurvePath(src.gx, src.gy, tPos.gx, tPos.gy, 0);
-
-          const p = svgEl("path", { d: curve.d, fill: "none" });
-          applyLinkStrokeStyle(p, lk.mode);
-          hoverPotentialLayer.appendChild(p);
+        otherEntries.forEach(([tKey, tPos]) => {
+          keepKeys.add(tKey);
+          const lk = getLink(src.compId, tPos.compId);
+          const bz = makeBezier(src.gx, src.gy, tPos.gx, tPos.gy, 0);
+          const p = svgEl("path", { d: bz.d, fill: "none" });
+          applyLinkStroke(p, lk.mode);
+          hoverWireLayer.appendChild(p);
 
           if (lk.mode === "unknown") {
-            appendUnknownQuestionBadge(hoverPotentialLayer, curve.mx, curve.my);
-          } else {
-            // 在潜在线中点附极简小字模式标签，一眼验证线型语义
-            const tagW = lk.mode === "semi" ? 36 : 30;
-            const g = svgEl("g", { transform: `translate(${curve.mx.toFixed(1)}, ${curve.my.toFixed(1)})` });
-            g.appendChild(svgEl("rect", {
-              x: -tagW / 2, y: -7, width: tagW, height: 13,
-              fill: "#ffffff", stroke: "#111111", "stroke-width": 0.8
-            }));
-            const txt = svgEl("text", {
-              x: 0, y: 2.8, "text-anchor": "middle",
-              fill: "#111111", "font-size": "9.2", "font-weight": "700"
-            });
-            txt.textContent = lk.mode === "mcp" ? "MCP" : (lk.mode === "api" ? "API" : (lk.mode === "semi" ? "半自动" : "手动"));
-            g.appendChild(txt);
-            hoverPotentialLayer.appendChild(g);
+            drawQuestionMark(hoverWireLayer, bz.mx, bz.my);
           }
         });
-      } else if (src.stageIdx > 0) {
-        // 若悬停在最后一张表的点，浮现上一张表连向它的潜在线方便反向查看
-        const prevIdx = src.stageIdx - 1;
-        Object.entries(nodePositions).forEach(([upId, uPos]) => {
-          if (uPos.stageIdx !== prevIdx) return;
-          keepIds.add(upId);
-          const lk = getLink(upId, hid);
-          const curve = buildCurvePath(uPos.gx, uPos.gy, src.gx, src.gy, 0);
-          const p = svgEl("path", { d: curve.d, fill: "none" });
-          applyLinkStrokeStyle(p, lk.mode);
-          hoverPotentialLayer.appendChild(p);
-          if (lk.mode === "unknown") {
-            appendUnknownQuestionBadge(hoverPotentialLayer, curve.mx, curve.my);
-          }
+
+        keepKeys.forEach((k) => {
+          document.querySelectorAll(`[data-node-key="${k}"]`).forEach((el) => el.classList.add("keep-lit"));
         });
+      } else {
+        // 单表悬停时仅轻微降噪同表其他点
+        canvasPlane.classList.add("is-hovering-node");
+        document.querySelectorAll(`[data-node-key="${srcKey}"]`).forEach((el) => el.classList.add("keep-lit"));
       }
 
-      keepIds.forEach((id) => {
-        document.querySelectorAll(`[data-comp-id="${id}"]`).forEach((el) => el.classList.add("keep-lit"));
-      });
-      document.querySelectorAll(`.clue-node-label[data-comp-id="${hid}"]`).forEach((el) => el.classList.add("is-focused"));
-
-      // 悬停信息浮卡
-      const ev = src.ev;
-      hoverTooltip.innerHTML = `
+      const part = src.itemEval.part;
+      const dX = src.itemEval.relX >= 0 ? `+${src.itemEval.relX.toFixed(2)}` : src.itemEval.relX.toFixed(2);
+      const dY = src.itemEval.relY >= 0 ? `+${src.itemEval.relY.toFixed(1)}` : src.itemEval.relY.toFixed(1);
+      hoverCard.innerHTML = `
         <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:3px;">
-          <span>${escapeHtml(ev.part.name)}</span>
-          <span style="font-family:var(--font-mono);">Fit ${ev.stageFit.toFixed(0)} · Dyn ${ev.dynScore.toFixed(0)}</span>
+          <span>${escapeHtml(part.name)}</span>
+          <span style="font-family:var(--font-mono);font-size:10.2px;">Δ省心 ${dX} · Δ契合 ${dY}</span>
         </div>
-        <div style="color:#333;margin-bottom:2px;"><strong>干什么：</strong>${escapeHtml(ev.part.func)}</div>
-        <div style="color:#666;"><strong>为什么装：</strong>${escapeHtml(ev.part.why)}</div>
-        <div style="margin-top:3px;font-family:var(--font-mono);font-size:10px;color:#777;">
-          ★ ${ev.part.vitals.stars.toLocaleString()} · 最近提交 ${ev.part.vitals.lastCommit}
+        <div style="color:#222;margin-bottom:4px;">${escapeHtml(part.intro)}</div>
+        <div style="color:#333;"><strong>优点：</strong>${escapeHtml(part.pros)}</div>
+        <div style="color:#666;margin-top:2px;"><strong>缺点：</strong>${escapeHtml(part.cons)}</div>
+        <div style="margin-top:4px;font-family:var(--font-mono);font-size:10px;color:#777;">
+          Dyn ${src.itemEval.dynScore.toFixed(0)} · ★${part.vitals.stars.toLocaleString()} · 提交 ${part.vitals.lastCommit}
         </div>
       `;
-      hoverTooltip.style.display = "block";
-      const wallW = clueWallWrap.clientWidth;
-      const wallH = clueWallWrap.clientHeight;
-      let tx = src.gx + 16;
-      if (tx + 245 > wallW) tx = src.gx - 252;
-      let ty = clamp(src.gy - 30, 10, Math.max(10, wallH - 125));
-      hoverTooltip.style.left = `${Math.max(8, tx).toFixed(0)}px`;
-      hoverTooltip.style.top = `${ty.toFixed(0)}px`;
+      hoverCard.style.display = "block";
+      let hx = src.gx + 18;
+      if (hx + 260 > canvasPlane.clientWidth) hx = Math.max(10, src.gx - 265);
+      let hy = Math.max(10, src.gy - 36);
+      hoverCard.style.left = `${hx.toFixed(0)}px`;
+      hoverCard.style.top = `${hy.toFixed(0)}px`;
+    }
+
+    function renderExclusionPanel(bestRef, exclusions) {
+      if (!state.showReference || !state.showExclusionPanel) {
+        exclusionPanel.classList.remove("open");
+        return;
+      }
+      exclusionPanel.classList.add("open");
+
+      const refNames = bestRef ? bestRef.uniqueParts.map((p) => p.name).join(" → ") : "无满配项";
+      const refScore = bestRef ? `${bestRef.totalScore.toFixed(1)} 分` : "";
+      document.getElementById("epTitle").textContent = `排除清单（参考最高线：${refNames} ${refScore}）`;
+
+      const groups = [
+        { key: "stale", title: "1. 已停更 / 归档" },
+        { key: "mustMissing", title: "2. 必须标签缺失" },
+        { key: "unlinkable", title: "3. 接不上 / 衔接代价过高" },
+        { key: "overkill", title: "4. 功能过剩 / 架构偏重" }
+      ];
+
+      let html = "";
+      groups.forEach((g) => {
+        const list = exclusions[g.key];
+        html += `<div><div class="ep-group-title">${g.title}（${list.length}）</div>`;
+        if (list.length === 0) {
+          html += `<div style="color:#999;font-size:10.8px;">当前条件下无此类排除项</div>`;
+        } else {
+          list.forEach((line) => {
+            html += `<div class="ep-item">${escapeHtml(line)}</div>`;
+          });
+        }
+        html += `</div>`;
+      });
+
+      document.getElementById("epBody").innerHTML = html;
     }
 
     // =========================================================================
-    // 8. 右侧总结区渲染（甲/乙/丙并排结算卡 + <3分接近提示 + 可展开算分明细）
+    // 8. 右侧总结区（并排路线结算卡 + <3分权衡提示 + 可展开算分明细）
     // =========================================================================
     const summaryDrawer = document.getElementById("summaryDrawer");
     const drawerTopTitle = document.getElementById("drawerTopTitle");
@@ -2752,38 +3497,31 @@
       summaryDrawer.classList.remove("collapsed");
     });
 
-    function buildPairTradeoffText(r1, r2) {
-      const diffs = state.tags.map((t) => {
-        const d1 = r1.tagDedMap[t.text] || 0;
-        const d2 = r2.tagDedMap[t.text] || 0;
-        return { tag: t.text, r1Adv: d2 - d1 };
-      });
-      diffs.sort((a, b) => b.r1Adv - a.r1Adv);
+    function buildCloseTradeoff(r1, r2) {
+      const diffs = state.tags.map((t) => ({
+        tag: t.text,
+        r1Adv: (r2.tagDedMap[t.text] || 0) - (r1.tagDedMap[t.text] || 0)
+      })).sort((a, b) => b.r1Adv - a.r1Adv);
+
       const best1 = diffs[0];
       const best2 = diffs[diffs.length - 1];
-
-      const xTag = best1 && Math.abs(best1.r1Adv) > 0.01 ? best1.tag : "需求覆盖深度";
+      const xTag = best1 && Math.abs(best1.r1Adv) > 0.01 ? best1.tag : "需求契合度";
       let yTag = best2 && best2.r1Adv < -0.01 ? best2.tag : null;
       if (!yTag) {
-        if (r2.partCount < r1.partCount) yTag = "零件更少免拼装";
-        else if (r2.linkPenalty < r1.linkPenalty) yTag = "自动衔接省人工";
-        else if (r2.dynScore > r1.dynScore) yTag = "社区活跃维护度";
-        else yTag = (diffs[1] ? diffs[1].tag : "部署维护省心度");
+        if (r2.partCount < r1.partCount) yTag = "单项目少拼装复杂度";
+        else if (r2.linkPenalty < r1.linkPenalty) yTag = "原生直连少折腾";
+        else yTag = diffs[1] ? diffs[1].tag : "社区活跃维护度";
       }
-
-      const delta = Math.abs(r1.totalScore - r2.totalScore).toFixed(1);
-      return `⚖ ${r1.meta.symbol}${r1.meta.name} 与 ${r2.meta.symbol}${r2.meta.name} 总分接近（差 ${delta} 分 < 3）：两者接近，看你更在意【${xTag}】（选${r1.meta.name}）还是【${yTag}】（选${r2.meta.name}）。`;
+      const d = Math.abs(r1.totalScore - r2.totalScore).toFixed(1);
+      return `⚖ ${r1.meta.symbol}${r1.meta.name} 与 ${r2.meta.symbol}${r2.meta.name} 分差仅 ${d} 分（< 3）：看你更在意【${xTag}】（偏向${r1.meta.name}）还是【${yTag}】（偏向${r2.meta.name}）。`;
     }
 
-    function fmtBar3(val) {
-      return "■".repeat(val) + "□".repeat(3 - val);
+    function fmtBar3(n) {
+      return "■".repeat(n) + "□".repeat(3 - n);
     }
 
-    function renderSummaryDrawer(routeEvaluations) {
-      const activeRoutes = ROUTE_META
-        .map((rm) => routeEvaluations[rm.id])
-        .filter(Boolean);
-
+    function renderSummaryDrawer(routeEvals) {
+      const activeRoutes = ROUTE_META.map((rm) => routeEvals[rm.id]).filter(Boolean);
       drawerTopTitle.textContent = `路线结算对比（${activeRoutes.length}/3 条）`;
 
       summaryDrawer.classList.remove("cols-2", "cols-3");
@@ -2792,15 +3530,14 @@
         else if (activeRoutes.length >= 3) summaryDrawer.classList.add("cols-3");
       }
 
-      // 两条路线 Total 差 < 3 提示
       closeDiffArea.innerHTML = "";
       for (let i = 0; i < activeRoutes.length; i++) {
         for (let j = i + 1; j < activeRoutes.length; j++) {
           if (Math.abs(activeRoutes[i].totalScore - activeRoutes[j].totalScore) < 3.0) {
-            const div = document.createElement("div");
-            div.className = "close-diff-banner";
-            div.textContent = buildPairTradeoffText(activeRoutes[i], activeRoutes[j]);
-            closeDiffArea.appendChild(div);
+            const b = document.createElement("div");
+            b.className = "close-diff-banner";
+            b.textContent = buildCloseTradeoff(activeRoutes[i], activeRoutes[j]);
+            closeDiffArea.appendChild(b);
           }
         }
       }
@@ -2809,10 +3546,11 @@
         settlementGrid.style.gridTemplateColumns = "1fr";
         settlementGrid.innerHTML = `
           <div class="empty-settlement">
-            <strong>尚未连接路线</strong><br>
-            1. 在左侧各环节十字表依次点击圆点，即可连成 <strong>● 路线甲</strong>。<br>
-            2. 允许跳过中间环节（如点表1后直接点表3，跳过的环节会自动标为空缺）。<br>
-            3. 顶部切换 <strong>■ 路线乙 / ▲ 路线丙</strong> 可连出多条路线在此<strong>并排结算对比</strong>。
+            <strong>暂无路线</strong><br>
+            · 点击「差一点，展开比对」生成首表；<br>
+            · 单表直接命中时，<strong>只选 1 个点</strong>也算一条有效路线；<br>
+            · 点击表右侧虚线胶囊长出补位表，跨表依次点选圆点即可组合成多零件路线；<br>
+            · 切换顶栏 <strong>●甲 / ■乙 / ▲丙</strong> 可并排结算对比。
           </div>
         `;
         return;
@@ -2823,86 +3561,71 @@
 
       activeRoutes.forEach((ev) => {
         const rm = ev.meta;
-        const isEditing = state.activeRouteId === rm.id;
-        const showAudit = Boolean(state.expandedAuditRoutes[rm.id]);
+        const isEdit = state.activeRouteId === rm.id;
+        const openAudit = Boolean(state.expandedAuditRoutes[rm.id]);
 
         const card = document.createElement("div");
-        card.className = "route-card" + (isEditing ? " is-editing" : "");
+        card.className = "route-card" + (isEdit ? " is-editing" : "");
 
-        // 1) 头部与总分
         let html = `
           <div class="rc-head">
             <span class="rc-name">
               <span>${rm.symbol} ${rm.name}</span>
-              <button type="button" class="btn-audit-toggle" data-focus-route="${rm.id}">${isEditing ? "当前编辑" : "切到此线"}</button>
+              <button type="button" class="btn-mini" data-edit-route="${rm.id}">${isEdit ? "编辑中" : "编辑"}</button>
             </span>
             <span class="rc-total">${ev.totalScore.toFixed(1)}</span>
           </div>
           <div class="rc-subscore">
             <span>Fit ${ev.fitScore.toFixed(1)} · Dyn ${ev.dynScore.toFixed(1)}</span>
-            <button type="button" class="btn-audit-toggle" data-toggle-audit="${rm.id}">${showAudit ? "收起明细 ▴" : "展开明细 ▾"}</button>
+            <button type="button" class="btn-mini" data-audit-route="${rm.id}">${openAudit ? "收起明细 ▴" : "展开明细 ▾"}</button>
           </div>
         `;
 
-        // 可展开算分明细
-        if (showAudit) {
-          const dynBreakdown = ev.partDyns
-            .map((d) => `${d.part.name}: ${d.dynScore.toFixed(1)}(维${d.maintScore.toFixed(0)}/热${d.heatScore.toFixed(0)})`)
-            .join(" | ");
+        if (openAudit) {
+          const dynStr = ev.partDyns.map((d) => `${d.part.name}:${d.dynScore.toFixed(1)}`).join(" | ");
           html += `
             <div class="rc-audit-detail">
               <div>· 标签底分: 100×(1-${ev.totalDed.toFixed(1)}/${ev.maxDed.toFixed(1)}) = ${ev.baseTagFit.toFixed(1)}</div>
-              <div>· 衔接扣分: -${ev.linkPenalty} | 零件数(${ev.partCount}个)扣分: -${ev.partPenalty}</div>
-              <div>· 契合 Fit = ${ev.fitScore.toFixed(1)} (×0.6 = ${(ev.fitScore * 0.6).toFixed(1)})</div>
-              <div>· 各件动态: ${escapeHtml(dynBreakdown)}</div>
+              <div>· 衔接扣分: -${ev.linkPenalty} | 零件数(${ev.partCount}个): -${ev.partPenalty}</div>
+              <div>· Fit = ${ev.fitScore.toFixed(1)} (×0.6 = ${(ev.fitScore * 0.6).toFixed(1)})</div>
+              <div>· 零件动态: ${escapeHtml(dynStr)}</div>
               <div>· 木桶 Dyn = ${ev.dynScore.toFixed(1)} (×0.4 = ${(ev.dynScore * 0.4).toFixed(1)})</div>
               <div><strong>· Total = ${ev.totalScore.toFixed(1)}</strong></div>
             </div>
           `;
         }
 
-        // 门槛或必选项缺口告警
-        if (ev.warnings.length > 0) {
+        if (ev.mustGaps.length > 0) {
           html += `
-            <div class="rc-sec" style="background:#f3f3f3;">
-              <div style="font-weight:700;color:#111;">⚠ 路线风险提示：${escapeHtml(ev.warnings.join(" ； "))}</div>
+            <div class="rc-sec" style="background:#f2f2f2;">
+              <div style="font-weight:700;">⚠ 必须项未满足：${escapeHtml(ev.mustGaps.join("、"))}</div>
             </div>
           `;
         }
 
-        // 2) 零件列表（含跳过空缺标注）
-        html += `<div class="rc-sec"><div class="rc-sec-label">零件分工（${ev.partCount}/${ev.stages.length} 环节）</div>`;
-        ev.stages.forEach((st, idx) => {
-          const cid = ev.slots[idx];
-          if (!cid || !COMPONENTS[cid]) {
-            html += `
-              <div class="rc-part-item is-skipped">
-                <strong>[${escapeHtml(st.name)}] （空缺 · 已跳过该环节）</strong>
-              </div>
-            `;
-          } else {
-            const p = COMPONENTS[cid];
-            html += `
-              <div class="rc-part-item">
-                <div><strong>[${escapeHtml(st.name)}] ${escapeHtml(p.name)}：</strong>${escapeHtml(p.func)}</div>
-                <div style="color:#666;margin-top:2px;">选装理由：${escapeHtml(p.why)}</div>
-              </div>
-            `;
-          }
+        // 零件列表（功能 + 选装理由）
+        html += `<div class="rc-sec"><div class="rc-sec-label">选装零件（共 ${ev.partCount} 个，多零件扣 ${ev.partPenalty} 分）</div>`;
+        ev.orderedParts.forEach((op, i) => {
+          const tblLabel = op.tableObj ? op.tableObj.title.split("：")[0] : `表${i + 1}`;
+          html += `
+            <div class="rc-part-item">
+              <div><strong>[${escapeHtml(tblLabel)}] ${escapeHtml(op.part.name)}：</strong>${escapeHtml(op.part.intro)}</div>
+              <div style="color:#666;margin-top:2px;">选装理由：${escapeHtml(op.part.why)}</div>
+            </div>
+          `;
         });
         html += `</div>`;
 
-        // 3) 每段衔接方式与证据等级
-        html += `<div class="rc-sec"><div class="rc-sec-label">衔接链路与证据等级（共扣 ${ev.linkPenalty} 分）</div>`;
+        // 衔接链路与证据等级
+        html += `<div class="rc-sec"><div class="rc-sec-label">每段衔接与证据等级（扣 ${ev.linkPenalty} 分）</div>`;
         if (ev.segments.length === 0) {
-          html += `<div style="color:#777;">当前仅选 1 个单点零件，尚无跨表衔接段</div>`;
+          html += `<div style="color:#666;">单点直中方案（0 段外部衔接，省去拼装损耗）</div>`;
         } else {
           ev.segments.forEach((seg) => {
-            const skipNote = seg.skippedCount > 0 ? `（跨表直连，跳过${seg.skippedCount}环）` : "";
             html += `
-              <div class="rc-link-item ${seg.mode === "unknown" ? "is-unk" : ""}">
-                <div><strong>${escapeHtml(seg.fromPart.name)} → ${escapeHtml(seg.toPart.name)}</strong>${skipNote}</div>
-                <div>方式：<strong>${escapeHtml(seg.modeLabel)}</strong> (-${seg.penalty}) · 证据：[${escapeHtml(seg.evidenceLabel)}]</div>
+              <div class="rc-link-item">
+                <div><strong>${escapeHtml(seg.fromPart.name)} → ${escapeHtml(seg.toPart.name)}</strong></div>
+                <div>${escapeHtml(seg.modeLabel)} (-${seg.penalty}) · 证据：[${escapeHtml(seg.evidenceLabel)}]</div>
                 <div style="color:#666;">${escapeHtml(seg.note)}</div>
               </div>
             `;
@@ -2910,53 +3633,46 @@
         }
         html += `</div>`;
 
-        // 4) 标签：需求量 vs 供给量（guess 与 unknown 均醒目标 "?"）
-        html += `<div class="rc-sec"><div class="rc-sec-label">需求量 vs 组合最大供给（推测/未知标 ?）</div>`;
+        // 需求量 vs 供给量
+        html += `<div class="rc-sec"><div class="rc-sec-label">需求量 vs 供给量（最大供给，推测/未知标 ?）</div>`;
         ev.tagAudits.forEach((ta) => {
-          let supDisp = "";
-          if (ta.rawSupply === null) {
-            supDisp = `供 ? [未知]`;
-          } else if (ta.cred === "guess") {
-            supDisp = `供 ${fmtBar3(ta.rawSupply)} ${ta.rawSupply}?`;
-          } else {
-            supDisp = `供 ${fmtBar3(ta.rawSupply)} ${ta.rawSupply}`;
-          }
+          const supTxt = ta.rawSupply === null
+            ? "供 ? [未知]"
+            : `供 ${fmtBar3(ta.rawSupply)} ${ta.rawSupply}${ta.cred === "guess" ? "?" : ""}`;
           html += `
             <div class="rc-tag-row">
-              <span title="权重×${ta.weight}">${escapeHtml(ta.text)}</span>
-              <span class="mini-bars">需${ta.demand} | ${supDisp} (-${ta.deduction.toFixed(1)})</span>
+              <span>${escapeHtml(ta.text)}</span>
+              <span class="mini-bars">需${ta.demand} | ${supTxt} (-${ta.deduction.toFixed(1)})</span>
             </div>
           `;
         });
         html += `</div>`;
 
-        // 5) 木桶短板 + 首次耗时、日常维护、费用
-        const weakLinkText = ev.weakestSeg
-          ? `${ev.weakestSeg.fromPart.name}→${ev.weakestSeg.toPart.name} (${ev.weakestSeg.modeLabel}, -${ev.weakestSeg.penalty}分)`
-          : "无跨表衔接";
+        // 木桶短板、搭建耗时与费用
+        const weakSegTxt = ev.weakestSeg
+          ? `${ev.weakestSeg.fromPart.name}→${ev.weakestSeg.toPart.name} (${ev.weakestSeg.modeLabel})`
+          : "无外部衔接短板";
 
         html += `
           <div class="rc-sec">
-            <div class="rc-sec-label">木桶短板 & 落地总账</div>
-            <div class="rc-ledger-kv"><span style="color:#666;">Dyn最低零件</span><strong>${escapeHtml(ev.minDynEntry.part.name)} (${ev.minDynEntry.dynScore.toFixed(1)})</strong></div>
-            <div class="rc-ledger-kv"><span style="color:#666;">最弱衔接段</span><strong>${escapeHtml(weakLinkText)}</strong></div>
+            <div class="rc-sec-label">木桶短板 · 耗时与费用</div>
+            <div class="rc-ledger-kv"><span style="color:#666;">Dyn最低短板</span><strong>${escapeHtml(ev.minDynEntry.part.name)} (${ev.minDynEntry.dynScore.toFixed(1)})</strong></div>
+            <div class="rc-ledger-kv"><span style="color:#666;">最弱衔接段</span><strong>${escapeHtml(weakSegTxt)}</strong></div>
             <div class="rc-ledger-kv"><span style="color:#666;">首次搭建耗时</span><span>${escapeHtml(ev.setupText)}</span></div>
-            <div class="rc-ledger-kv"><span style="color:#666;">日常维护</span><span>${escapeHtml(ev.maintSummary)}</span></div>
             <div class="rc-ledger-kv"><span style="color:#666;">费用预期</span><span>${escapeHtml(ev.costSummary)}</span></div>
           </div>
         `;
 
         card.innerHTML = html;
 
-        card.querySelector(`[data-focus-route="${rm.id}"]`).addEventListener("click", () => {
+        card.querySelector(`[data-edit-route="${rm.id}"]`).addEventListener("click", () => {
           state.activeRouteId = rm.id;
           state.reconnecting = null;
           refreshAll();
         });
-
-        card.querySelector(`[data-toggle-audit="${rm.id}"]`).addEventListener("click", () => {
+        card.querySelector(`[data-audit-route="${rm.id}"]`).addEventListener("click", () => {
           state.expandedAuditRoutes[rm.id] = !state.expandedAuditRoutes[rm.id];
-          renderSummaryDrawer(routeEvaluations);
+          renderSummaryDrawer(routeEvals);
         });
 
         settlementGrid.appendChild(card);
@@ -2964,7 +3680,7 @@
     }
 
     // =========================================================================
-    // 9. 全局联动刷新与尺寸自适应监听
+    // 9. 全局联动调度
     // =========================================================================
     function escapeHtml(str) {
       return String(str)
@@ -2974,57 +3690,60 @@
         .replace(/"/g, "&quot;");
     }
 
-    function computeAllState() {
-      const stages = getActiveStages();
-      const stageEvaluations = {};
-      const stageEvalsByCompId = {};
-
-      stages.forEach((st) => {
-        const parts = Object.values(COMPONENTS).filter((c) => c.stage === st.id);
-        const evs = parts.map((p) => evaluateStageComponent(p, st));
-        stageEvaluations[st.id] = evs;
-        evs.forEach((e) => { stageEvalsByCompId[e.part.id] = e; });
-      });
-
-      const routeEvaluations = {};
+    function computeAll() {
+      const tableEvals = state.tables.map(evaluateCanvasTable);
+      const routeEvals = {};
       ROUTE_META.forEach((rm) => {
-        routeEvaluations[rm.id] = evaluateRoute(rm, state.routes[rm.id], stageEvalsByCompId);
+        routeEvals[rm.id] = evaluateRouteSteps(rm, state.routes[rm.id]);
       });
 
-      const bestRefRoute = state.showRefLine
-        ? findBestReferenceRoute(stageEvaluations, stageEvalsByCompId)
-        : null;
+      const { bestRef, exclusions } = state.showReference
+        ? computeReferenceAndExclusions(tableEvals)
+        : { bestRef: null, exclusions: { stale: [], mustMissing: [], unlinkable: [], overkill: [] } };
 
-      return { stageEvaluations, stageEvalsByCompId, routeEvaluations, bestRefRoute };
+      return { tableEvals, routeEvals, bestRef, exclusions };
     }
 
     function refreshAll() {
-      const { stageEvaluations, stageEvalsByCompId, routeEvaluations, bestRefRoute } = computeAllState();
+      const { tableEvals, routeEvals, bestRef, exclusions } = computeAll();
       renderTagsBar();
-      renderWiringToolbar(routeEvaluations);
-      renderSummaryDrawer(routeEvaluations);
-      // 等待抽屉宽度更新后测量表坐标并绘制全局 SVG 连线
+      renderCanvasToolbar(routeEvals);
+      renderSummaryDrawer(routeEvals);
+      renderExclusionPanel(bestRef, exclusions);
       requestAnimationFrame(() => {
-        renderClueWall(stageEvaluations, stageEvalsByCompId, bestRefRoute);
+        renderCanvasTables(tableEvals, bestRef);
       });
     }
 
-    // 抽屉宽度过渡动画期间实时同步跨表连线坐标
     summaryDrawer.addEventListener("transitionend", () => {
-      const { stageEvaluations, stageEvalsByCompId, bestRefRoute } = computeAllState();
-      renderClueWall(stageEvaluations, stageEvalsByCompId, bestRefRoute);
+      const { tableEvals, bestRef } = computeAll();
+      renderCanvasTables(tableEvals, bestRef);
     });
 
     const ro = new ResizeObserver(() => {
-      const { stageEvaluations, stageEvalsByCompId, bestRefRoute } = computeAllState();
-      renderClueWall(stageEvaluations, stageEvalsByCompId, bestRefRoute);
+      if (state.triggered) {
+        const { tableEvals, bestRef } = computeAll();
+        renderCanvasTables(tableEvals, bestRef);
+      }
     });
-    ro.observe(clueWallWrap);
+    ro.observe(canvasViewport);
 
     window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && state.reconnecting) {
-        state.reconnecting = null;
-        refreshAll();
+      if (e.key === "Escape") {
+        if (state.reconnecting) {
+          state.reconnecting = null;
+          refreshAll();
+        } else if (state.newTablePopoverOpen) {
+          state.newTablePopoverOpen = false;
+          newTablePopover.classList.remove("open");
+        }
+      }
+    });
+
+    window.addEventListener("click", (e) => {
+      if (state.newTablePopoverOpen && !e.target.closest("#newTablePopover") && !e.target.closest("#btnNewTable")) {
+        state.newTablePopoverOpen = false;
+        newTablePopover.classList.remove("open");
       }
     });
 
