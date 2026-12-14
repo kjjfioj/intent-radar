@@ -3,19 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>意图校准雷达 V4.1：锚点展开式线索画布</title>
+  <title>意图校准雷达 V4.2：高可读性锚点线索画布</title>
   <style>
     :root {
       --bg: #ffffff;
-      --bg-subtle: #fafafa;
-      --bg-muted: #f2f2f2;
+      --bg-subtle: #f8f9fa;
+      --bg-muted: #f1f3f5;
       --ink: #111111;
       --ink-secondary: #333333;
       --ink-muted: #666666;
-      --ink-faint: #999999;
+      --ink-quad: #8c8c8c;
       --line: #111111;
       --line-mid: #cccccc;
-      --line-light: #e6e6e6;
+      --line-light: #e5e7eb;
+      --route-a: #2563eb;
+      --route-b: #ea580c;
+      --route-c: #16a34a;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
@@ -32,12 +35,14 @@
       background: var(--bg);
       color: var(--ink);
       font-family: var(--font-sans);
+      font-size: 12px;
       -webkit-font-smoothing: antialiased;
       overflow: hidden;
     }
 
     button, input {
       font-family: inherit;
+      font-size: 12px;
       color: inherit;
     }
 
@@ -46,7 +51,7 @@
       flex-direction: column;
       width: 100vw;
       height: 100vh;
-      min-width: 1040px;
+      min-width: 1080px;
       background: var(--bg);
     }
 
@@ -65,21 +70,21 @@
     .scenario-left {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
     .scenario-badge {
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 2px 6px;
+      padding: 2px 7px;
       border: 1px solid var(--line);
       background: var(--bg);
     }
 
     .scenario-query {
-      font-size: 12.8px;
+      font-size: 13px;
       color: var(--ink-secondary);
     }
 
@@ -92,7 +97,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border: 1px solid var(--line);
       background: var(--bg);
       font-size: 12px;
@@ -103,10 +108,10 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border: 1px dashed var(--ink-muted);
       background: var(--bg);
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--ink-secondary);
     }
 
@@ -138,7 +143,6 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
       white-space: nowrap;
     }
 
@@ -168,7 +172,7 @@
       border-style: solid;
     }
 
-    /* ========== 2. 标签靶心栏 ========== */
+    /* ========== 2. 标签靶心栏（全局字号 >= 12px） ========== */
     .tags-bar {
       display: flex;
       align-items: center;
@@ -183,15 +187,9 @@
     .tags-main {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       flex-wrap: wrap;
       flex: 1;
-    }
-
-    .tags-label-wrap {
-      display: inline-flex;
-      flex-direction: column;
-      margin-right: 3px;
     }
 
     .tags-label {
@@ -200,26 +198,16 @@
       white-space: nowrap;
     }
 
-    .tags-hint {
-      font-size: 10px;
-      color: var(--ink-muted);
-      white-space: nowrap;
-    }
-
     .tag-capsule {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      height: 28px;
-      padding: 0 7px 0 4px;
+      gap: 6px;
+      height: 30px;
+      padding: 0 8px 0 5px;
       border: 1px solid var(--line);
       border-radius: 999px;
       background: var(--bg);
-      font-size: 11.8px;
-    }
-
-    .tag-capsule:hover {
-      box-shadow: 1.5px 1.5px 0 var(--line);
+      font-size: 12px;
     }
 
     .tag-capsule.is-zero-demand {
@@ -229,13 +217,13 @@
     }
 
     .tag-prio-btn {
-      height: 19px;
-      padding: 0 6px;
+      height: 22px;
+      padding: 0 7px;
       border-radius: 999px;
-      font-size: 10.2px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      line-height: 17px;
+      line-height: 20px;
       white-space: nowrap;
     }
 
@@ -259,9 +247,10 @@
 
     .tag-text {
       cursor: text;
+      font-size: 12px;
       font-weight: 700;
       line-height: 1;
-      padding: 0 1px;
+      padding: 0 2px;
       white-space: nowrap;
     }
 
@@ -275,17 +264,17 @@
     }
 
     .demand-step-btn {
-      width: 16px;
-      height: 17px;
+      width: 20px;
+      height: 20px;
       border: none;
       border-right: 1px solid var(--line-light);
       background: transparent;
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--ink-muted);
       cursor: pointer;
-      line-height: 17px;
+      line-height: 20px;
       text-align: center;
     }
 
@@ -308,23 +297,18 @@
       border: none;
       background: transparent;
       color: var(--ink-muted);
-      font-size: 13px;
+      font-size: 14px;
       cursor: pointer;
-      padding: 0 1px;
-    }
-
-    .tag-remove:hover {
-      color: var(--ink);
-      font-weight: 700;
+      padding: 0 2px;
     }
 
     .tag-edit-input {
-      height: 20px;
-      width: 124px;
+      height: 22px;
+      width: 132px;
       border: none;
       border-bottom: 1px solid var(--line);
       background: transparent;
-      font-size: 11.8px;
+      font-size: 12px;
       font-weight: 600;
       outline: none;
     }
@@ -332,59 +316,50 @@
     .btn-add-tag {
       display: inline-flex;
       align-items: center;
-      height: 28px;
-      padding: 0 10px;
+      height: 30px;
+      padding: 0 11px;
       border: 1px dashed var(--line);
       border-radius: 999px;
       background: var(--bg);
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-    }
-
-    .btn-add-tag:hover {
-      background: var(--bg-muted);
     }
 
     .add-tag-box {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     .btn-suggest {
-      height: 23px;
-      padding: 0 7px;
+      height: 26px;
+      padding: 0 9px;
       border: 1px dotted var(--ink-muted);
       border-radius: 999px;
       background: var(--bg-subtle);
-      font-size: 10.8px;
+      font-size: 12px;
       cursor: pointer;
-    }
-
-    .btn-suggest:hover {
-      border-style: solid;
-      border-color: var(--line);
     }
 
     .btn-reset-tags {
       border: none;
       background: transparent;
-      font-size: 11px;
+      font-size: 12px;
       color: var(--ink-muted);
       text-decoration: underline;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    /* ========== 3. 画布控制工具栏 ========== */
+    /* ========== 3. 画布与彩色路线控制栏 ========== */
     .canvas-toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 6px 18px;
+      padding: 7px 18px;
       border-bottom: 1px solid var(--line-light);
       background: var(--bg-subtle);
       flex-shrink: 0;
@@ -392,66 +367,86 @@
       position: relative;
     }
 
-    .route-tabs {
+    .toolbar-left {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       flex-wrap: wrap;
+    }
+
+    .btn-tool {
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-tool:hover {
+      background: var(--ink);
+      color: #ffffff;
     }
 
     .route-slot-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      height: 27px;
-      padding: 0 9px;
-      border: 1px solid var(--line-mid);
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border: 1.5px solid var(--line-mid);
       background: var(--bg);
-      font-size: 11.8px;
+      font-size: 12px;
       cursor: pointer;
-    }
-
-    .route-slot-pill:hover {
-      border-color: var(--line);
+      white-space: nowrap;
     }
 
     .route-slot-pill.active {
-      border: 1.5px solid var(--line);
-      box-shadow: 2px 2px 0 var(--line);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.22);
       font-weight: 700;
+    }
+
+    .route-color-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
     }
 
     .route-slot-pill .r-clear {
       border: none;
       background: transparent;
       color: var(--ink-muted);
-      font-size: 13px;
+      font-size: 14px;
       cursor: pointer;
-      margin-left: 2px;
+      margin-left: 3px;
     }
 
-    .btn-new-table {
-      height: 27px;
-      padding: 0 10px;
-      border: 1px solid var(--line);
-      background: var(--bg);
-      font-size: 11.8px;
-      font-weight: 700;
-      cursor: pointer;
+    .zoom-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-left: 1px solid var(--line-mid);
+      padding-left: 10px;
     }
 
-    .btn-new-table:hover {
-      background: var(--ink);
-      color: #ffffff;
+    .zoom-readout {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      min-width: 44px;
+      text-align: center;
     }
 
     .new-table-popover {
       position: absolute;
-      top: 38px;
+      top: 40px;
       left: 18px;
-      z-index: 50;
-      width: 310px;
-      padding: 11px 12px;
+      z-index: 60;
+      width: 340px;
+      padding: 12px;
       background: var(--bg);
       border: 1.5px solid var(--line);
       box-shadow: 4px 4px 0 var(--line);
@@ -468,8 +463,8 @@
     .ntp-checks {
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      max-height: 160px;
+      gap: 6px;
+      max-height: 180px;
       overflow-y: auto;
     }
 
@@ -477,48 +472,33 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 11.8px;
+      font-size: 12px;
       cursor: pointer;
-    }
-
-    .wiring-hint {
-      font-size: 11.3px;
-      color: var(--ink-secondary);
-      flex: 1;
-      min-width: 200px;
-    }
-
-    .reconnect-banner {
-      padding: 2px 8px;
-      background: var(--ink);
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 600;
     }
 
     .legend-row {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 10.8px;
-      color: var(--ink-muted);
+      gap: 12px;
+      font-size: 12px;
+      color: var(--ink-secondary);
       white-space: nowrap;
     }
 
     .lg-line {
       display: inline-block;
-      width: 18px;
+      width: 20px;
       height: 0;
       vertical-align: middle;
-      margin-right: 3px;
+      margin-right: 4px;
     }
 
-    .lg-solid { border-top: 2px solid #111; }
-    .lg-dash  { border-top: 1.6px dashed #111; }
-    .lg-dot   { border-top: 2px dotted #111; }
-    .lg-unk   { border-top: 1px solid #999; }
+    .lg-solid { border-top: 2.5px solid #111; }
+    .lg-dash  { border-top: 2.5px dashed #111; }
+    .lg-dot   { border-top: 2.5px dotted #111; }
+    .lg-unk   { border-top: 1.5px solid #888; }
 
-    /* ========== 4. 主工作区：自由线索画布 + 右侧总结抽屉 ========== */
+    /* ========== 4. 主工作区：支持滚轮缩放与拖拽平移的画布 + 右侧总结抽屉 ========== */
     .workspace {
       display: flex;
       flex: 1;
@@ -531,158 +511,131 @@
       flex: 1;
       min-width: 0;
       height: 100%;
-      overflow: auto;
+      overflow: hidden;
       position: relative;
-      background-color: #fcfcfc;
-      background-image: radial-gradient(#dcdcdc 0.85px, transparent 0.85px);
-      background-size: 20px 20px;
+      background-color: #f9fafb;
+      background-image: radial-gradient(#d8dce2 1px, transparent 1px);
+      background-size: 22px 22px;
+      cursor: grab;
+      user-select: none;
     }
 
-    .canvas-plane {
-      position: relative;
-      min-width: 100%;
-      min-height: 100%;
+    .canvas-viewport.is-panning {
+      cursor: grabbing;
     }
 
-    /* 未触发前起手引导卡 */
-    .pre-trigger-card {
+    .canvas-world {
       position: absolute;
+      left: 0;
+      top: 0;
+      width: 1px;
+      height: 1px;
+      transform-origin: 0 0;
+    }
+
+    .reconnect-toast {
+      position: absolute;
+      top: 10px;
       left: 50%;
-      top: 46%;
-      transform: translate(-50%, -50%);
-      width: 470px;
-      padding: 22px 24px;
-      background: var(--bg);
-      border: 1.5px solid var(--line);
-      box-shadow: 5px 5px 0 var(--line);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      z-index: 20;
-    }
-
-    .ptc-title {
-      font-size: 15px;
+      transform: translateX(-50%);
+      z-index: 35;
+      padding: 6px 14px;
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 12px;
       font-weight: 700;
+      border: 1px solid var(--line);
+      display: none;
     }
 
-    .ptc-desc {
-      font-size: 12.5px;
-      line-height: 1.6;
-      color: var(--ink-secondary);
+    .reconnect-toast.open {
+      display: block;
     }
 
-    /* 十字表画布节点（可拖动、可增删） */
+    /* 十字表节点（默认宽大高可读：左十字坐标图 + 右侧编号项目列表，总约 840×460） */
     .tables-layer {
       position: absolute;
-      inset: 0;
+      left: 0;
+      top: 0;
       z-index: 4;
-      pointer-events: none;
     }
 
     .canvas-table-node {
       position: absolute;
-      width: 416px;
+      width: 840px;
+      min-height: 445px;
       background: var(--bg);
       border: 1.5px solid var(--line);
-      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.12);
       display: flex;
       flex-direction: column;
-      pointer-events: auto;
       user-select: none;
     }
 
     .canvas-table-node.is-dragging {
-      box-shadow: 6px 6px 0 var(--line);
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.2);
       z-index: 25;
     }
 
     .ctn-header {
-      padding: 7px 10px;
+      padding: 8px 12px;
       border-bottom: 1px solid var(--line);
       background: var(--bg-subtle);
-      cursor: grab;
+      cursor: move;
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
-      gap: 8px;
-    }
-
-    .ctn-header:active {
-      cursor: grabbing;
+      gap: 10px;
     }
 
     .ctn-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
       min-width: 0;
-      flex: 1;
     }
 
     .ctn-title {
-      font-size: 12.8px;
+      font-size: 13px;
       font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      color: var(--ink);
     }
 
     .ctn-tags-sub {
-      font-size: 10.6px;
+      font-size: 12px;
       color: var(--ink-muted);
-      margin-top: 2px;
-      line-height: 1.35;
     }
 
     .ctn-close {
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       border: 1px solid var(--line-mid);
       background: var(--bg);
-      font-size: 13px;
+      font-size: 14px;
       line-height: 1;
       cursor: pointer;
       flex-shrink: 0;
     }
 
     .ctn-close:hover {
-      border-color: var(--line);
       background: var(--ink);
       color: #ffffff;
     }
 
-    /* 点击候选后的“设为新锚点”操作条 */
-    .ctn-anchor-bar {
-      padding: 5px 10px;
-      border-bottom: 1px dashed var(--line-mid);
-      background: #f5f5f5;
-      font-size: 11px;
+    /* 表主体：左图 + 右侧完整无截断编号列表 */
+    .ctn-body {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+      flex: 1;
+      min-height: 390px;
     }
 
-    .btn-set-anchor {
-      padding: 2px 8px;
-      border: 1px solid var(--line);
-      background: var(--ink);
-      color: #ffffff;
-      font-size: 10.8px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-set-anchor:hover {
-      background: var(--bg);
-      color: var(--ink);
-    }
-
-    /* 相对十字坐标系 */
     .ctn-plot {
       position: relative;
-      width: 100%;
-      height: 296px;
+      width: 400px;
+      min-height: 390px;
+      flex-shrink: 0;
+      border-right: 1px solid var(--line-mid);
       background: var(--bg);
-      overflow: hidden;
     }
 
     .ctn-grid-svg {
@@ -693,21 +646,22 @@
       pointer-events: none;
     }
 
+    /* 四角象限说明：浅灰色 12px */
     .quad-corner {
       position: absolute;
-      font-size: 10.2px;
-      font-weight: 600;
-      color: #8a8a8a;
-      background: rgba(255, 255, 255, 0.85);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-quad);
+      background: rgba(255, 255, 255, 0.88);
       padding: 1px 4px;
       pointer-events: none;
       z-index: 1;
     }
 
-    .quad-corner.tr { top: 6px; right: 7px; color: #333333; font-weight: 700; }
-    .quad-corner.br { bottom: 6px; right: 7px; }
-    .quad-corner.tl { top: 6px; left: 7px; }
-    .quad-corner.bl { bottom: 6px; left: 7px; }
+    .quad-corner.tr { top: 7px; right: 8px; }
+    .quad-corner.br { bottom: 7px; right: 8px; }
+    .quad-corner.tl { top: 7px; left: 8px; }
+    .quad-corner.bl { bottom: 7px; left: 8px; }
 
     .plot-nodes-layer {
       position: absolute;
@@ -716,108 +670,192 @@
       pointer-events: none;
     }
 
+    /* 规则 1：默认统一直径 8px 空心圆；在任一路线中的点改为实心 + 直径 12px */
     .cand-dot {
       position: absolute;
+      width: 8px;
+      height: 8px;
       transform: translate(-50%, -50%);
       border-radius: 50%;
-      background: var(--ink);
-      border: 1.5px solid #ffffff;
-      box-shadow: 0 0 0 1px var(--ink);
+      background: #ffffff;
+      border: 2px solid #111111;
       cursor: pointer;
       pointer-events: auto;
-      transition: left 0.24s ease, top 0.24s ease, width 0.2s ease, height 0.2s ease, opacity 0.16s ease;
+      transition: opacity 0.15s ease, transform 0.12s ease;
     }
 
-    .cand-dot:hover {
-      transform: translate(-50%, -50%) scale(1.16);
-      z-index: 18;
-    }
-
-    /* 锚点双圈标记 */
-    .cand-dot.is-anchor {
-      background: var(--bg);
-      border: 2.5px solid var(--ink);
-      box-shadow: 0 0 0 3px #ffffff, 0 0 0 4.5px var(--ink);
+    .cand-dot.in-route {
+      width: 12px;
+      height: 12px;
+      border-width: 2px;
+      border-color: #ffffff;
+      box-shadow: 0 0 0 1.5px currentColor;
       z-index: 15;
     }
 
-    .cand-dot.is-anchor::after {
+    .cand-dot.is-anchor::before {
       content: "";
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 5px;
-      height: 5px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
-      background: var(--ink);
+      border: 1px dashed #666666;
       transform: translate(-50%, -50%);
+      pointer-events: none;
     }
 
-    .cand-dot.in-active-route {
-      outline: 2px solid var(--ink);
-      outline-offset: 3px;
-    }
-
-    .cand-label {
-      position: absolute;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--ink);
-      background: rgba(255, 255, 255, 0.93);
-      padding: 1px 4px;
-      border: 1px solid transparent;
-      white-space: nowrap;
-      cursor: pointer;
-      pointer-events: auto;
-      z-index: 14;
-      transition: left 0.24s ease, top 0.24s ease, opacity 0.16s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .cand-label:hover,
-    .cand-label.is-focused {
-      border-color: var(--ink);
-      background: #ffffff;
-      font-weight: 700;
+    .cand-dot.is-hovered,
+    .cand-dot:hover {
+      transform: translate(-50%, -50%) scale(1.3);
       z-index: 20;
     }
 
-    .anchor-tag-chip {
-      font-size: 9.5px;
+    /* 图上只显示编号 ①②③ */
+    .cand-num-tag {
+      position: absolute;
+      font-size: 13px;
       font-weight: 700;
-      padding: 0 3px;
-      border: 1px solid var(--line);
-      background: var(--ink);
-      color: #ffffff;
-      line-height: 1.25;
-    }
-
-    .inline-make-anchor {
-      font-size: 9.5px;
-      padding: 0 4px;
-      border: 1px solid var(--line);
-      background: var(--bg-subtle);
       color: var(--ink);
+      background: rgba(255, 255, 255, 0.9);
+      padding: 0 2px;
+      line-height: 1.1;
       cursor: pointer;
+      pointer-events: auto;
+      z-index: 14;
+      transition: opacity 0.15s ease;
+    }
+
+    .cand-num-tag.is-hovered {
+      outline: 1.5px solid var(--ink);
+      background: #ffffff;
+      z-index: 21;
+    }
+
+    /* 右侧项目列表：编号 项目名 · 动态分 · 一句话介绍（绝不截断） */
+    .ctn-side {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.94);
+      position: relative;
+      z-index: 10;
+    }
+
+    .side-list {
+      display: flex;
+      flex-direction: column;
+      padding: 6px 8px;
+      gap: 4px;
+    }
+
+    .side-row {
+      padding: 5px 8px;
+      border: 1px solid var(--line-light);
+      background: #ffffff;
+      font-size: 12px;
+      line-height: 1.42;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease, opacity 0.15s ease;
+    }
+
+    .side-row:hover,
+    .side-row.is-hovered {
+      border-color: var(--ink);
+      background: #f3f4f6;
+    }
+
+    .side-row.is-anchor-row {
+      border: 1.5px solid var(--ink);
+      background: #fafafa;
+    }
+
+    .sr-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sr-main-title {
+      font-size: 12.5px;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .sr-num {
+      font-weight: 700;
+      margin-right: 3px;
+    }
+
+    .sr-proj {
       font-weight: 700;
     }
 
-    .inline-make-anchor:hover {
+    .sr-dyn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-left: 4px;
+    }
+
+    .anchor-badge {
+      display: inline-block;
+      padding: 0 5px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .sr-route-tags {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sr-route-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 0 5px;
+      color: #ffffff;
+      border-radius: 3px;
+    }
+
+    .btn-row-anchor {
+      padding: 0 5px;
+      border: 1px solid var(--line-mid);
+      background: var(--bg);
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--ink-secondary);
+    }
+
+    .btn-row-anchor:hover {
+      border-color: var(--ink);
       background: var(--ink);
       color: #ffffff;
     }
 
-    /* 表下方淘汰区 */
+    .sr-intro {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    /* 淘汰区（字号 >= 12px） */
     .ctn-elim {
       border-top: 1px dashed var(--line-mid);
       padding: 6px 10px;
       background: var(--bg-subtle);
-      min-height: 46px;
-      max-height: 82px;
-      overflow-y: auto;
-      font-size: 10.5px;
+      font-size: 12px;
     }
 
     .elim-head {
@@ -831,38 +869,35 @@
       justify-content: space-between;
       gap: 8px;
       color: var(--ink-muted);
-      line-height: 1.38;
+      font-size: 12px;
+      line-height: 1.4;
     }
 
     .elim-row .e-name {
       text-decoration: line-through;
-      white-space: nowrap;
     }
 
-    /* 表右侧虚线缺口补位胶囊栏 */
+    /* 表右侧缺口补位虚线胶囊 */
     .table-gap-rail {
       position: absolute;
-      left: calc(100% + 12px);
-      top: 44px;
+      left: calc(100% + 14px);
+      top: 46px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
       z-index: 16;
-      pointer-events: auto;
     }
 
     .btn-gap-capsule {
-      padding: 5px 11px;
+      padding: 6px 12px;
       border: 1.5px dashed var(--line);
       border-radius: 999px;
       background: #ffffff;
-      font-size: 11.3px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--ink);
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.08);
-      transition: all 0.14s ease;
     }
 
     .btn-gap-capsule:hover {
@@ -871,20 +906,22 @@
       border-style: solid;
     }
 
-    /* 悬停降噪 */
-    .canvas-plane.is-hovering-node .cand-dot:not(.keep-lit),
-    .canvas-plane.is-hovering-node .cand-label:not(.keep-lit) {
-      opacity: 0.2;
+    /* 规则 5：悬停或选中聚焦某条路线/点时，不相关的点和线透明度降到 0.3 */
+    .canvas-world.is-dimming .cand-dot:not(.keep-full),
+    .canvas-world.is-dimming .cand-num-tag:not(.keep-full) {
+      opacity: 0.3;
     }
 
-    /* 全局跨表连线 SVG 覆盖层 */
+    /* 全局 SVG 连线层（位于表框之上画端口与跨表贝塞尔，侧栏文字已有白底保护） */
     .canvas-wires-svg {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      left: 0;
+      top: 0;
+      width: 1px;
+      height: 1px;
+      overflow: visible;
       pointer-events: none;
-      z-index: 8;
+      z-index: 11;
     }
 
     .seg-hit-line {
@@ -892,32 +929,32 @@
       cursor: pointer;
     }
 
-    /* 悬停详情微卡 */
+    /* 悬停优缺点浮卡（字号 12px） */
     .hover-card {
-      position: absolute;
-      z-index: 40;
-      width: 252px;
-      padding: 8px 10px;
+      position: fixed;
+      z-index: 55;
+      width: 280px;
+      padding: 9px 11px;
       background: #ffffff;
       border: 1.5px solid var(--ink);
-      box-shadow: 3px 3px 0 var(--ink);
-      font-size: 11px;
-      line-height: 1.44;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.18);
+      font-size: 12px;
+      line-height: 1.45;
       pointer-events: none;
       display: none;
     }
 
-    /* 一键参考：排除清单浮层 */
+    /* 一键参考：排除清单浮窗 */
     .exclusion-panel {
       position: fixed;
       left: 18px;
       bottom: 16px;
-      width: 440px;
+      width: 460px;
       max-height: 46vh;
       background: #ffffff;
       border: 1.5px solid var(--line);
-      box-shadow: 5px 5px 0 var(--line);
-      z-index: 45;
+      box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.2);
+      z-index: 50;
       display: none;
       flex-direction: column;
       overflow: hidden;
@@ -935,7 +972,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12.2px;
+      font-size: 12.5px;
       font-weight: 700;
     }
 
@@ -943,10 +980,9 @@
       border: 1px solid #ffffff;
       background: transparent;
       color: #ffffff;
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
       cursor: pointer;
-      line-height: 1;
     }
 
     .ep-body {
@@ -955,40 +991,39 @@
       display: flex;
       flex-direction: column;
       gap: 9px;
-      font-size: 11.3px;
+      font-size: 12px;
     }
 
     .ep-group-title {
       font-weight: 700;
-      color: var(--ink);
       border-bottom: 1px dashed var(--line-mid);
       padding-bottom: 2px;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
 
     .ep-item {
-      line-height: 1.42;
+      line-height: 1.45;
       color: var(--ink-secondary);
       padding-left: 8px;
       border-left: 2px solid var(--line-mid);
       margin-bottom: 3px;
     }
 
-    /* ========== 5. 右侧总结抽屉（路线结算并排对比） ========== */
+    /* ========== 5. 右侧总结抽屉（最小字号 >= 12px，彩色路线顶边） ========== */
     .summary-drawer {
-      width: 365px;
+      width: 375px;
       border-left: 1.5px solid var(--line);
       background: var(--bg);
-      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: width 0.22s ease;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
 
-    .summary-drawer.cols-2 { width: 560px; }
-    .summary-drawer.cols-3 { width: 750px; }
-    .summary-drawer.collapsed { width: 36px; }
+    .summary-drawer.cols-2 { width: 580px; }
+    .summary-drawer.cols-3 { width: 780px; }
+    .summary-drawer.collapsed { width: 38px; }
 
     .collapsed-rail {
       display: none;
@@ -1018,22 +1053,22 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 12px;
+      padding: 9px 12px;
       border-bottom: 1px solid var(--line);
       background: var(--bg-subtle);
       flex-shrink: 0;
     }
 
     .drawer-top-title {
-      font-size: 12.8px;
+      font-size: 13px;
       font-weight: 700;
     }
 
     .btn-drawer-toggle {
-      padding: 2px 7px;
+      padding: 2px 8px;
       border: 1px solid var(--line);
       background: var(--bg);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -1050,8 +1085,8 @@
       padding: 6px 9px;
       border: 1.5px dashed var(--line);
       background: var(--bg-subtle);
-      font-size: 11.2px;
-      line-height: 1.42;
+      font-size: 12px;
+      line-height: 1.45;
     }
 
     .settlement-grid {
@@ -1068,27 +1103,27 @@
       padding: 18px 13px;
       border: 1px dashed var(--line-mid);
       background: var(--bg-subtle);
-      font-size: 11.8px;
-      line-height: 1.6;
+      font-size: 12px;
+      line-height: 1.65;
       color: var(--ink-secondary);
     }
 
     .route-card {
-      border: 1px solid var(--line);
+      border: 1px solid var(--line-mid);
       background: var(--bg);
       display: flex;
       flex-direction: column;
-      min-width: 225px;
+      min-width: 240px;
     }
 
     .route-card.is-editing {
-      border: 1.5px solid var(--line);
-      box-shadow: 3px 3px 0 var(--line);
+      border-color: var(--line);
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.14);
     }
 
     .rc-head {
       padding: 8px 10px;
-      border-bottom: 1px solid var(--line);
+      border-bottom: 1px solid var(--line-light);
       background: var(--bg-subtle);
       display: flex;
       align-items: center;
@@ -1097,11 +1132,11 @@
     }
 
     .rc-name {
-      font-size: 12.8px;
+      font-size: 13px;
       font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
 
     .rc-total {
@@ -1110,11 +1145,20 @@
       font-weight: 700;
     }
 
+    .rc-chain-summary {
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--line-light);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.4;
+      background: #ffffff;
+    }
+
     .rc-subscore {
-      padding: 5px 10px;
+      padding: 6px 10px;
       border-bottom: 1px dashed var(--line-mid);
       font-family: var(--font-mono);
-      font-size: 10.6px;
+      font-size: 12px;
       color: var(--ink-secondary);
       display: flex;
       justify-content: space-between;
@@ -1125,21 +1169,17 @@
     .btn-mini {
       border: 1px solid var(--line-mid);
       background: var(--bg);
-      font-size: 10px;
-      padding: 1px 5px;
+      font-size: 12px;
+      padding: 1px 6px;
       cursor: pointer;
     }
 
-    .btn-mini:hover {
-      border-color: var(--line);
-    }
-
     .rc-audit-detail {
-      padding: 7px 10px;
+      padding: 8px 10px;
       border-bottom: 1px solid var(--line);
       background: var(--bg-muted);
-      font-size: 10.4px;
-      line-height: 1.46;
+      font-size: 12px;
+      line-height: 1.5;
       font-family: var(--font-mono);
     }
 
@@ -1149,43 +1189,44 @@
       display: flex;
       flex-direction: column;
       gap: 5px;
-      font-size: 11px;
+      font-size: 12px;
     }
 
     .rc-sec:last-child { border-bottom: none; }
 
     .rc-sec-label {
-      font-size: 10.6px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--ink-muted);
     }
 
     .rc-part-item {
-      padding: 5px 7px;
+      padding: 6px 8px;
       border: 1px solid var(--line-light);
       background: var(--bg);
-      line-height: 1.38;
+      line-height: 1.45;
+      font-size: 12px;
     }
 
     .rc-link-item {
-      font-size: 10.5px;
-      padding: 3px 6px;
-      border-left: 2px solid var(--line);
+      font-size: 12px;
+      padding: 4px 7px;
+      border-left: 3px solid var(--line);
       background: var(--bg-subtle);
-      line-height: 1.36;
+      line-height: 1.42;
     }
 
     .rc-tag-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
-      font-size: 10.5px;
+      gap: 6px;
+      font-size: 12px;
     }
 
     .mini-bars {
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 12px;
       white-space: nowrap;
     }
 
@@ -1193,8 +1234,8 @@
       display: flex;
       justify-content: space-between;
       gap: 6px;
-      font-size: 10.6px;
-      line-height: 1.36;
+      font-size: 12px;
+      line-height: 1.42;
     }
   </style>
 </head>
@@ -1203,7 +1244,7 @@
     <!-- 1. 顶部情景条 -->
     <header class="scenario-bar">
       <div class="scenario-left">
-        <span class="scenario-badge">V4.1 锚点线索画布</span>
+        <span class="scenario-badge">V4.2 高可读线索画布</span>
         <span class="scenario-query">原搜索词：<strong>“给多端 AI 助手加跨会话长期记忆，且能人工可视化修剪错乱记忆”</strong></span>
         <span class="anchor-hit-pill">◎ 搜到锚点：Mem0</span>
         <div class="satisfaction-box">
@@ -1224,50 +1265,45 @@
       <button class="btn-reset-tags" id="btnResetTags" type="button" style="display:none;">恢复默认靶心标签</button>
     </section>
 
-    <!-- 3. 画布与路线工具栏 -->
+    <!-- 3. 画布与彩色路线控制栏 -->
     <nav class="canvas-toolbar">
-      <div class="route-tabs">
-        <button class="btn-new-table" id="btnNewTable" type="button">+ 新建表</button>
+      <div class="toolbar-left">
+        <button class="btn-tool" id="btnNewTable" type="button">+ 新建表</button>
+        <button class="btn-tool" id="btnFitScreen" type="button">⊡ 适应屏幕</button>
         <div id="routePillsWrap" style="display:inline-flex;gap:6px;flex-wrap:wrap;"></div>
+        <button class="btn-tool" id="btnClearFocus" type="button" style="display:none;">显示全部路线</button>
+        <div class="zoom-controls">
+          <button class="btn-tool" id="btnZoomOut" type="button" style="padding:0 8px;">−</button>
+          <span class="zoom-readout" id="zoomReadout">100%</span>
+          <button class="btn-tool" id="btnZoomIn" type="button" style="padding:0 8px;">+</button>
+        </div>
       </div>
 
-      <!-- 手动新建表：勾选负责标签弹窗 -->
+      <!-- 手动新建表弹窗 -->
       <div class="new-table-popover" id="newTablePopover">
         <div style="font-weight:700;">新建十字表：选择它负责哪些标签</div>
         <div class="ntp-checks" id="ntpChecks"></div>
         <div style="display:flex;justify-content:flex-end;gap:6px;">
-          <button type="button" class="btn-mini" id="ntpCancel" style="padding:3px 9px;">取消</button>
-          <button type="button" class="btn-set-anchor" id="ntpConfirm" style="padding:3px 10px;">生成十字表</button>
+          <button type="button" class="btn-mini" id="ntpCancel" style="padding:3px 10px;">取消</button>
+          <button type="button" class="btn-tool" id="ntpConfirm" style="height:26px;">生成十字表</button>
         </div>
       </div>
 
-      <div class="wiring-hint" id="wiringHint"></div>
-
       <div class="legend-row">
-        <span>◎双圈=锚点(原点)</span>
         <span><i class="lg-line lg-solid"></i>MCP/API</span>
         <span><i class="lg-line lg-dash"></i>半自动(-3)</span>
         <span><i class="lg-line lg-dot"></i>手动(-6)</span>
         <span><i class="lg-line lg-unk"></i>?未知(-8)</span>
+        <span>滚轮缩放 · 拖空白平移</span>
       </div>
     </nav>
 
-    <!-- 4. 主工作区：自由拖拽画布 + 右侧结算区 -->
+    <!-- 4. 主工作区 -->
     <div class="workspace">
       <main class="canvas-viewport" id="canvasViewport">
-        <div class="canvas-plane" id="canvasPlane">
-          <!-- 未展开前的起手卡片 -->
-          <div class="pre-trigger-card" id="preTriggerCard">
-            <div class="ptc-title">常规检索命中：Mem0（满意度约 70%）</div>
-            <div class="ptc-desc">
-              Mem0 能稳妥解决对话事实自动提取，但在<strong>「可视化记忆审阅修剪」</strong>上存在缺口，且时序图谱推理与纯本地零依赖各有取舍。<br>
-              点击下方按钮，以 <strong>Mem0 为原点 (0, 0)</strong> 展开首张相对十字表，并按缺口长出补位表自由连线拼装。
-            </div>
-            <div>
-              <button class="btn-primary-trigger" id="btnCardTrigger" type="button">差一点，展开比对 →</button>
-            </div>
-          </div>
+        <div class="reconnect-toast" id="reconnectToast"></div>
 
+        <div class="canvas-world" id="canvasWorld">
           <div class="tables-layer" id="tablesLayer"></div>
 
           <svg class="canvas-wires-svg" id="wiresSvg" xmlns="http://www.w3.org/2000/svg">
@@ -1276,15 +1312,15 @@
             <g id="routeWireLayer"></g>
             <g id="hoverWireLayer"></g>
           </svg>
-
-          <div class="hover-card" id="hoverCard"></div>
         </div>
+
+        <div class="hover-card" id="hoverCard"></div>
 
         <!-- 一键参考：排除清单浮窗 -->
         <div class="exclusion-panel" id="exclusionPanel">
           <div class="ep-head">
-            <span id="epTitle">一键参考 · 排除清单（主要价值是排除不合适项）</span>
-            <button class="ep-close" id="epClose" type="button" title="关闭排除清单">×</button>
+            <span id="epTitle">一键参考 · 排除清单</span>
+            <button class="ep-close" id="epClose" type="button" title="关闭">×</button>
           </div>
           <div class="ep-body" id="epBody"></div>
         </div>
@@ -1295,7 +1331,7 @@
         <div class="collapsed-rail" id="collapsedRail">◀ 展开路线总结</div>
         <div class="drawer-content-wrap">
           <div class="drawer-top">
-            <span class="drawer-top-title" id="drawerTopTitle">路线结算对比（0/3 条）</span>
+            <span class="drawer-top-title" id="drawerTopTitle">路线结算对比</span>
             <button class="btn-drawer-toggle" id="btnDrawerCollapse" type="button">收起 ▶</button>
           </div>
           <div class="close-diff-area" id="closeDiffArea"></div>
@@ -1307,10 +1343,11 @@
 
   <script>
     // =========================================================================
-    // 1. 常量与默认靶心标签（AI 记忆项目案例，锚点 Mem0）
+    // 1. 常量与默认靶心标签（与 V4.1 数据和评分逻辑 100% 保持不变）
     // =========================================================================
     const DEMO_TODAY_MS = new Date("2026-12-14T12:00:00+08:00").getTime();
     const SVG_NS = "http://www.w3.org/2000/svg";
+    const CIRCLED_NUMS = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩", "⑪", "⑫", "⑬", "⑭", "⑮"];
 
     const PRIORITY_META = {
       must:      { label: "必须", weight: 3, next: "bonus" },
@@ -1334,7 +1371,7 @@
       { text: "跨会话自动提炼记忆", demand: 2, priority: "must" },
       { text: "时序知识图谱推理",   demand: 2, priority: "important" },
       { text: "多端MCP即插即用",    demand: 2, priority: "important" },
-      { text: "可视化记忆审阅修剪", demand: 2, priority: "important" }, // Mem0 供给为 0 -> 预置缺口可长出补位表！
+      { text: "可视化记忆审阅修剪", demand: 2, priority: "important" },
       { text: "纯本地零云端依赖",   demand: 1, priority: "bonus" }
     ];
 
@@ -1345,10 +1382,9 @@
     ];
 
     // =========================================================================
-    // 2. 记忆生态组件库（首表核心记忆引擎 8 个 + 审阅修剪补位池 7 个 + 采集桥接池 5 个）
+    // 2. 记忆生态组件库（与 V4.1 完全一致，未改动任何数值）
     // =========================================================================
     const COMPONENTS = {
-      // ==================== 核心记忆引擎（首表同类池） ====================
       "mem0": {
         id: "mem0", pool: "core", name: "Mem0",
         ease: 0.35, setupMins: 25, costText: "开源自建 / 云免费额度",
@@ -1555,8 +1591,6 @@
         keywords: ["redis会话摘要"],
         vitals: { stars: 4700, lastCommit: "2024-06-15", archived: false, createdAt: "2023-04-02" }
       },
-
-      // ==================== 补位池：可视化记忆审阅修剪（7 个） ====================
       "openmemory-ui": {
         id: "openmemory-ui", pool: "prune", name: "OpenMemory 控制台",
         ease: 0.42, setupMins: 20, costText: "免费开源面板",
@@ -1705,8 +1739,6 @@
         keywords: ["已归档批注"],
         vitals: { stars: 14500, lastCommit: "2024-11-15", archived: true, createdAt: "2021-10-05" }
       },
-
-      // ==================== 扩展补位池：桌面/网页自动采集与本地桥接 ====================
       "screenpipe": {
         id: "screenpipe", pool: "capture", name: "Screenpipe",
         ease: 0.15, setupMins: 30, costText: "开源本地OCR耗电",
@@ -1796,10 +1828,9 @@
     };
 
     // =========================================================================
-    // 3. 跨表衔接矩阵 LINKS（对称/有向兼容查询：mcp / api / semi / manual / unknown）
+    // 3. 跨表衔接矩阵 LINKS（与 V4.1 完全一致）
     // =========================================================================
     const LINKS = [
-      // 核心记忆核 <-> 可视化修剪台
       { from: "mem0", to: "openmemory-ui", mode: "mcp", evidence: "verified", note: "Mem0 官方同源本地控制台，原生 MCP 与 REST API 双向直连修剪" },
       { from: "mem0", to: "nocodb-audit", mode: "api", evidence: "verified", note: "NocoDB 直连 Mem0 底层 Postgres/SQLite 存储表，实时批量删改" },
       { from: "mem0", to: "obsidian-canvas", mode: "semi", evidence: "doc", note: "通过导出/同步脚本把 Mem0 记忆条目落为双链 Markdown 审阅" },
@@ -1841,7 +1872,6 @@
       { from: "langmem", to: "nocodb-audit", mode: "api", evidence: "doc", note: "挂载 LangGraph Postgres Store 后可用表格直改" },
       { from: "langmem", to: "obsidian-canvas", mode: "manual", evidence: "guess", note: "纯代码 SDK 需自写文件落盘逻辑" },
 
-      // 采集增强池与其他池衔接
       { from: "screenpipe", to: "mem0", mode: "api", evidence: "doc", note: "Screenpipe 插件定时把屏幕摘要调用 Mem0 API 写入长期记忆" },
       { from: "screenpipe", to: "basic-memory", mode: "mcp", evidence: "verified", note: "同一宿主同时挂载 Screenpipe MCP 与 basic-memory 自动沉淀每日屏幕摘要" },
       { from: "screenpipe", to: "memos", mode: "mcp", evidence: "doc", note: "通过客户端 Agent 将屏幕回溯重点调用 add_message 存入 MemOS" },
@@ -1884,12 +1914,15 @@
     }
 
     // =========================================================================
-    // 4. 应用状态（自由画布表数组 + 甲/乙/丙路线 + 待定灰线 + 一键参考与排除清单）
+    // 4. 应用状态（三色路线 甲#2563eb / 乙#ea580c / 丙#16a34a + 缩放平移视口）
     // =========================================================================
+    const TABLE_CARD_WIDTH = 840;
+    const TABLE_GAP_X = 150;
+
     const ROUTE_META = [
-      { id: "A", name: "路线甲", symbol: "●", strokeWidth: 3.0, offset: -3.5 },
-      { id: "B", name: "路线乙", symbol: "■", strokeWidth: 2.0, offset: 3.5 },
-      { id: "C", name: "路线丙", symbol: "▲", strokeWidth: 1.5, offset: 0 }
+      { id: "A", name: "路线甲", short: "甲", symbol: "●", color: "#2563eb", strokeWidth: 3 },
+      { id: "B", name: "路线乙", short: "乙", symbol: "■", color: "#ea580c", strokeWidth: 3 },
+      { id: "C", name: "路线丙", short: "丙", symbol: "▲", color: "#16a34a", strokeWidth: 3 }
     ];
 
     function cloneDefaultTags() {
@@ -1897,34 +1930,37 @@
     }
 
     const state = {
-      triggered: false, // 点击“差一点，展开比对”后激活首张锚点十字表
       tags: cloneDefaultTags(),
       editingTagIndex: -1,
       addingTag: false,
-      tables: [], // { id, title, coverTags: string[], candidateIds: string[], anchorId: string|null, focusedCompId: string|null, x, y }
+      tables: [],
       nextTableSeq: 1,
       activeRouteId: "A",
+      focusedRouteId: null, // 点击或悬停某条路线时聚焦降噪（其余 0.3）
+      hoveredRouteId: null,
       routes: {
-        A: [], // Array of { tableId, compId } —— 表的数量与顺序不限，单点也算有效路线
+        A: [],
         B: [],
         C: []
       },
-      pendingWire: null, // { fromTableId, fromCompId, toTableId, tag }
-      reconnecting: null, // { routeId, replaceIdx }
-      hoveredNode: null, // { tableId, compId }
+      pendingWire: null,
+      reconnecting: null,
+      hoveredNode: null, // { tableId, compId, clientX, clientY }
       showReference: false,
       showExclusionPanel: false,
       newTablePopoverOpen: false,
       drawerCollapsed: false,
-      expandedAuditRoutes: {}
+      expandedAuditRoutes: {},
+      // 画布缩放与平移状态
+      zoom: 1,
+      panX: 28,
+      panY: 24
     };
 
-    // 根据目标标签组为补位表或新建表挑选 6~7 个高相关候选项目
     function pickCandidatesForTags(targetTags, isPrimaryCoreTable = false) {
       if (isPrimaryCoreTable) {
         return Object.values(COMPONENTS).filter((c) => c.pool === "core").map((c) => c.id);
       }
-      // 若单一补位“可视化记忆审阅修剪”，优先返回完整修剪补位池（7个含淘汰对照）
       if (targetTags.length === 1 && targetTags[0] === "可视化记忆审阅修剪") {
         return Object.values(COMPONENTS).filter((c) => c.pool === "prune").map((c) => c.id);
       }
@@ -1932,7 +1968,6 @@
         return ["screenpipe", "surfsense-ext", "promnesia", "cognee", "obsidian-canvas", "mcp-memory-ref", "omnivore-panel"];
       }
 
-      // 通用打分挑选 7 个针对性最强的候选（兼顾 1 个淘汰对照用于展示淘汰区）
       const all = Object.values(COMPONENTS);
       const activePool = all.filter((c) => !c.vitals.archived && (DEMO_TODAY_MS - Date.parse(c.vitals.lastCommit)) / 86400000 <= 365);
       const elimPool = all.filter((c) => c.vitals.archived || (DEMO_TODAY_MS - Date.parse(c.vitals.lastCommit)) / 86400000 > 365);
@@ -1948,14 +1983,12 @@
       return picked;
     }
 
-    function spawnInitialAnchorTable() {
-      state.triggered = true;
+    function spawnInitialAnchorTable(resetRoutes = false) {
       state.tables = [];
       state.nextTableSeq = 1;
       state.pendingWire = null;
       state.reconnecting = null;
 
-      // 首表默认负责核心记忆能力标签；未点亮的标签自动浮现在首表右侧为“+ 补位：xxx”
       const coverTags = state.tags.map((t) => t.text);
       const tId = `tbl_${state.nextTableSeq++}`;
       state.tables.push({
@@ -1965,21 +1998,23 @@
         coverTags,
         candidateIds: pickCandidatesForTags(coverTags, true),
         anchorId: "mem0",
-        focusedCompId: "mem0",
-        x: 28,
-        y: 22
+        x: 0,
+        y: 0
       });
 
-      // 默认将锚点 Mem0 放入路线甲作为单点起始路线（符合“单表只选一个点也算有效路线”，方便立刻看到基准分与缺口）
-      if (state.routes.A.length === 0 && state.routes.B.length === 0 && state.routes.C.length === 0) {
+      if (resetRoutes || (state.routes.A.length === 0 && state.routes.B.length === 0 && state.routes.C.length === 0)) {
         state.routes.A = [{ tableId: tId, compId: "mem0" }];
+        if (resetRoutes) {
+          state.routes.B = [];
+          state.routes.C = [];
+        }
       }
 
       refreshAll();
+      requestAnimationFrame(() => fitCanvasToScreen());
     }
 
     function spawnGapPatchTable(sourceTable, gapTag) {
-      // 若已存在专管该标签的补位表，直接将待定线指向它并滚动聚焦
       let existing = state.tables.find((t) => !t.isPrimary && t.coverTags.length === 1 && t.coverTags[0] === gapTag);
       const activeSteps = state.routes[state.activeRouteId];
       const stepInSrc = activeSteps.find((s) => s.tableId === sourceTable.id);
@@ -1987,16 +2022,15 @@
 
       if (!existing) {
         const tId = `tbl_${state.nextTableSeq++}`;
-        const rightMostX = Math.max(...state.tables.map((t) => t.x + 416), sourceTable.x + 416);
+        const rightMostX = Math.max(...state.tables.map((t) => t.x + TABLE_CARD_WIDTH), sourceTable.x + TABLE_CARD_WIDTH);
         existing = {
           id: tId,
           title: `补位表：${gapTag}`,
           isPrimary: false,
           coverTags: [gapTag],
           candidateIds: pickCandidatesForTags([gapTag], false),
-          anchorId: null, // 补位表默认无锚点 -> 以该表候选中位数为原点
-          focusedCompId: null,
-          x: rightMostX + 90,
+          anchorId: null,
+          x: rightMostX + TABLE_GAP_X,
           y: sourceTable.y
         };
         state.tables.push(existing);
@@ -2010,14 +2044,11 @@
       };
 
       refreshAll();
-      requestAnimationFrame(() => {
-        const vp = document.getElementById("canvasViewport");
-        vp.scrollTo({ left: Math.max(0, existing.x - 160), behavior: "smooth" });
-      });
+      requestAnimationFrame(() => fitCanvasToScreen());
     }
 
     // =========================================================================
-    // 5. 核心量化引擎（表内相对坐标、中位数原点、路线打分、一键参考与排除清单）
+    // 5. 核心评分引擎（与 V4.1 保持完全一致）
     // =========================================================================
     function clamp(v, min, max) {
       return Math.max(min, Math.min(max, v));
@@ -2079,14 +2110,11 @@
       const velNorm = clamp((Math.log10(Math.max(1, v.stars / ageYears)) - 1.4) / 2.9, 0, 1) * 100;
       const heatScore = clamp(0.65 * baseStarNorm + 0.35 * velNorm, 0, 100);
       const dynScore = 0.6 * maintScore + 0.4 * heatScore;
-      const radius = 6 + (clamp(dynScore, 0, 100) / 100) * 10;
 
-      return { daysSinceCommit, maintScore, heatScore, dynScore, radius };
+      return { daysSinceCommit, maintScore, heatScore, dynScore };
     }
 
-    // 评估单张表内各候选点的门槛淘汰、表内契合分及相对锚点（或中位数）的 ΔX / ΔY
     function evaluateCanvasTable(table) {
-      // 该表负责的有效标签（跟随顶部当前仍然存在的标签，若首表则覆盖全部顶部标签）
       const activeTagNames = new Set(state.tags.map((t) => t.text));
       const scopedTagObjs = table.isPrimary
         ? state.tags
@@ -2109,14 +2137,12 @@
           let totalDed = 0;
           let maxDed = 0;
 
-          // 表内契合分基于该表负责的标签组（同时对全局其他标签赋 0.18 轻耦合使任意标签需求量变化均能同步反馈）
           for (const tagObj of state.tags) {
             const isScoped = effectiveTags.some((et) => et.text === tagObj.text);
             const prioW = PRIORITY_META[tagObj.priority].weight;
             const w = prioW * (isScoped ? 1.0 : 0.18);
             const sup = getPartTagSupply(part, tagObj.text);
 
-            // 若该标签属于本表主责标签且为「必须」(demand>0)，供给为0则淘汰下表（但若它是当前锚点且非停更，允许锚点保留在原点以便展示缺口补位，或若是补位表直接淘汰）
             if (isScoped && tagObj.priority === "must" && tagObj.demand > 0) {
               const isPrimaryGapTag = table.isPrimary && part.id === table.anchorId;
               if (!isPrimaryGapTag) {
@@ -2148,17 +2174,26 @@
             maintScore: dyn.maintScore,
             heatScore: dyn.heatScore,
             daysSinceCommit: dyn.daysSinceCommit,
-            radius: dyn.radius,
             relX: 0,
-            relY: 0
+            relY: 0,
+            numLabel: ""
           };
         });
 
-      const activeItems = rawItems.filter((it) => !it.eliminated);
+      const activeUnsorted = rawItems.filter((it) => !it.eliminated);
       const elimItems = rawItems.filter((it) => it.eliminated);
 
-      // 计算原点：有在表锚点时以锚点为 (0,0)，无锚点（如补位表）时以候选中位数为 (0,0)
-      const anchorItem = table.anchorId ? activeItems.find((it) => it.part.id === table.anchorId) : null;
+      const anchorItem = table.anchorId ? activeUnsorted.find((it) => it.part.id === table.anchorId) : null;
+
+      // 锚点排在侧栏列表最顶部第一位 ①，其余保持稳定顺序依次编号 ②③…
+      const activeItems = anchorItem
+        ? [anchorItem, ...activeUnsorted.filter((it) => it.part.id !== anchorItem.part.id)]
+        : activeUnsorted;
+
+      activeItems.forEach((it, idx) => {
+        it.numLabel = CIRCLED_NUMS[idx] || `(${idx + 1})`;
+      });
+
       const originEase = anchorItem ? anchorItem.ease : median(activeItems.map((it) => it.ease));
       const originFit = anchorItem ? anchorItem.tableFit : median(activeItems.map((it) => it.tableFit));
 
@@ -2167,10 +2202,9 @@
         it.relY = it.tableFit - originFit;
       });
 
-      const maxAbsX = Math.max(0.45, ...activeItems.map((it) => Math.abs(it.relX) * 1.22));
-      const maxAbsY = Math.max(14, ...activeItems.map((it) => Math.abs(it.relY) * 1.25));
+      const maxAbsX = Math.max(0.45, ...activeItems.map((it) => Math.abs(it.relX) * 1.24));
+      const maxAbsY = Math.max(14, ...activeItems.map((it) => Math.abs(it.relY) * 1.26));
 
-      // 计算该表右侧待长出的缺口标签胶囊（基于当前编辑路线或本表锚点未点亮的 demand>0 标签）
       let gapTags = [];
       if (table.isPrimary || anchorItem) {
         const refParts = [];
@@ -2210,17 +2244,24 @@
       };
     }
 
-    // 评估任意一条路线（steps: [{tableId, compId}, ...]，单点也算有效路线）
-    function evaluateRouteSteps(routeMeta, steps) {
+    function evaluateRouteSteps(routeMeta, steps, tableEvalMap = null) {
       const validSteps = steps.filter((s) => COMPONENTS[s.compId]);
       if (validSteps.length === 0) return null;
 
-      // 去重零件集（用于计算组合供给与多零件扣分）同时保留连线顺序
-      const orderedParts = validSteps.map((s) => ({
-        tableId: s.tableId,
-        tableObj: state.tables.find((t) => t.id === s.tableId),
-        part: COMPONENTS[s.compId]
-      }));
+      const orderedParts = validSteps.map((s) => {
+        const tbl = state.tables.find((t) => t.id === s.tableId);
+        let numLabel = "";
+        if (tableEvalMap && tableEvalMap[s.tableId]) {
+          const found = tableEvalMap[s.tableId].activeItems.find((it) => it.part.id === s.compId);
+          if (found) numLabel = found.numLabel;
+        }
+        return {
+          tableId: s.tableId,
+          tableObj: tbl,
+          numLabel,
+          part: COMPONENTS[s.compId]
+        };
+      });
 
       const uniqueParts = [];
       const seenIds = new Set();
@@ -2360,13 +2401,11 @@
       };
     }
 
-    // 一键参考：在当前已展开的表集合中寻找 Total 最高的单点或跨表组合路线，并按 4 类原因生成排除清单
-    function computeReferenceAndExclusions(tableEvals) {
+    function computeReferenceAndExclusions(tableEvals, tableEvalMap) {
       if (tableEvals.length === 0) {
         return { bestRef: null, exclusions: { stale: [], mustMissing: [], unlinkable: [], overkill: [] } };
       }
 
-      // 枚举当前画布各表候选的可行单点或最多前 3 张表的组合路线
       const cappedTables = tableEvals.slice(0, 3);
       const optionsPerTbl = cappedTables.map((te) => [
         null,
@@ -2376,73 +2415,38 @@
       let bestRef = null;
       const cur = [];
 
-      function search(idx) {
+      function search(idx, allowMustGaps) {
         if (idx === cappedTables.length) {
           const steps = cur.filter(Boolean);
           if (steps.length === 0) return;
-          const ev = evaluateRouteSteps({ id: "REF", name: "参考线", symbol: "◇" }, steps);
+          const ev = evaluateRouteSteps({ id: "REF", name: "参考线", symbol: "◇", color: "#6b7280", strokeWidth: 2 }, steps, tableEvalMap);
           if (!ev) return;
-          if (ev.mustGaps.length > 0) return;
-          if (!bestRef || ev.totalScore > bestRef.totalScore) {
-            bestRef = ev;
-          }
+          if (!allowMustGaps && ev.mustGaps.length > 0) return;
+          if (!bestRef || ev.totalScore > bestRef.totalScore) bestRef = ev;
           return;
         }
         for (const opt of optionsPerTbl[idx]) {
           cur.push(opt);
-          search(idx + 1);
+          search(idx + 1, allowMustGaps);
           cur.pop();
         }
       }
-      search(0);
-
-      // 若严苛必须项下没有任何满配组合，退回无必须过滤的最高分供参考对比
-      if (!bestRef) {
-        function searchFallback(idx) {
-          if (idx === cappedTables.length) {
-            const steps = cur.filter(Boolean);
-            if (steps.length === 0) return;
-            const ev = evaluateRouteSteps({ id: "REF", name: "参考线", symbol: "◇" }, steps);
-            if (ev && (!bestRef || ev.totalScore > bestRef.totalScore)) bestRef = ev;
-            return;
-          }
-          for (const opt of optionsPerTbl[idx]) {
-            cur.push(opt);
-            searchFallback(idx + 1);
-            cur.pop();
-          }
-        }
-        searchFallback(0);
-      }
+      search(0, false);
+      if (!bestRef) search(0, true);
 
       const refIds = new Set(bestRef ? bestRef.uniqueParts.map((p) => p.id) : []);
       const primaryRefPart = bestRef ? bestRef.uniqueParts[0] : COMPONENTS["mem0"];
 
-      // 收集画布涉及的所有候选组件（若只开了首表，连同常见补位候选一并扫描排除，体现“排除”价值）
       const seenPool = new Map();
-      tableEvals.forEach((te) => {
-        te.table.candidateIds.forEach((cid) => {
-          if (COMPONENTS[cid]) seenPool.set(cid, COMPONENTS[cid]);
-        });
-      });
-      Object.values(COMPONENTS).forEach((c) => {
-        if (!seenPool.has(c.id)) seenPool.set(c.id, c);
-      });
+      Object.values(COMPONENTS).forEach((c) => seenPool.set(c.id, c));
 
-      const exclusions = {
-        stale: [],       // 已停更
-        unlinkable: [],  // 接不上
-        overkill: [],    // 功能过剩
-        mustMissing: []  // 必须标签缺失
-      };
-
+      const exclusions = { stale: [], unlinkable: [], overkill: [], mustMissing: [] };
       const mustTags = state.tags.filter((t) => t.priority === "must" && t.demand > 0);
 
       seenPool.forEach((part) => {
         if (refIds.has(part.id)) return;
         const dyn = computePartDynamics(part);
 
-        // 1) 已停更 / 归档
         if (part.vitals.archived) {
           exclusions.stale.push(`${part.name}：仓库已归档关停（最后提交 ${part.vitals.lastCommit}），无法长期依赖。`);
           return;
@@ -2452,7 +2456,6 @@
           return;
         }
 
-        // 2) 必须标签缺失（对核心池组件检查核心必须标签）
         if (part.pool === "core") {
           const missedMust = mustTags.filter((mt) => {
             const s = getPartTagSupply(part, mt.text);
@@ -2464,7 +2467,6 @@
           }
         }
 
-        // 3) 接不上（与当前参考主干或锚点之间为 unknown 或封闭运行时）
         const lkToAnchor = getLink(primaryRefPart.id, part.id);
         if (part.id === "letta" || (part.pool !== primaryRefPart.pool && (lkToAnchor.mode === "unknown" || lkToAnchor.penalty >= 6))) {
           const reason = part.id === "letta"
@@ -2474,7 +2476,6 @@
           return;
         }
 
-        // 4) 功能过剩 / 部署太重
         const excessTags = state.tags.filter((t) => {
           const s = getPartTagSupply(part, t.text);
           return s.raw !== null && s.raw > t.demand;
@@ -2492,31 +2493,160 @@
     }
 
     // =========================================================================
-    // 6. 顶部按钮、标签栏与新建表工具栏交互
+    // 6. 画布滚轮缩放、空白拖拽平移与“适应屏幕”自动排布
+    // =========================================================================
+    const canvasViewport = document.getElementById("canvasViewport");
+    const canvasWorld = document.getElementById("canvasWorld");
+    const tablesLayer = document.getElementById("tablesLayer");
+    const zoomReadout = document.getElementById("zoomReadout");
+
+    function applyWorldTransform() {
+      canvasWorld.style.transform = `translate(${state.panX.toFixed(1)}px, ${state.panY.toFixed(1)}px) scale(${state.zoom.toFixed(4)})`;
+      zoomReadout.textContent = `${Math.round(state.zoom * 100)}%`;
+    }
+
+    function fitCanvasToScreen() {
+      if (state.tables.length === 0) return;
+      const vpW = canvasViewport.clientWidth;
+      const vpH = canvasViewport.clientHeight;
+      if (vpW < 50 || vpH < 50) return;
+
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+
+      state.tables.forEach((tbl) => {
+        const el = tablesLayer.querySelector(`.canvas-table-node[data-table-id="${tbl.id}"]`);
+        const w = el ? el.offsetWidth : TABLE_CARD_WIDTH;
+        const h = el ? el.offsetHeight : 455;
+        const railEl = el ? el.querySelector(".table-gap-rail") : null;
+        const extraRight = railEl && railEl.childElementCount > 0 ? (railEl.offsetWidth + 24) : 0;
+
+        minX = Math.min(minX, tbl.x);
+        minY = Math.min(minY, tbl.y);
+        maxX = Math.max(maxX, tbl.x + w + extraRight);
+        maxY = Math.max(maxY, tbl.y + h);
+      });
+
+      const boxW = Math.max(300, maxX - minX);
+      const boxH = Math.max(250, maxY - minY);
+      const pad = 44;
+
+      const scaleX = (vpW - pad * 2) / boxW;
+      const scaleY = (vpH - pad * 2) / boxH;
+      state.zoom = clamp(Math.min(scaleX, scaleY), 0.38, 1.0);
+
+      state.panX = (vpW - boxW * state.zoom) / 2 - minX * state.zoom;
+      state.panY = (vpH - boxH * state.zoom) / 2 - minY * state.zoom;
+      applyWorldTransform();
+    }
+
+    // 滚轮以鼠标指针为中心平滑缩放
+    canvasViewport.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const rect = canvasViewport.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      const worldX = (mx - state.panX) / state.zoom;
+      const worldY = (my - state.panY) / state.zoom;
+
+      const factor = e.deltaY < 0 ? 1.1 : 0.9;
+      const nextZoom = clamp(state.zoom * factor, 0.35, 2.0);
+
+      state.panX = mx - worldX * nextZoom;
+      state.panY = my - worldY * nextZoom;
+      state.zoom = nextZoom;
+      applyWorldTransform();
+    }, { passive: false });
+
+    document.getElementById("btnFitScreen").addEventListener("click", () => fitCanvasToScreen());
+    document.getElementById("btnZoomIn").addEventListener("click", () => {
+      const vpW = canvasViewport.clientWidth / 2;
+      const vpH = canvasViewport.clientHeight / 2;
+      const wx = (vpW - state.panX) / state.zoom;
+      const wy = (vpH - state.panY) / state.zoom;
+      state.zoom = clamp(state.zoom * 1.15, 0.35, 2.0);
+      state.panX = vpW - wx * state.zoom;
+      state.panY = vpH - wy * state.zoom;
+      applyWorldTransform();
+    });
+    document.getElementById("btnZoomOut").addEventListener("click", () => {
+      const vpW = canvasViewport.clientWidth / 2;
+      const vpH = canvasViewport.clientHeight / 2;
+      const wx = (vpW - state.panX) / state.zoom;
+      const wy = (vpH - state.panY) / state.zoom;
+      state.zoom = clamp(state.zoom / 1.15, 0.35, 2.0);
+      state.panX = vpW - wx * state.zoom;
+      state.panY = vpH - wy * state.zoom;
+      applyWorldTransform();
+    });
+
+    // 拖拽空白画布平移 & 拖拽表头移动单张表
+    let panDrag = null;
+    let tableDrag = null;
+
+    canvasViewport.addEventListener("mousedown", (e) => {
+      if (e.target.closest(".canvas-table-node") || e.target.closest(".exclusion-panel")) return;
+      e.preventDefault();
+      canvasViewport.classList.add("is-panning");
+      panDrag = {
+        startX: e.clientX,
+        startY: e.clientY,
+        origPanX: state.panX,
+        origPanY: state.panY
+      };
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (panDrag) {
+        state.panX = panDrag.origPanX + (e.clientX - panDrag.startX);
+        state.panY = panDrag.origPanY + (e.clientY - panDrag.startY);
+        applyWorldTransform();
+        return;
+      }
+      if (tableDrag) {
+        const dx = (e.clientX - tableDrag.startX) / state.zoom;
+        const dy = (e.clientY - tableDrag.startY) / state.zoom;
+        tableDrag.table.x = Math.round(tableDrag.origX + dx);
+        tableDrag.table.y = Math.round(tableDrag.origY + dy);
+        tableDrag.cardEl.style.left = `${tableDrag.table.x}px`;
+        tableDrag.cardEl.style.top = `${tableDrag.table.y}px`;
+        const { tableEvals, bestRef } = computeAll();
+        updateGeometryAndWires(tableEvals, bestRef);
+      }
+    });
+
+    window.addEventListener("mouseup", () => {
+      if (panDrag) {
+        canvasViewport.classList.remove("is-panning");
+        panDrag = null;
+      }
+      if (tableDrag) {
+        tableDrag.cardEl.classList.remove("is-dragging");
+        tableDrag = null;
+      }
+    });
+
+    // =========================================================================
+    // 7. 顶部按钮、标签栏与路线控制栏渲染
     // =========================================================================
     const tagsContainer = document.getElementById("tagsContainer");
     const btnResetTags = document.getElementById("btnResetTags");
     const btnTriggerExpand = document.getElementById("btnTriggerExpand");
-    const btnCardTrigger = document.getElementById("btnCardTrigger");
     const btnOneRef = document.getElementById("btnOneRef");
-    const preTriggerCard = document.getElementById("preTriggerCard");
     const routePillsWrap = document.getElementById("routePillsWrap");
-    const wiringHint = document.getElementById("wiringHint");
+    const btnClearFocus = document.getElementById("btnClearFocus");
     const newTablePopover = document.getElementById("newTablePopover");
     const ntpChecks = document.getElementById("ntpChecks");
     const exclusionPanel = document.getElementById("exclusionPanel");
+    const reconnectToast = document.getElementById("reconnectToast");
 
-    btnTriggerExpand.addEventListener("click", () => {
-      spawnInitialAnchorTable();
-    });
-    btnCardTrigger.addEventListener("click", () => {
-      spawnInitialAnchorTable();
-    });
+    btnTriggerExpand.addEventListener("click", () => spawnInitialAnchorTable(true));
 
     btnOneRef.addEventListener("click", () => {
-      if (!state.triggered) {
-        spawnInitialAnchorTable();
-      }
+      if (state.tables.length === 0) spawnInitialAnchorTable(false);
       state.showReference = !state.showReference;
       state.showExclusionPanel = state.showReference;
       refreshAll();
@@ -2527,10 +2657,13 @@
       exclusionPanel.classList.remove("open");
     });
 
-    // 手动“+ 新建表”
+    btnClearFocus.addEventListener("click", () => {
+      state.focusedRouteId = null;
+      refreshAll();
+    });
+
     document.getElementById("btnNewTable").addEventListener("click", (e) => {
       e.stopPropagation();
-      if (!state.triggered) spawnInitialAnchorTable();
       state.newTablePopoverOpen = !state.newTablePopoverOpen;
       if (state.newTablePopoverOpen) {
         ntpChecks.innerHTML = state.tags.map((t, idx) => `
@@ -2553,26 +2686,22 @@
       const chosen = checked.length > 0 ? checked : (state.tags[0] ? [state.tags[0].text] : ["跨会话自动提炼记忆"]);
       const tId = `tbl_${state.nextTableSeq++}`;
       const rightMostX = state.tables.length > 0
-        ? Math.max(...state.tables.map((t) => t.x + 416)) + 70
-        : 28;
-      const newTbl = {
+        ? Math.max(...state.tables.map((t) => t.x + TABLE_CARD_WIDTH)) + TABLE_GAP_X
+        : 0;
+      state.tables.push({
         id: tId,
         title: `自定义表：${chosen.slice(0, 2).join(" / ")}${chosen.length > 2 ? "…" : ""}`,
         isPrimary: false,
         coverTags: chosen,
         candidateIds: pickCandidatesForTags(chosen, false),
         anchorId: null,
-        focusedCompId: null,
         x: rightMostX,
-        y: 26 + ((state.tables.length % 2) * 24)
-      };
-      state.tables.push(newTbl);
+        y: 0
+      });
       state.newTablePopoverOpen = false;
       newTablePopover.classList.remove("open");
       refreshAll();
-      requestAnimationFrame(() => {
-        document.getElementById("canvasViewport").scrollTo({ left: Math.max(0, newTbl.x - 140), behavior: "smooth" });
-      });
+      requestAnimationFrame(() => fitCanvasToScreen());
     });
 
     function isDefaultTags() {
@@ -2586,11 +2715,10 @@
 
     function renderTagsBar() {
       tagsContainer.innerHTML = "";
-
-      const lw = document.createElement("div");
-      lw.className = "tags-label-wrap";
-      lw.innerHTML = `<span class="tags-label">AI 标签靶心：</span><span class="tags-hint">点权重切换 · 点0~3调需求</span>`;
-      tagsContainer.appendChild(lw);
+      const lbl = document.createElement("span");
+      lbl.className = "tags-label";
+      lbl.textContent = "AI 标签靶心：";
+      tagsContainer.appendChild(lbl);
 
       state.tags.forEach((tagObj, idx) => {
         const cap = document.createElement("div");
@@ -2608,9 +2736,8 @@
             const val = inp.value.trim();
             const oldText = tagObj.text;
             state.editingTagIndex = -1;
-            if (!val) {
-              state.tags.splice(idx, 1);
-            } else if (!state.tags.some((t, i) => i !== idx && t.text === val)) {
+            if (!val) state.tags.splice(idx, 1);
+            else if (!state.tags.some((t, i) => i !== idx && t.text === val)) {
               state.tags[idx].text = val;
               state.tables.forEach((tb) => {
                 tb.coverTags = tb.coverTags.map((ct) => (ct === oldText ? val : ct));
@@ -2634,7 +2761,6 @@
         pBtn.type = "button";
         pBtn.className = `tag-prio-btn prio-${tagObj.priority}`;
         pBtn.textContent = pMeta.label;
-        pBtn.title = `优先级：${pMeta.label}(×${pMeta.weight}) · 点击切换`;
         pBtn.addEventListener("click", (e) => {
           e.stopPropagation();
           tagObj.priority = pMeta.next;
@@ -2644,7 +2770,6 @@
 
         const span = document.createElement("span");
         span.className = "tag-text";
-        span.title = "点击修改标签文字";
         span.textContent = tagObj.text;
         span.addEventListener("click", () => {
           state.editingTagIndex = idx;
@@ -2717,8 +2842,7 @@
         cap.appendChild(inp);
         box.appendChild(cap);
 
-        const unused = SUGGEST_TAGS.filter((s) => !state.tags.some((t) => t.text === s));
-        unused.forEach((sug) => {
+        SUGGEST_TAGS.filter((s) => !state.tags.some((t) => t.text === s)).forEach((sug) => {
           const b = document.createElement("button");
           b.type = "button";
           b.className = "btn-suggest";
@@ -2750,7 +2874,6 @@
     });
 
     function renderCanvasToolbar(routeEvals) {
-      btnTriggerExpand.textContent = state.triggered ? "↺ 重置首表锚点(Mem0)" : "差一点，展开比对";
       btnOneRef.classList.toggle("active", state.showReference);
       btnOneRef.textContent = state.showReference ? "┄ 一键参考：已开启" : "┄ 一键参考（参考线+排除清单）";
 
@@ -2759,60 +2882,89 @@
         const steps = state.routes[rm.id];
         const ev = routeEvals[rm.id];
         const isAct = state.activeRouteId === rm.id;
+        const isFoc = state.focusedRouteId === rm.id;
 
         const pill = document.createElement("div");
         pill.className = "route-slot-pill" + (isAct ? " active" : "");
-        const txt = ev ? `${rm.symbol} ${rm.name} · ${ev.totalScore.toFixed(1)}分` : `${rm.symbol} ${rm.name} (空)`;
-        pill.innerHTML = `<span>${txt}</span>`;
+        pill.style.borderColor = isAct || isFoc ? rm.color : "#cccccc";
+
+        const chainNames = ev
+          ? ev.orderedParts.map((op) => `${op.numLabel}${op.part.name}`).join(" → ")
+          : "未选点";
+        const scoreStr = ev ? ` (${ev.totalScore.toFixed(1)}分)` : "";
+
+        pill.innerHTML = `
+          <span class="route-color-dot" style="background:${rm.color};"></span>
+          <span style="color:${isAct ? rm.color : "#111"};">${rm.name}：${escapeHtml(chainNames)}${scoreStr}</span>
+        `;
 
         if (steps.length > 0) {
           const clr = document.createElement("button");
           clr.type = "button";
           clr.className = "r-clear";
-          clr.title = `删除${rm.name}`;
+          clr.title = `清空${rm.name}`;
           clr.textContent = "×";
           clr.addEventListener("click", (e) => {
             e.stopPropagation();
             state.routes[rm.id] = [];
+            if (state.focusedRouteId === rm.id) state.focusedRouteId = null;
             if (state.reconnecting && state.reconnecting.routeId === rm.id) state.reconnecting = null;
             refreshAll();
           });
           pill.appendChild(clr);
         }
 
+        pill.addEventListener("mouseenter", () => {
+          if (steps.length > 0) {
+            state.hoveredRouteId = rm.id;
+            syncDimmingAndHover();
+          }
+        });
+        pill.addEventListener("mouseleave", () => {
+          if (state.hoveredRouteId === rm.id) {
+            state.hoveredRouteId = null;
+            syncDimmingAndHover();
+          }
+        });
         pill.addEventListener("click", () => {
-          state.activeRouteId = rm.id;
+          if (state.activeRouteId === rm.id && steps.length > 0) {
+            // 再次点击当前路线标签：切换单路线高亮聚焦 / 全局显示
+            state.focusedRouteId = state.focusedRouteId === rm.id ? null : rm.id;
+          } else {
+            state.activeRouteId = rm.id;
+            state.focusedRouteId = steps.length > 0 ? rm.id : null;
+          }
           state.reconnecting = null;
           refreshAll();
         });
+
         routePillsWrap.appendChild(pill);
       });
 
-      const curMeta = ROUTE_META.find((r) => r.id === state.activeRouteId);
-      if (!state.triggered) {
-        wiringHint.innerHTML = `<span>请先点击右上角或画布中央的<strong>「差一点，展开比对」</strong>展开首张锚点十字表</span>`;
-      } else if (state.reconnecting) {
-        wiringHint.innerHTML = `<span class="reconnect-banner">正在重连【${curMeta.symbol}${curMeta.name}】断开的节点 → 请点击任意表中的新目标圆点（按 Esc 取消）</span>`;
+      btnClearFocus.style.display = state.focusedRouteId ? "inline-block" : "none";
+
+      if (state.reconnecting) {
+        const rm = ROUTE_META.find((r) => r.id === state.reconnecting.routeId);
+        reconnectToast.classList.add("open");
+        reconnectToast.textContent = `正在重连【${rm.name}】断开段 → 请点击目标候选点或列表行（Esc 取消）`;
       } else {
-        wiringHint.innerHTML = `<span>当前路线：<strong>${curMeta.symbol} ${curMeta.name}</strong>（拖拽表头可自由移动十字表；点圆点组路线或设为新锚点；点表右侧虚线胶囊长出补位表）</span>`;
+        reconnectToast.classList.remove("open");
       }
     }
 
     // =========================================================================
-    // 7. 自由线索画布渲染（可拖拽相对十字表 + 缺口补位胶囊 + 全局 SVG 连线 + 排除清单）
+    // 8. 十字表（8px/12px圆点 + ①②③编号 + 右侧不截断列表）与边框端口贝塞尔连线
     // =========================================================================
-    const canvasViewport = document.getElementById("canvasViewport");
-    const canvasPlane = document.getElementById("canvasPlane");
-    const tablesLayer = document.getElementById("tablesLayer");
     const pendingWireLayer = document.getElementById("pendingWireLayer");
     const refWireLayer = document.getElementById("refWireLayer");
     const routeWireLayer = document.getElementById("routeWireLayer");
     const hoverWireLayer = document.getElementById("hoverWireLayer");
     const hoverCard = document.getElementById("hoverCard");
 
-    // 节点屏幕坐标表：key = `${tableId}::${compId}` -> { gx, gy, r, tableId, compId, itemEval }
-    let canvasNodeCoords = {};
-    let dragState = null;
+    // 世界坐标缓存：key = `${tableId}::${compId}` -> { wx, wy, tableId, compId, itemEval }
+    let worldNodeMap = {};
+    // 表边框世界坐标缓存：tableId -> { left, right, top, bottom, dividerX, plotTop, plotBottom }
+    let worldTableBoxes = {};
 
     function svgEl(tag, attrs) {
       const el = document.createElementNS(SVG_NS, tag);
@@ -2822,36 +2974,33 @@
       return el;
     }
 
-    function drawRelativeCrossSvg(svgNode, W, H, padX, padY, hasAnchor) {
+    function drawPlotCross(svgNode, W, H, padX, padY, hasAnchor) {
       svgNode.innerHTML = "";
-      const iw = Math.max(60, W - padX * 2);
-      const ih = Math.max(60, H - padY * 2);
+      const iw = W - padX * 2;
+      const ih = H - padY * 2;
       const ox = padX + iw / 2;
       const oy = padY + ih / 2;
 
       svgNode.appendChild(svgEl("rect", {
         x: padX, y: padY, width: iw, height: ih,
-        fill: "none", stroke: "#ededed", "stroke-width": 1
+        fill: "none", stroke: "#eceef2", "stroke-width": 1
       }));
-
       svgNode.appendChild(svgEl("line", {
         x1: padX, y1: oy, x2: padX + iw, y2: oy,
-        stroke: "#1a1a1a", "stroke-width": 1.15,
+        stroke: "#222222", "stroke-width": 1.1,
         "stroke-dasharray": hasAnchor ? "none" : "4,3"
       }));
       svgNode.appendChild(svgEl("line", {
         x1: ox, y1: padY, x2: ox, y2: padY + ih,
-        stroke: "#1a1a1a", "stroke-width": 1.15,
+        stroke: "#222222", "stroke-width": 1.1,
         "stroke-dasharray": hasAnchor ? "none" : "4,3"
       }));
     }
 
-    function onCandidateClick(table, compId) {
-      table.focusedCompId = compId;
+    function onCandidateSelect(table, compId) {
       const rId = state.activeRouteId;
       const steps = state.routes[rId];
 
-      // 若存在指向该补位表的灰色待定线，点击候选后正式接通并清除待定灰线
       if (state.pendingWire && state.pendingWire.toTableId === table.id) {
         const pw = state.pendingWire;
         state.pendingWire = null;
@@ -2870,7 +3019,6 @@
       const existIdx = steps.findIndex((s) => s.tableId === table.id);
       if (existIdx >= 0) {
         if (steps[existIdx].compId === compId) {
-          // 再次点击同一点可从当前路线移除
           steps.splice(existIdx, 1);
         } else {
           steps[existIdx].compId = compId;
@@ -2882,43 +3030,11 @@
       refreshAll();
     }
 
-    function setTableNewAnchor(table, newAnchorCompId) {
-      table.anchorId = newAnchorCompId;
-      table.focusedCompId = newAnchorCompId;
-      refreshAll();
-    }
-
-    function renderCanvasTables(tableEvals, bestRef) {
-      preTriggerCard.style.display = state.triggered && state.tables.length > 0 ? "none" : "flex";
-
-      if (!state.triggered || state.tables.length === 0) {
-        tablesLayer.innerHTML = "";
-        pendingWireLayer.innerHTML = "";
-        refWireLayer.innerHTML = "";
-        routeWireLayer.innerHTML = "";
-        hoverWireLayer.innerHTML = "";
-        return;
-      }
-
-      // 调整画布平面尺寸以容纳最右/最下表及右侧补位胶囊
-      const vpW = canvasViewport.clientWidth;
-      const vpH = canvasViewport.clientHeight;
-      const maxRight = Math.max(...state.tables.map((t) => t.x + 416 + 220), vpW);
-      const maxBottom = Math.max(...state.tables.map((t) => t.y + 440), vpH);
-      canvasPlane.style.width = `${maxRight}px`;
-      canvasPlane.style.height = `${maxBottom}px`;
-
-      // 清理已删除的表 DOM
-      const validTableIds = new Set(state.tables.map((t) => t.id));
+    function renderCanvasTablesDom(tableEvals, bestRef) {
+      const validIds = new Set(state.tables.map((t) => t.id));
       Array.from(tablesLayer.children).forEach((el) => {
-        if (!validTableIds.has(el.getAttribute("data-table-id"))) el.remove();
+        if (!validIds.has(el.getAttribute("data-table-id"))) el.remove();
       });
-
-      const planeRect = canvasPlane.getBoundingClientRect();
-      canvasNodeCoords = {};
-
-      const padX = 30;
-      const padY = 28;
 
       tableEvals.forEach((te) => {
         const tbl = te.table;
@@ -2931,35 +3047,38 @@
           cardEl.innerHTML = `
             <div class="ctn-header">
               <div class="ctn-title-wrap">
-                <div class="ctn-title"></div>
-                <div class="ctn-tags-sub"></div>
+                <span class="ctn-title"></span>
+                <span class="ctn-tags-sub"></span>
               </div>
               <button type="button" class="ctn-close" title="删除此表">×</button>
             </div>
-            <div class="ctn-anchor-bar" style="display:none;"></div>
-            <div class="ctn-plot">
-              <svg class="ctn-grid-svg" xmlns="http://www.w3.org/2000/svg"></svg>
-              <span class="quad-corner tr">更省心也更合你意</span>
-              <span class="quad-corner br">更省心但差点意思</span>
-              <span class="quad-corner tl">更合你意但更折腾</span>
-              <span class="quad-corner bl">不如原来的</span>
-              <div class="plot-nodes-layer"></div>
+            <div class="ctn-body">
+              <div class="ctn-plot">
+                <svg class="ctn-grid-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+                <span class="quad-corner tr">更省心也更合你意</span>
+                <span class="quad-corner br">更省心但差点意思</span>
+                <span class="quad-corner tl">更合你意但更折腾</span>
+                <span class="quad-corner bl">不如原来的</span>
+                <div class="plot-nodes-layer"></div>
+              </div>
+              <div class="ctn-side">
+                <div class="side-list"></div>
+                <div class="ctn-elim"></div>
+              </div>
             </div>
-            <div class="ctn-elim"></div>
             <div class="table-gap-rail"></div>
           `;
 
-          // 拖拽表头移动位置
-          const headerEl = cardEl.querySelector(".ctn-header");
-          headerEl.addEventListener("mousedown", (e) => {
+          cardEl.querySelector(".ctn-header").addEventListener("mousedown", (e) => {
             if (e.target.closest(".ctn-close")) return;
             e.preventDefault();
+            e.stopPropagation();
             cardEl.classList.add("is-dragging");
-            dragState = {
+            tableDrag = {
               table: tbl,
               cardEl,
-              startMouseX: e.clientX,
-              startMouseY: e.clientY,
+              startX: e.clientX,
+              startY: e.clientY,
               origX: tbl.x,
               origY: tbl.y
             };
@@ -2973,7 +3092,6 @@
             if (state.pendingWire && (state.pendingWire.fromTableId === tbl.id || state.pendingWire.toTableId === tbl.id)) {
               state.pendingWire = null;
             }
-            if (state.tables.length === 0) state.triggered = false;
             refreshAll();
           });
 
@@ -2983,155 +3101,75 @@
         cardEl.style.left = `${tbl.x}px`;
         cardEl.style.top = `${tbl.y}px`;
 
-        const originNote = te.anchorItem
-          ? `原点锚点：${te.anchorItem.part.name}`
-          : `原点：本表候选中位数`;
-        cardEl.querySelector(".ctn-title").textContent = `${tbl.title}（${originNote}）`;
+        const originTxt = te.anchorItem ? `原点锚点：${te.anchorItem.part.name}` : `原点：本表候选中位数`;
+        cardEl.querySelector(".ctn-title").textContent = `${tbl.title}（${originTxt}）`;
         cardEl.querySelector(".ctn-tags-sub").textContent =
-          `负责标签：${te.effectiveTags.map((t) => `[${t.text}]`).join(" ")}`;
+          `覆盖标签：${te.effectiveTags.map((t) => `[${t.text}]`).join(" ")}`;
 
-        // 设为新锚点操作条
-        const anchorBar = cardEl.querySelector(".ctn-anchor-bar");
-        const focusedActive = tbl.focusedCompId
-          ? te.activeItems.find((it) => it.part.id === tbl.focusedCompId)
-          : null;
-
-        if (focusedActive && (!te.anchorItem || focusedActive.part.id !== te.anchorItem.part.id)) {
-          anchorBar.style.display = "flex";
-          anchorBar.innerHTML = `
-            <span>已点选：<strong>${escapeHtml(focusedActive.part.name)}</strong></span>
-            <button type="button" class="btn-set-anchor">◎ 设为新锚点（以它为中心重排）</button>
-          `;
-          anchorBar.querySelector(".btn-set-anchor").onclick = (e) => {
-            e.stopPropagation();
-            setTableNewAnchor(tbl, focusedActive.part.id);
-          };
-        } else {
-          anchorBar.style.display = "none";
-        }
-
-        // 绘制相对十字坐标系与候选圆点
-        const plotEl = cardEl.querySelector(".ctn-plot");
-        const gridSvg = cardEl.querySelector(".ctn-grid-svg");
-        const nodesLayer = cardEl.querySelector(".plot-nodes-layer");
-
-        const pRect = plotEl.getBoundingClientRect();
-        const W = pRect.width || 413;
-        const H = pRect.height || 296;
-        const iw = W - padX * 2;
-        const ih = H - padY * 2;
-        const cx0 = padX + iw / 2;
-        const cy0 = padY + ih / 2;
-
-        drawRelativeCrossSvg(gridSvg, W, H, padX, padY, Boolean(te.anchorItem));
-
-        const activeCompIds = new Set(te.activeItems.map((it) => it.part.id));
-        Array.from(nodesLayer.children).forEach((ch) => {
-          if (!activeCompIds.has(ch.getAttribute("data-comp-id"))) ch.remove();
-        });
-
-        const labelRects = [];
+        // 渲染右侧完整无截断编号列表（锚点固定顶部第一条单独标注“锚点”）
+        const sideListEl = cardEl.querySelector(".side-list");
+        sideListEl.innerHTML = "";
 
         te.activeItems.forEach((it) => {
           const cid = it.part.id;
-          const isAnchor = Boolean(te.anchorItem && te.anchorItem.part.id === cid);
-          const lx = cx0 + (it.relX / te.maxAbsX) * (iw / 2);
-          const ly = cy0 - (it.relY / te.maxAbsY) * (ih / 2);
-          const r = it.radius;
-
-          const gx = (pRect.left - planeRect.left) + lx;
-          const gy = (pRect.top - planeRect.top) + ly;
           const key = `${tbl.id}::${cid}`;
-          canvasNodeCoords[key] = { gx, gy, lx, ly, r, tableId: tbl.id, compId: cid, itemEval: it };
+          const isAnchor = Boolean(te.anchorItem && te.anchorItem.part.id === cid);
 
-          const routeSyms = ROUTE_META
-            .filter((rm) => state.routes[rm.id].some((s) => s.tableId === tbl.id && s.compId === cid))
-            .map((rm) => rm.symbol);
-          const inActive = state.routes[state.activeRouteId].some((s) => s.tableId === tbl.id && s.compId === cid);
+          // 找出该候选在各条路线中的步骤序号（如 甲1、乙2）
+          const memberships = [];
+          ROUTE_META.forEach((rm) => {
+            const sIdx = state.routes[rm.id].findIndex((s) => s.tableId === tbl.id && s.compId === cid);
+            if (sIdx >= 0) memberships.push({ rm, stepNo: sIdx + 1 });
+          });
 
-          let dotEl = nodesLayer.querySelector(`.cand-dot[data-comp-id="${cid}"]`);
-          if (!dotEl) {
-            dotEl = document.createElement("div");
-            dotEl.setAttribute("data-comp-id", cid);
-            nodesLayer.appendChild(dotEl);
+          const row = document.createElement("div");
+          row.className = "side-row" + (isAnchor ? " is-anchor-row" : "");
+          row.setAttribute("data-node-key", key);
+          if (memberships.length > 0) {
+            row.style.borderLeft = `4px solid ${memberships[0].rm.color}`;
           }
-          dotEl.className = "cand-dot" +
-            (isAnchor ? " is-anchor" : "") +
-            (inActive ? " in-active-route" : "");
-          dotEl.setAttribute("data-node-key", key);
-          dotEl.style.width = `${(r * 2).toFixed(1)}px`;
-          dotEl.style.height = `${(r * 2).toFixed(1)}px`;
-          dotEl.style.left = `${lx.toFixed(1)}px`;
-          dotEl.style.top = `${ly.toFixed(1)}px`;
-          dotEl.onclick = (e) => { e.stopPropagation(); onCandidateClick(tbl, cid); };
-          dotEl.onmouseenter = () => setHoverNode(tbl.id, cid);
-          dotEl.onmouseleave = () => clearHoverNode(tbl.id, cid);
 
-          let lblEl = nodesLayer.querySelector(`.cand-label[data-comp-id="${cid}"]`);
-          if (!lblEl) {
-            lblEl = document.createElement("div");
-            lblEl.setAttribute("data-comp-id", cid);
-            nodesLayer.appendChild(lblEl);
-          }
-          const isFocused = tbl.focusedCompId === cid;
-          lblEl.className = "cand-label" + (isFocused ? " is-focused" : "");
-          lblEl.setAttribute("data-node-key", key);
+          const routeBadgesHtml = memberships.map((m) =>
+            `<span class="sr-route-chip" style="background:${m.rm.color};">${m.rm.short}${m.stepNo}</span>`
+          ).join("");
 
-          lblEl.innerHTML = `
-            ${isAnchor ? `<span class="anchor-tag-chip">锚点</span>` : ""}
-            <span>${escapeHtml(it.part.name)}</span>
-            ${routeSyms.length > 0 ? `<span style="font-family:var(--font-mono);font-size:10px;">${routeSyms.join("")}</span>` : ""}
-            ${(!isAnchor && isFocused) ? `<button type="button" class="inline-make-anchor" title="以该项目为新锚点重新排布">设为锚点</button>` : ""}
+          row.innerHTML = `
+            <div class="sr-head">
+              <div class="sr-main-title">
+                ${isAnchor ? `<span class="anchor-badge">锚点</span>` : ""}
+                <span class="sr-num">${it.numLabel}</span>
+                <span class="sr-proj">${escapeHtml(it.part.name)}</span>
+                <span class="sr-dyn">· 动态分 ${it.dynScore.toFixed(0)}</span>
+              </div>
+              <div class="sr-route-tags">
+                ${routeBadgesHtml}
+                ${!isAnchor ? `<button type="button" class="btn-row-anchor" title="将该候选设为本表新锚点">设锚点</button>` : ""}
+              </div>
+            </div>
+            <div class="sr-intro">${escapeHtml(it.part.intro)}</div>
           `;
 
-          lblEl.onclick = (e) => {
-            if (e.target.closest(".inline-make-anchor")) {
+          row.addEventListener("click", (e) => {
+            if (e.target.closest(".btn-row-anchor")) {
               e.stopPropagation();
-              setTableNewAnchor(tbl, cid);
+              tbl.anchorId = cid;
+              refreshAll();
               return;
             }
             e.stopPropagation();
-            onCandidateClick(tbl, cid);
-          };
-          lblEl.onmouseenter = () => setHoverNode(tbl.id, cid);
-          lblEl.onmouseleave = () => clearHoverNode(tbl.id, cid);
+            onCandidateSelect(tbl, cid);
+          });
+          row.addEventListener("mouseenter", (e) => setHoverNode(tbl.id, cid, e.clientX, e.clientY));
+          row.addEventListener("mousemove", (e) => updateHoverCardPos(e.clientX, e.clientY));
+          row.addEventListener("mouseleave", () => clearHoverNode(tbl.id, cid));
 
-          const lw = lblEl.offsetWidth || (it.part.name.length * 11 + 24);
-          const lh = lblEl.offsetHeight || 19;
-
-          let tx = lx + r + 6;
-          if (tx + lw > W - 5) tx = lx - r - 6 - lw;
-          tx = clamp(tx, 4, Math.max(4, W - lw - 4));
-          let ty = clamp(ly - lh / 2, 22, Math.max(22, H - lh - 20));
-
-          labelRects.push({ lblEl, tx, ty, lw, lh });
+          sideListEl.appendChild(row);
         });
 
-        // 表内项目名防遮挡微调（严禁截断）
-        labelRects.sort((a, b) => a.ty - b.ty);
-        for (let iter = 0; iter < 14; iter++) {
-          for (let i = 0; i < labelRects.length; i++) {
-            for (let j = i + 1; j < labelRects.length; j++) {
-              const a = labelRects[i];
-              const b = labelRects[j];
-              const ox = Math.min(a.tx + a.lw, b.tx + b.lw) - Math.max(a.tx, b.tx);
-              const oy = Math.min(a.ty + a.lh + 2, b.ty + b.lh + 2) - Math.max(a.ty, b.ty);
-              if (ox > 0 && oy > 0) {
-                a.ty = clamp(a.ty - oy / 2, 20, H - a.lh - 18);
-                b.ty = clamp(b.ty + oy / 2, 20, H - b.lh - 18);
-              }
-            }
-          }
-        }
-        labelRects.forEach((lr) => {
-          lr.lblEl.style.left = `${lr.tx.toFixed(1)}px`;
-          lr.lblEl.style.top = `${lr.ty.toFixed(1)}px`;
-        });
-
-        // 下方淘汰区
+        // 淘汰区
         const elimEl = cardEl.querySelector(".ctn-elim");
         if (te.elimItems.length === 0) {
-          elimEl.innerHTML = `<div class="elim-head">淘汰区（0）</div><div style="color:#999;">本表候选均通过门槛</div>`;
+          elimEl.innerHTML = `<div class="elim-head">淘汰区（0）</div>`;
         } else {
           elimEl.innerHTML = `
             <div class="elim-head">淘汰区（${te.elimItems.length} 个不上表）：</div>
@@ -3144,7 +3182,7 @@
           `;
         }
 
-        // 表右侧缺口虚线胶囊按钮：“+ 补位：xxx”
+        // 右侧缺口虚线胶囊栏
         const gapRail = cardEl.querySelector(".table-gap-rail");
         gapRail.innerHTML = "";
         te.gapTags.forEach((gTag) => {
@@ -3152,7 +3190,6 @@
           btn.type = "button";
           btn.className = "btn-gap-capsule";
           btn.textContent = `+ 补位：${gTag}`;
-          btn.title = `当前锚点/路线未点亮「${gTag}」，点击在右侧长出专项补位表`;
           btn.addEventListener("click", (e) => {
             e.stopPropagation();
             spawnGapPatchTable(tbl, gTag);
@@ -3161,287 +3198,505 @@
         });
       });
 
-      renderAllWires(tableEvals, bestRef);
-      syncHoverWires();
+      updateGeometryAndWires(tableEvals, bestRef);
     }
 
-    // 全局鼠标拖拽十字表监听
-    window.addEventListener("mousemove", (e) => {
-      if (!dragState) return;
-      const dx = e.clientX - dragState.startMouseX;
-      const dy = e.clientY - dragState.startMouseY;
-      dragState.table.x = Math.max(10, Math.round(dragState.origX + dx));
-      dragState.table.y = Math.max(10, Math.round(dragState.origY + dy));
-      dragState.cardEl.style.left = `${dragState.table.x}px`;
-      dragState.cardEl.style.top = `${dragState.table.y}px`;
+    // 测量各十字表未缩放世界坐标，渲染 8px/12px 圆点与 ①②③ 编号，并绘制边框端口贝塞尔连线
+    function updateGeometryAndWires(tableEvals, bestRef) {
+      worldNodeMap = {};
+      worldTableBoxes = {};
 
-      // 实时刷新节点全局坐标与跨表连线
-      const { tableEvals, bestRef } = computeAll();
-      renderCanvasTables(tableEvals, bestRef);
-    });
+      const padX = 34;
+      const padY = 34;
 
-    window.addEventListener("mouseup", () => {
-      if (dragState) {
-        dragState.cardEl.classList.remove("is-dragging");
-        dragState = null;
+      tableEvals.forEach((te) => {
+        const tbl = te.table;
+        const cardEl = tablesLayer.querySelector(`.canvas-table-node[data-table-id="${tbl.id}"]`);
+        if (!cardEl) return;
+
+        const plotEl = cardEl.querySelector(".ctn-plot");
+        const gridSvg = cardEl.querySelector(".ctn-grid-svg");
+        const nodesLayer = cardEl.querySelector(".plot-nodes-layer");
+
+        const cardW = cardEl.offsetWidth || TABLE_CARD_WIDTH;
+        const cardH = cardEl.offsetHeight || 455;
+        const plotLeftInCard = plotEl.offsetLeft;
+        const plotTopInCard = plotEl.offsetTop;
+        const plotW = plotEl.offsetWidth || 400;
+        const plotH = plotEl.offsetHeight || 390;
+
+        worldTableBoxes[tbl.id] = {
+          left: tbl.x,
+          right: tbl.x + cardW,
+          top: tbl.y,
+          bottom: tbl.y + cardH,
+          dividerX: tbl.x + plotLeftInCard + plotW,
+          plotTop: tbl.y + plotTopInCard,
+          plotBottom: tbl.y + plotTopInCard + plotH
+        };
+
+        drawPlotCross(gridSvg, plotW, plotH, padX, padY, Boolean(te.anchorItem));
+
+        const iw = plotW - padX * 2;
+        const ih = plotH - padY * 2;
+        const cx0 = padX + iw / 2;
+        const cy0 = padY + ih / 2;
+
+        nodesLayer.innerHTML = "";
+        const numBoxes = [];
+
+        te.activeItems.forEach((it) => {
+          const cid = it.part.id;
+          const key = `${tbl.id}::${cid}`;
+          const isAnchor = Boolean(te.anchorItem && te.anchorItem.part.id === cid);
+
+          const lx = cx0 + (it.relX / te.maxAbsX) * (iw / 2);
+          const ly = cy0 - (it.relY / te.maxAbsY) * (ih / 2);
+
+          const wx = tbl.x + plotLeftInCard + lx;
+          const wy = tbl.y + plotTopInCard + ly;
+          worldNodeMap[key] = { wx, wy, lx, ly, tableId: tbl.id, compId: cid, itemEval: it };
+
+          const matchedRoutes = ROUTE_META.filter((rm) =>
+            state.routes[rm.id].some((s) => s.tableId === tbl.id && s.compId === cid)
+          );
+          const inAnyRoute = matchedRoutes.length > 0;
+          const dotColor = inAnyRoute ? matchedRoutes[0].color : "#111111";
+
+          const dot = document.createElement("div");
+          dot.className = "cand-dot" +
+            (inAnyRoute ? " in-route" : "") +
+            (isAnchor ? " is-anchor" : "");
+          dot.setAttribute("data-node-key", key);
+          dot.style.left = `${lx.toFixed(1)}px`;
+          dot.style.top = `${ly.toFixed(1)}px`;
+          if (inAnyRoute) {
+            dot.style.background = dotColor;
+            dot.style.color = dotColor;
+          }
+          dot.addEventListener("click", (e) => { e.stopPropagation(); onCandidateSelect(tbl, cid); });
+          dot.addEventListener("mouseenter", (e) => setHoverNode(tbl.id, cid, e.clientX, e.clientY));
+          dot.addEventListener("mousemove", (e) => updateHoverCardPos(e.clientX, e.clientY));
+          dot.addEventListener("mouseleave", () => clearHoverNode(tbl.id, cid));
+          nodesLayer.appendChild(dot);
+
+          const numEl = document.createElement("div");
+          numEl.className = "cand-num-tag";
+          numEl.setAttribute("data-node-key", key);
+          numEl.textContent = it.numLabel;
+          if (inAnyRoute) numEl.style.color = dotColor;
+          numEl.addEventListener("click", (e) => { e.stopPropagation(); onCandidateSelect(tbl, cid); });
+          numEl.addEventListener("mouseenter", (e) => setHoverNode(tbl.id, cid, e.clientX, e.clientY));
+          numEl.addEventListener("mousemove", (e) => updateHoverCardPos(e.clientX, e.clientY));
+          numEl.addEventListener("mouseleave", () => clearHoverNode(tbl.id, cid));
+          nodesLayer.appendChild(numEl);
+
+          const offsetR = inAnyRoute ? 8 : 6;
+          let nx = lx + offsetR;
+          if (nx + 18 > plotW - 6) nx = lx - offsetR - 16;
+          let ny = ly - 8;
+          numBoxes.push({ numEl, nx, ny, w: 16, h: 16 });
+        });
+
+        // 编号微避让防止重叠
+        for (let iter = 0; iter < 10; iter++) {
+          for (let i = 0; i < numBoxes.length; i++) {
+            for (let j = i + 1; j < numBoxes.length; j++) {
+              const a = numBoxes[i];
+              const b = numBoxes[j];
+              if (Math.abs(a.nx - b.nx) < 15 && Math.abs(a.ny - b.ny) < 15) {
+                a.ny -= 4;
+                b.ny += 4;
+              }
+            }
+          }
+        }
+        numBoxes.forEach((nb) => {
+          nb.numEl.style.left = `${nb.nx.toFixed(1)}px`;
+          nb.numEl.style.top = `${nb.ny.toFixed(1)}px`;
+        });
+      });
+
+      renderBorderPortWires(bestRef);
+      syncDimmingAndHover();
+    }
+
+    // 同一表边框上的多个出入口按点 Y 坐标排序并错开 >= 14px，绝不重叠
+    function assignStaggeredPorts(portRequests, minBound, maxBound, minSpacing = 14) {
+      if (portRequests.length === 0) return;
+      portRequests.sort((a, b) => (a.desiredY - b.desiredY) || (a.order - b.order));
+      portRequests.forEach((p) => {
+        p.portY = clamp(p.desiredY, minBound, maxBound);
+      });
+      for (let i = 1; i < portRequests.length; i++) {
+        if (portRequests[i].portY - portRequests[i - 1].portY < minSpacing) {
+          portRequests[i].portY = portRequests[i - 1].portY + minSpacing;
+        }
       }
-    });
+      const overflow = portRequests[portRequests.length - 1].portY - maxBound;
+      if (overflow > 0) {
+        for (let i = portRequests.length - 1; i >= 0; i--) {
+          portRequests[i].portY = Math.max(minBound, portRequests[i].portY - overflow);
+          if (i > 0 && portRequests[i].portY - portRequests[i - 1].portY < minSpacing) {
+            portRequests[i - 1].portY = portRequests[i].portY - minSpacing;
+          }
+        }
+      }
+    }
 
-    function applyLinkStroke(el, mode, customWidth) {
-      const w = customWidth || (mode === "mcp" || mode === "api" ? 2 : (mode === "unknown" ? 1.15 : 1.6));
-      el.setAttribute("stroke-width", String(w));
+    function applyWireStrokePattern(el, mode, color, strokeW) {
+      const finalColor = mode === "unknown" ? "#888888" : color;
+      el.setAttribute("stroke", finalColor);
+      el.setAttribute("stroke-width", String(strokeW));
       if (mode === "mcp" || mode === "api") {
-        el.setAttribute("stroke", "#111111");
         el.setAttribute("stroke-dasharray", "none");
       } else if (mode === "semi") {
-        el.setAttribute("stroke", "#111111");
-        el.setAttribute("stroke-dasharray", "7,4.5");
+        el.setAttribute("stroke-dasharray", "9,6");
       } else if (mode === "manual") {
-        el.setAttribute("stroke", "#222222");
-        el.setAttribute("stroke-dasharray", "1.8,4.5");
+        el.setAttribute("stroke-dasharray", "2,6");
         el.setAttribute("stroke-linecap", "round");
       } else {
-        el.setAttribute("stroke", "#909090");
         el.setAttribute("stroke-dasharray", "none");
       }
     }
 
-    function drawQuestionMark(layer, x, y) {
+    function drawUnknownQuestionBadge(layer, x, y, borderColor) {
       const g = svgEl("g", { transform: `translate(${x.toFixed(1)}, ${y.toFixed(1)})` });
       g.appendChild(svgEl("rect", {
-        x: -7, y: -7, width: 14, height: 14, rx: 3,
-        fill: "#ffffff", stroke: "#777777", "stroke-width": 1
+        x: -8, y: -8, width: 16, height: 16, rx: 3,
+        fill: "#ffffff", stroke: borderColor || "#777777", "stroke-width": 1.5
       }));
-      const t = svgEl("text", {
-        x: 0, y: 3.5, "text-anchor": "middle",
-        fill: "#222222", "font-size": "10", "font-weight": "700",
+      const txt = svgEl("text", {
+        x: 0, y: 4, "text-anchor": "middle",
+        fill: "#222222", "font-size": "12", "font-weight": "700",
         "font-family": "ui-monospace, Consolas, monospace"
       });
-      t.textContent = "?";
-      g.appendChild(t);
+      txt.textContent = "?";
+      g.appendChild(txt);
       layer.appendChild(g);
     }
 
-    function drawRouteEndpointSymbol(layer, symbol, x, y) {
-      const g = svgEl("g", { transform: `translate(${x.toFixed(1)}, ${y.toFixed(1)})` });
-      if (symbol === "●") {
-        g.appendChild(svgEl("circle", { cx: 0, cy: 0, r: 4.6, fill: "#111111", stroke: "#ffffff", "stroke-width": 1.3 }));
-      } else if (symbol === "■") {
-        g.appendChild(svgEl("rect", { x: -4.2, y: -4.2, width: 8.4, height: 8.4, fill: "#111111", stroke: "#ffffff", "stroke-width": 1.3 }));
-      } else {
-        g.appendChild(svgEl("polygon", { points: "0,-5.4 5,4 -5,4", fill: "#111111", stroke: "#ffffff", "stroke-width": 1.2 }));
+    // 规则 4：点 -> 水平至本表右边框 6px 出口圆点 -> 三次贝塞尔曲线 -> 下表左边框 6px 入口圆点 -> 水平至目标点
+    function buildPortRoutedPath(srcPos, dstPos, srcBox, dstBox, outPortY, inPortY) {
+      // 若两表横向排列（常规左->右）
+      if (dstBox.left >= srcBox.left) {
+        const outX = srcBox.right;
+        const inX = dstBox.left;
+        const jogOutX = srcBox.dividerX - 12;
+        const jogInX = inX + 12;
+        const ctrl = Math.max(58, Math.abs(inX - outX) * 0.45);
+
+        const internalOutD = Math.abs(outPortY - srcPos.wy) < 1
+          ? `M ${srcPos.wx.toFixed(1)} ${srcPos.wy.toFixed(1)} L ${outX.toFixed(1)} ${outPortY.toFixed(1)}`
+          : `M ${srcPos.wx.toFixed(1)} ${srcPos.wy.toFixed(1)} L ${jogOutX.toFixed(1)} ${srcPos.wy.toFixed(1)} L ${(jogOutX + 10).toFixed(1)} ${outPortY.toFixed(1)} L ${outX.toFixed(1)} ${outPortY.toFixed(1)}`;
+
+        const bezierD = `M ${outX.toFixed(1)} ${outPortY.toFixed(1)} C ${(outX + ctrl).toFixed(1)} ${outPortY.toFixed(1)}, ${(inX - ctrl).toFixed(1)} ${inPortY.toFixed(1)}, ${inX.toFixed(1)} ${inPortY.toFixed(1)}`;
+
+        const internalInD = Math.abs(inPortY - dstPos.wy) < 1
+          ? `M ${inX.toFixed(1)} ${inPortY.toFixed(1)} L ${dstPos.wx.toFixed(1)} ${dstPos.wy.toFixed(1)}`
+          : `M ${inX.toFixed(1)} ${inPortY.toFixed(1)} L ${jogInX.toFixed(1)} ${inPortY.toFixed(1)} L ${(jogInX + 10).toFixed(1)} ${dstPos.wy.toFixed(1)} L ${dstPos.wx.toFixed(1)} ${dstPos.wy.toFixed(1)}`;
+
+        return {
+          fullD: `${internalOutD} ${bezierD} ${internalInD}`,
+          outPort: { x: outX, y: outPortY },
+          inPort: { x: inX, y: inPortY },
+          mid: { x: (outX + inX) / 2, y: (outPortY + inPortY) / 2 }
+        };
       }
-      layer.appendChild(g);
-    }
 
-    function makeBezier(x1, y1, x2, y2, yOff = 0) {
-      const sy1 = y1 + yOff;
-      const sy2 = y2 + yOff;
-      const dx = x2 - x1;
-      const span = Math.max(45, Math.abs(dx) * 0.36);
-      const dir = dx >= 0 ? 1 : -1;
-      const c1x = x1 + span * dir;
-      const c2x = x2 - span * dir;
+      // 若用户将目标表拖到了源表左侧（反向右->左：仍走源表右出口 -> 大弧度贝塞尔 -> 目标表左入口，保证端口语义一致）
+      const outX = srcBox.right;
+      const inX = dstBox.left;
+      const ctrl = 90;
+      const fullD =
+        `M ${srcPos.wx.toFixed(1)} ${srcPos.wy.toFixed(1)} L ${outX.toFixed(1)} ${outPortY.toFixed(1)} ` +
+        `C ${(outX + ctrl).toFixed(1)} ${outPortY.toFixed(1)}, ${(inX - ctrl).toFixed(1)} ${inPortY.toFixed(1)}, ${inX.toFixed(1)} ${inPortY.toFixed(1)} ` +
+        `L ${dstPos.wx.toFixed(1)} ${dstPos.wy.toFixed(1)}`;
       return {
-        d: `M ${x1.toFixed(1)} ${sy1.toFixed(1)} C ${c1x.toFixed(1)} ${sy1.toFixed(1)}, ${c2x.toFixed(1)} ${sy2.toFixed(1)}, ${x2.toFixed(1)} ${sy2.toFixed(1)}`,
-        mx: (x1 + x2) / 2,
-        my: (sy1 + sy2) / 2
+        fullD,
+        outPort: { x: outX, y: outPortY },
+        inPort: { x: inX, y: inPortY },
+        mid: { x: (outX + inX) / 2, y: (outPortY + inPortY) / 2 }
       };
     }
 
-    function renderAllWires(tableEvals, bestRef) {
+    function renderBorderPortWires(bestRef) {
       pendingWireLayer.innerHTML = "";
       refWireLayer.innerHTML = "";
       routeWireLayer.innerHTML = "";
 
-      const planeRect = canvasPlane.getBoundingClientRect();
-
-      // 1) 缺口补位表生成后的“灰色待定线”
+      // 1) 缺口补位待定灰线（同样从源表右端口连向新表左端口）
       if (state.pendingWire) {
         const pw = state.pendingWire;
-        const srcKey = `${pw.fromTableId}::${pw.fromCompId}`;
-        const srcPos = canvasNodeCoords[srcKey];
-        const targetCard = tablesLayer.querySelector(`.canvas-table-node[data-table-id="${pw.toTableId}"] .ctn-plot`);
-
-        if (srcPos && targetCard) {
-          const tRect = targetCard.getBoundingClientRect();
-          const tx = (tRect.left - planeRect.left) + tRect.width / 2;
-          const ty = (tRect.top - planeRect.top) + tRect.height / 2;
-          const bz = makeBezier(srcPos.gx, srcPos.gy, tx, ty, 0);
-
+        const srcPos = worldNodeMap[`${pw.fromTableId}::${pw.fromCompId}`];
+        const srcBox = worldTableBoxes[pw.fromTableId];
+        const dstBox = worldTableBoxes[pw.toTableId];
+        if (srcPos && srcBox && dstBox) {
+          const outX = srcBox.right;
+          const outY = srcPos.wy;
+          const inX = dstBox.left;
+          const inY = (dstBox.plotTop + dstBox.plotBottom) / 2;
+          const ctrl = Math.max(55, Math.abs(inX - outX) * 0.45);
+          const d = `M ${srcPos.wx.toFixed(1)} ${outY.toFixed(1)} L ${outX.toFixed(1)} ${outY.toFixed(1)} C ${(outX + ctrl).toFixed(1)} ${outY.toFixed(1)}, ${(inX - ctrl).toFixed(1)} ${inY.toFixed(1)}, ${inX.toFixed(1)} ${inY.toFixed(1)}`;
           pendingWireLayer.appendChild(svgEl("path", {
-            d: bz.d,
-            fill: "none",
-            stroke: "#888888",
-            "stroke-width": 1.8,
-            "stroke-dasharray": "5,4"
+            d, fill: "none", stroke: "#888888", "stroke-width": 2, "stroke-dasharray": "6,5"
           }));
-
-          const g = svgEl("g", { transform: `translate(${bz.mx.toFixed(1)}, ${(bz.my - 10).toFixed(1)})` });
-          g.appendChild(svgEl("rect", {
-            x: -54, y: -8, width: 108, height: 16, rx: 3,
-            fill: "#ffffff", stroke: "#888888", "stroke-width": 1, "stroke-dasharray": "3,2"
-          }));
-          const txt = svgEl("text", {
-            x: 0, y: 3.5, "text-anchor": "middle",
-            fill: "#555555", "font-size": "9.8", "font-weight": "700"
-          });
-          txt.textContent = "待定补位：点候选接通";
-          g.appendChild(txt);
-          pendingWireLayer.appendChild(g);
+          pendingWireLayer.appendChild(svgEl("circle", { cx: outX, cy: outY, r: 3, fill: "#888888" }));
+          pendingWireLayer.appendChild(svgEl("circle", { cx: inX, cy: inY, r: 3, fill: "#888888" }));
         }
       }
 
-      // 2) 一键参考：浅灰虚线绘出 Total 最高路线（不写入用户路线）
-      if (state.showReference && bestRef) {
-        const refPts = bestRef.steps
-          .map((s) => canvasNodeCoords[`${s.tableId}::${s.compId}`])
-          .filter(Boolean);
-
-        if (refPts.length === 1) {
-          refWireLayer.appendChild(svgEl("circle", {
-            cx: refPts[0].gx, cy: refPts[0].gy, r: refPts[0].r + 7,
-            fill: "none", stroke: "#888888", "stroke-width": 2, "stroke-dasharray": "4,3"
-          }));
-        } else {
-          for (let i = 0; i < refPts.length - 1; i++) {
-            const bz = makeBezier(refPts[i].gx, refPts[i].gy, refPts[i + 1].gx, refPts[i + 1].gy, -6);
+      // 2) 一键参考线（浅灰虚线）
+      if (state.showReference && bestRef && bestRef.steps.length >= 2) {
+        for (let i = 0; i < bestRef.steps.length - 1; i++) {
+          const sA = bestRef.steps[i];
+          const sB = bestRef.steps[i + 1];
+          const posA = worldNodeMap[`${sA.tableId}::${sA.compId}`];
+          const posB = worldNodeMap[`${sB.tableId}::${sB.compId}`];
+          const boxA = worldTableBoxes[sA.tableId];
+          const boxB = worldTableBoxes[sB.tableId];
+          if (posA && posB && boxA && boxB) {
+            const routed = buildPortRoutedPath(posA, posB, boxA, boxB, posA.wy - 6, posB.wy - 6);
             refWireLayer.appendChild(svgEl("path", {
-              d: bz.d,
-              fill: "none",
-              stroke: "#8d8d8d",
-              "stroke-width": 2.2,
-              "stroke-dasharray": "6,5"
+              d: routed.fullD, fill: "none", stroke: "#9ca3af", "stroke-width": 2, "stroke-dasharray": "6,5"
             }));
           }
         }
       }
 
-      // 3) 用户路线（甲 ● 3px / 乙 ■ 2px / 丙 ▲ 1.5px）
-      ROUTE_META.forEach((rm) => {
+      // 3) 收集甲/乙/丙所有跨表线段，统一按各表左右边框错开出入口 Y 坐标
+      const allSegDescs = [];
+      const outByTable = {};
+      const inByTable = {};
+
+      ROUTE_META.forEach((rm, routeOrder) => {
         const steps = state.routes[rm.id];
-        const pts = steps
-          .map((s, idx) => ({ idx, s, pos: canvasNodeCoords[`${s.tableId}::${s.compId}`] }))
+        const validPts = steps
+          .map((s, idx) => ({ idx, s, pos: worldNodeMap[`${s.tableId}::${s.compId}`] }))
           .filter((x) => Boolean(x.pos));
 
-        for (let i = 0; i < pts.length - 1; i++) {
-          const pA = pts[i];
-          const pB = pts[i + 1];
-          const lk = getLink(pA.s.compId, pB.s.compId);
-          const bz = makeBezier(pA.pos.gx, pA.pos.gy, pB.pos.gx, pB.pos.gy, rm.offset);
+        for (let i = 0; i < validPts.length - 1; i++) {
+          const pA = validPts[i];
+          const pB = validPts[i + 1];
+          if (pA.s.tableId === pB.s.tableId) continue;
 
+          const segObj = {
+            rm,
+            routeOrder,
+            stepBIdx: pB.idx,
+            srcPos: pA.pos,
+            dstPos: pB.pos,
+            srcTableId: pA.s.tableId,
+            dstTableId: pB.s.tableId,
+            lk: getLink(pA.s.compId, pB.s.compId),
+            outReq: { desiredY: pA.pos.wy, order: routeOrder, portY: pA.pos.wy },
+            inReq:  { desiredY: pB.pos.wy, order: routeOrder, portY: pB.pos.wy }
+          };
+
+          allSegDescs.push(segObj);
+          (outByTable[segObj.srcTableId] = outByTable[segObj.srcTableId] || []).push(segObj.outReq);
+          (inByTable[segObj.dstTableId] = inByTable[segObj.dstTableId] || []).push(segObj.inReq);
+        }
+      });
+
+      Object.entries(outByTable).forEach(([tId, reqs]) => {
+        const box = worldTableBoxes[tId];
+        if (box) assignStaggeredPorts(reqs, box.plotTop + 14, box.plotBottom - 14, 14);
+      });
+      Object.entries(inByTable).forEach(([tId, reqs]) => {
+        const box = worldTableBoxes[tId];
+        if (box) assignStaggeredPorts(reqs, box.plotTop + 14, box.plotBottom - 14, 14);
+      });
+
+      // 按路线分组渲染 `<g data-route-wire="A|B|C">` 便于悬停/选中时对无关路线降到 0.3 透明度
+      ROUTE_META.forEach((rm) => {
+        const gRoute = svgEl("g", { "data-route-wire": rm.id });
+        const segs = allSegDescs.filter((s) => s.rm.id === rm.id);
+
+        segs.forEach((seg) => {
+          const srcBox = worldTableBoxes[seg.srcTableId];
+          const dstBox = worldTableBoxes[seg.dstTableId];
+          if (!srcBox || !dstBox) return;
+
+          const routed = buildPortRoutedPath(
+            seg.srcPos,
+            seg.dstPos,
+            srcBox,
+            dstBox,
+            seg.outReq.portY,
+            seg.inReq.portY
+          );
+
+          // 宽透明点击热区：支持点击某段重连
           const hit = svgEl("path", {
-            d: bz.d,
+            d: routed.fullD,
             fill: "none",
             stroke: "transparent",
             "stroke-width": 14,
             class: "seg-hit-line"
           });
           const tt = svgEl("title", {});
-          tt.textContent = `${rm.symbol}${rm.name} [${LINK_LABEL[lk.mode]}]：点击此段可断开重连`;
+          tt.textContent = `${rm.name} [${LINK_LABEL[seg.lk.mode]}]：点击此段可断开重连`;
           hit.appendChild(tt);
+          hit.addEventListener("mouseenter", () => {
+            state.hoveredRouteId = rm.id;
+            syncDimmingAndHover();
+          });
+          hit.addEventListener("mouseleave", () => {
+            if (state.hoveredRouteId === rm.id) {
+              state.hoveredRouteId = null;
+              syncDimmingAndHover();
+            }
+          });
           hit.addEventListener("click", (e) => {
             e.stopPropagation();
             state.activeRouteId = rm.id;
-            state.routes[rm.id].splice(pB.idx, 1);
-            state.reconnecting = { routeId: rm.id, replaceIdx: pB.idx };
+            state.routes[rm.id].splice(seg.stepBIdx, 1);
+            state.reconnecting = { routeId: rm.id, replaceIdx: seg.stepBIdx };
             refreshAll();
           });
-          routeWireLayer.appendChild(hit);
+          gRoute.appendChild(hit);
 
-          const vis = svgEl("path", { d: bz.d, fill: "none" });
-          applyLinkStroke(vis, lk.mode, rm.strokeWidth);
-          routeWireLayer.appendChild(vis);
+          // 3px 彩色路线线条（按衔接方式实线/虚线/点线/灰+?）
+          const vis = svgEl("path", { d: routed.fullD, fill: "none" });
+          applyWireStrokePattern(vis, seg.lk.mode, rm.color, rm.strokeWidth);
+          gRoute.appendChild(vis);
 
-          if (lk.mode === "unknown") {
-            drawQuestionMark(routeWireLayer, bz.mx, bz.my);
+          // 6px 直径（半径 3px）右边框出口圆点 & 左边框入口圆点
+          gRoute.appendChild(svgEl("circle", {
+            cx: routed.outPort.x, cy: routed.outPort.y, r: 3,
+            fill: rm.color, stroke: "#ffffff", "stroke-width": 1
+          }));
+          gRoute.appendChild(svgEl("circle", {
+            cx: routed.inPort.x, cy: routed.inPort.y, r: 3,
+            fill: rm.color, stroke: "#ffffff", "stroke-width": 1
+          }));
+
+          if (seg.lk.mode === "unknown") {
+            drawUnknownQuestionBadge(gRoute, routed.mid.x, routed.mid.y, rm.color);
           }
-        }
-
-        pts.forEach((pt) => {
-          drawRouteEndpointSymbol(routeWireLayer, rm.symbol, pt.pos.gx, pt.pos.gy + rm.offset);
         });
+
+        routeWireLayer.appendChild(gRoute);
       });
     }
 
-    function setHoverNode(tableId, compId) {
-      state.hoveredNode = { tableId, compId };
-      syncHoverWires();
+    // 悬停节点与列表双向联动 + 规则 6（1px 浅灰潜在线）+ 规则 5（无关点和线降到 0.3 透明度）
+    function setHoverNode(tableId, compId, clientX, clientY) {
+      state.hoveredNode = { tableId, compId, clientX, clientY };
+      syncDimmingAndHover();
+    }
+
+    function updateHoverCardPos(clientX, clientY) {
+      if (!state.hoveredNode) return;
+      state.hoveredNode.clientX = clientX;
+      state.hoveredNode.clientY = clientY;
+      positionHoverCard(clientX, clientY);
     }
 
     function clearHoverNode(tableId, compId) {
       if (state.hoveredNode && state.hoveredNode.tableId === tableId && state.hoveredNode.compId === compId) {
         state.hoveredNode = null;
-        syncHoverWires();
+        syncDimmingAndHover();
       }
     }
 
-    // 悬停某点：浮现它到其他表各点的潜在线 + 显示一句话介绍与优缺点浮卡 + 其余降噪
-    function syncHoverWires() {
+    function positionHoverCard(cx, cy) {
+      if (!cx && !cy) return;
+      let left = cx + 16;
+      if (left + 290 > window.innerWidth) left = cx - 296;
+      let top = clamp(cy - 20, 12, window.innerHeight - 170);
+      hoverCard.style.left = `${left}px`;
+      hoverCard.style.top = `${top}px`;
+    }
+
+    function syncDimmingAndHover() {
       hoverWireLayer.innerHTML = "";
-      document.querySelectorAll(".keep-lit").forEach((el) => el.classList.remove("keep-lit"));
+      document.querySelectorAll(".is-hovered, .keep-full").forEach((el) => {
+        el.classList.remove("is-hovered", "keep-full");
+      });
 
-      if (!state.hoveredNode) {
-        canvasPlane.classList.remove("is-hovering-node");
-        hoverCard.style.display = "none";
-        routeWireLayer.setAttribute("opacity", "1");
-        return;
-      }
+      const activeFocusRoute = state.hoveredRouteId || state.focusedRouteId;
 
-      const srcKey = `${state.hoveredNode.tableId}::${state.hoveredNode.compId}`;
-      const src = canvasNodeCoords[srcKey];
-      if (!src) return;
+      // 情况 A：正在悬停某个具体点或侧栏列表行
+      if (state.hoveredNode) {
+        const srcKey = `${state.hoveredNode.tableId}::${state.hoveredNode.compId}`;
+        const src = worldNodeMap[srcKey];
+        if (!src) return;
 
-      const otherEntries = Object.entries(canvasNodeCoords).filter(([_, pos]) => pos.tableId !== src.tableId);
-      const keepKeys = new Set([srcKey]);
+        document.querySelectorAll(`[data-node-key="${srcKey}"]`).forEach((el) => {
+          el.classList.add("is-hovered", "keep-full");
+        });
 
-      if (otherEntries.length > 0) {
-        canvasPlane.classList.add("is-hovering-node");
-        routeWireLayer.setAttribute("opacity", "0.22");
+        const srcBox = worldTableBoxes[src.tableId];
+        const otherEntries = Object.entries(worldNodeMap).filter(([_, p]) => p.tableId !== src.tableId);
 
+        canvasWorld.classList.add("is-dimming");
+
+        // 路线线层整体降噪到 0.3
+        routeWireLayer.querySelectorAll("[data-route-wire]").forEach((g) => {
+          g.setAttribute("opacity", "0.3");
+        });
+
+        // 规则 6：1px 浅灰潜在线（同样走边框端口，与 3px 彩色路线截然区分）
         otherEntries.forEach(([tKey, tPos]) => {
-          keepKeys.add(tKey);
+          document.querySelectorAll(`[data-node-key="${tKey}"]`).forEach((el) => el.classList.add("keep-full"));
+          const dstBox = worldTableBoxes[tPos.tableId];
+          if (!srcBox || !dstBox) return;
+
           const lk = getLink(src.compId, tPos.compId);
-          const bz = makeBezier(src.gx, src.gy, tPos.gx, tPos.gy, 0);
-          const p = svgEl("path", { d: bz.d, fill: "none" });
-          applyLinkStroke(p, lk.mode);
+          const routed = buildPortRoutedPath(src, tPos, srcBox, dstBox, src.wy, tPos.wy);
+          const p = svgEl("path", { d: routed.fullD, fill: "none" });
+          applyWireStrokePattern(p, lk.mode, "#b8bec8", 1);
           hoverWireLayer.appendChild(p);
 
           if (lk.mode === "unknown") {
-            drawQuestionMark(hoverWireLayer, bz.mx, bz.my);
+            drawUnknownQuestionBadge(hoverWireLayer, routed.mid.x, routed.mid.y, "#b8bec8");
           }
         });
 
-        keepKeys.forEach((k) => {
-          document.querySelectorAll(`[data-node-key="${k}"]`).forEach((el) => el.classList.add("keep-lit"));
-        });
-      } else {
-        // 单表悬停时仅轻微降噪同表其他点
-        canvasPlane.classList.add("is-hovering-node");
-        document.querySelectorAll(`[data-node-key="${srcKey}"]`).forEach((el) => el.classList.add("keep-lit"));
+        // 悬停优缺点卡片
+        const part = src.itemEval.part;
+        const dX = src.itemEval.relX >= 0 ? `+${src.itemEval.relX.toFixed(2)}` : src.itemEval.relX.toFixed(2);
+        const dY = src.itemEval.relY >= 0 ? `+${src.itemEval.relY.toFixed(1)}` : src.itemEval.relY.toFixed(1);
+        hoverCard.innerHTML = `
+          <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px;">
+            <span>${src.itemEval.numLabel} ${escapeHtml(part.name)}</span>
+            <span style="font-family:var(--font-mono);">Δ省心 ${dX} · Δ契合 ${dY}</span>
+          </div>
+          <div style="margin-bottom:4px;">${escapeHtml(part.intro)}</div>
+          <div><strong>优点：</strong>${escapeHtml(part.pros)}</div>
+          <div style="color:#555;margin-top:2px;"><strong>缺点：</strong>${escapeHtml(part.cons)}</div>
+        `;
+        hoverCard.style.display = "block";
+        positionHoverCard(state.hoveredNode.clientX, state.hoveredNode.clientY);
+        return;
       }
 
-      const part = src.itemEval.part;
-      const dX = src.itemEval.relX >= 0 ? `+${src.itemEval.relX.toFixed(2)}` : src.itemEval.relX.toFixed(2);
-      const dY = src.itemEval.relY >= 0 ? `+${src.itemEval.relY.toFixed(1)}` : src.itemEval.relY.toFixed(1);
-      hoverCard.innerHTML = `
-        <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:3px;">
-          <span>${escapeHtml(part.name)}</span>
-          <span style="font-family:var(--font-mono);font-size:10.2px;">Δ省心 ${dX} · Δ契合 ${dY}</span>
-        </div>
-        <div style="color:#222;margin-bottom:4px;">${escapeHtml(part.intro)}</div>
-        <div style="color:#333;"><strong>优点：</strong>${escapeHtml(part.pros)}</div>
-        <div style="color:#666;margin-top:2px;"><strong>缺点：</strong>${escapeHtml(part.cons)}</div>
-        <div style="margin-top:4px;font-family:var(--font-mono);font-size:10px;color:#777;">
-          Dyn ${src.itemEval.dynScore.toFixed(0)} · ★${part.vitals.stars.toLocaleString()} · 提交 ${part.vitals.lastCommit}
-        </div>
-      `;
-      hoverCard.style.display = "block";
-      let hx = src.gx + 18;
-      if (hx + 260 > canvasPlane.clientWidth) hx = Math.max(10, src.gx - 265);
-      let hy = Math.max(10, src.gy - 36);
-      hoverCard.style.left = `${hx.toFixed(0)}px`;
-      hoverCard.style.top = `${hy.toFixed(0)}px`;
+      hoverCard.style.display = "none";
+
+      // 情况 B：悬停或选中聚焦了某条路线（甲/乙/丙）-> 不相关的点和线透明度降到 0.3
+      if (activeFocusRoute && state.routes[activeFocusRoute] && state.routes[activeFocusRoute].length > 0) {
+        canvasWorld.classList.add("is-dimming");
+        const keepSet = new Set(state.routes[activeFocusRoute].map((s) => `${s.tableId}::${s.compId}`));
+        keepSet.forEach((k) => {
+          document.querySelectorAll(`.cand-dot[data-node-key="${k}"], .cand-num-tag[data-node-key="${k}"]`).forEach((el) => {
+            el.classList.add("keep-full");
+          });
+        });
+
+        routeWireLayer.querySelectorAll("[data-route-wire]").forEach((g) => {
+          const rid = g.getAttribute("data-route-wire");
+          g.setAttribute("opacity", rid === activeFocusRoute ? "1" : "0.3");
+        });
+        return;
+      }
+
+      // 情况 C：全局常态（无悬停、未单独锁定聚焦）-> 所有点与所有彩色路线均 100% 清晰可见
+      canvasWorld.classList.remove("is-dimming");
+      routeWireLayer.querySelectorAll("[data-route-wire]").forEach((g) => {
+        g.setAttribute("opacity", "1");
+      });
     }
 
     function renderExclusionPanel(bestRef, exclusions) {
@@ -3467,7 +3722,7 @@
         const list = exclusions[g.key];
         html += `<div><div class="ep-group-title">${g.title}（${list.length}）</div>`;
         if (list.length === 0) {
-          html += `<div style="color:#999;font-size:10.8px;">当前条件下无此类排除项</div>`;
+          html += `<div style="color:#888;">当前条件下无此类排除项</div>`;
         } else {
           list.forEach((line) => {
             html += `<div class="ep-item">${escapeHtml(line)}</div>`;
@@ -3480,7 +3735,7 @@
     }
 
     // =========================================================================
-    // 8. 右侧总结区（并排路线结算卡 + <3分权衡提示 + 可展开算分明细）
+    // 9. 右侧总结抽屉（彩色顶边 + 清晰路线串联摘要 + 并排对比）
     // =========================================================================
     const summaryDrawer = document.getElementById("summaryDrawer");
     const drawerTopTitle = document.getElementById("drawerTopTitle");
@@ -3513,7 +3768,7 @@
         else yTag = diffs[1] ? diffs[1].tag : "社区活跃维护度";
       }
       const d = Math.abs(r1.totalScore - r2.totalScore).toFixed(1);
-      return `⚖ ${r1.meta.symbol}${r1.meta.name} 与 ${r2.meta.symbol}${r2.meta.name} 分差仅 ${d} 分（< 3）：看你更在意【${xTag}】（偏向${r1.meta.name}）还是【${yTag}】（偏向${r2.meta.name}）。`;
+      return `⚖ ${r1.meta.name} 与 ${r2.meta.name} 分差仅 ${d} 分（< 3）：看你更在意【${xTag}】（偏向${r1.meta.name}）还是【${yTag}】（偏向${r2.meta.name}）。`;
     }
 
     function fmtBar3(n) {
@@ -3546,17 +3801,16 @@
         settlementGrid.style.gridTemplateColumns = "1fr";
         settlementGrid.innerHTML = `
           <div class="empty-settlement">
-            <strong>暂无路线</strong><br>
-            · 点击「差一点，展开比对」生成首表；<br>
-            · 单表直接命中时，<strong>只选 1 个点</strong>也算一条有效路线；<br>
-            · 点击表右侧虚线胶囊长出补位表，跨表依次点选圆点即可组合成多零件路线；<br>
-            · 切换顶栏 <strong>●甲 / ■乙 / ▲丙</strong> 可并排结算对比。
+            <strong>暂无选定路线</strong><br>
+            · 点击任意十字表中的圆点或右侧编号列表行即可连入当前路线；<br>
+            · 点击表右侧虚线胶囊长出补位表，跨表依次点选自动走边框端口连线；<br>
+            · 顶栏切换 <strong>路线甲(蓝) / 路线乙(橙) / 路线丙(绿)</strong> 可并排结算对比。
           </div>
         `;
         return;
       }
 
-      settlementGrid.style.gridTemplateColumns = `repeat(${activeRoutes.length}, minmax(225px, 1fr))`;
+      settlementGrid.style.gridTemplateColumns = `repeat(${activeRoutes.length}, minmax(240px, 1fr))`;
       settlementGrid.innerHTML = "";
 
       activeRoutes.forEach((ev) => {
@@ -3566,14 +3820,34 @@
 
         const card = document.createElement("div");
         card.className = "route-card" + (isEdit ? " is-editing" : "");
+        card.style.borderTop = `4px solid ${rm.color}`;
+
+        card.addEventListener("mouseenter", () => {
+          state.hoveredRouteId = rm.id;
+          syncDimmingAndHover();
+        });
+        card.addEventListener("mouseleave", () => {
+          if (state.hoveredRouteId === rm.id) {
+            state.hoveredRouteId = null;
+            syncDimmingAndHover();
+          }
+        });
+
+        const stepChainStr = ev.orderedParts
+          .map((op) => `${op.numLabel}${op.part.name}`)
+          .join(" → ");
 
         let html = `
           <div class="rc-head">
-            <span class="rc-name">
-              <span>${rm.symbol} ${rm.name}</span>
-              <button type="button" class="btn-mini" data-edit-route="${rm.id}">${isEdit ? "编辑中" : "编辑"}</button>
+            <span class="rc-name" style="color:${rm.color};">
+              <span class="route-color-dot" style="background:${rm.color};"></span>
+              <span>${rm.name}</span>
+              <button type="button" class="btn-mini" data-edit-route="${rm.id}" style="color:#111;">${isEdit ? "编辑中" : "编辑"}</button>
             </span>
-            <span class="rc-total">${ev.totalScore.toFixed(1)}</span>
+            <span class="rc-total" style="color:${rm.color};">${ev.totalScore.toFixed(1)}</span>
+          </div>
+          <div class="rc-chain-summary" style="color:${rm.color};">
+            连线顺序：${escapeHtml(stepChainStr)}
           </div>
           <div class="rc-subscore">
             <span>Fit ${ev.fitScore.toFixed(1)} · Dyn ${ev.dynScore.toFixed(1)}</span>
@@ -3603,37 +3877,34 @@
           `;
         }
 
-        // 零件列表（功能 + 选装理由）
         html += `<div class="rc-sec"><div class="rc-sec-label">选装零件（共 ${ev.partCount} 个，多零件扣 ${ev.partPenalty} 分）</div>`;
         ev.orderedParts.forEach((op, i) => {
           const tblLabel = op.tableObj ? op.tableObj.title.split("：")[0] : `表${i + 1}`;
           html += `
             <div class="rc-part-item">
-              <div><strong>[${escapeHtml(tblLabel)}] ${escapeHtml(op.part.name)}：</strong>${escapeHtml(op.part.intro)}</div>
-              <div style="color:#666;margin-top:2px;">选装理由：${escapeHtml(op.part.why)}</div>
+              <div><strong>[${escapeHtml(tblLabel)}] ${op.numLabel} ${escapeHtml(op.part.name)}：</strong>${escapeHtml(op.part.intro)}</div>
+              <div style="color:#555;margin-top:2px;">选装理由：${escapeHtml(op.part.why)}</div>
             </div>
           `;
         });
         html += `</div>`;
 
-        // 衔接链路与证据等级
         html += `<div class="rc-sec"><div class="rc-sec-label">每段衔接与证据等级（扣 ${ev.linkPenalty} 分）</div>`;
         if (ev.segments.length === 0) {
-          html += `<div style="color:#666;">单点直中方案（0 段外部衔接，省去拼装损耗）</div>`;
+          html += `<div style="color:#666;">单点直中方案（0 段外部衔接）</div>`;
         } else {
           ev.segments.forEach((seg) => {
             html += `
-              <div class="rc-link-item">
+              <div class="rc-link-item" style="border-left-color:${rm.color};">
                 <div><strong>${escapeHtml(seg.fromPart.name)} → ${escapeHtml(seg.toPart.name)}</strong></div>
                 <div>${escapeHtml(seg.modeLabel)} (-${seg.penalty}) · 证据：[${escapeHtml(seg.evidenceLabel)}]</div>
-                <div style="color:#666;">${escapeHtml(seg.note)}</div>
+                <div style="color:#555;">${escapeHtml(seg.note)}</div>
               </div>
             `;
           });
         }
         html += `</div>`;
 
-        // 需求量 vs 供给量
         html += `<div class="rc-sec"><div class="rc-sec-label">需求量 vs 供给量（最大供给，推测/未知标 ?）</div>`;
         ev.tagAudits.forEach((ta) => {
           const supTxt = ta.rawSupply === null
@@ -3648,7 +3919,6 @@
         });
         html += `</div>`;
 
-        // 木桶短板、搭建耗时与费用
         const weakSegTxt = ev.weakestSeg
           ? `${ev.weakestSeg.fromPart.name}→${ev.weakestSeg.toPart.name} (${ev.weakestSeg.modeLabel})`
           : "无外部衔接短板";
@@ -3680,7 +3950,7 @@
     }
 
     // =========================================================================
-    // 9. 全局联动调度
+    // 10. 全局调度与启动时自动展开+适应屏幕
     // =========================================================================
     function escapeHtml(str) {
       return String(str)
@@ -3692,16 +3962,19 @@
 
     function computeAll() {
       const tableEvals = state.tables.map(evaluateCanvasTable);
+      const tableEvalMap = {};
+      tableEvals.forEach((te) => { tableEvalMap[te.table.id] = te; });
+
       const routeEvals = {};
       ROUTE_META.forEach((rm) => {
-        routeEvals[rm.id] = evaluateRouteSteps(rm, state.routes[rm.id]);
+        routeEvals[rm.id] = evaluateRouteSteps(rm, state.routes[rm.id], tableEvalMap);
       });
 
       const { bestRef, exclusions } = state.showReference
-        ? computeReferenceAndExclusions(tableEvals)
+        ? computeReferenceAndExclusions(tableEvals, tableEvalMap)
         : { bestRef: null, exclusions: { stale: [], mustMissing: [], unlinkable: [], overkill: [] } };
 
-      return { tableEvals, routeEvals, bestRef, exclusions };
+      return { tableEvals, tableEvalMap, routeEvals, bestRef, exclusions };
     }
 
     function refreshAll() {
@@ -3711,27 +3984,21 @@
       renderSummaryDrawer(routeEvals);
       renderExclusionPanel(bestRef, exclusions);
       requestAnimationFrame(() => {
-        renderCanvasTables(tableEvals, bestRef);
+        renderCanvasTablesDom(tableEvals, bestRef);
       });
     }
 
     summaryDrawer.addEventListener("transitionend", () => {
-      const { tableEvals, bestRef } = computeAll();
-      renderCanvasTables(tableEvals, bestRef);
+      fitCanvasToScreen();
     });
-
-    const ro = new ResizeObserver(() => {
-      if (state.triggered) {
-        const { tableEvals, bestRef } = computeAll();
-        renderCanvasTables(tableEvals, bestRef);
-      }
-    });
-    ro.observe(canvasViewport);
 
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         if (state.reconnecting) {
           state.reconnecting = null;
+          refreshAll();
+        } else if (state.focusedRouteId) {
+          state.focusedRouteId = null;
           refreshAll();
         } else if (state.newTablePopoverOpen) {
           state.newTablePopoverOpen = false;
@@ -3747,7 +4014,8 @@
       }
     });
 
-    refreshAll();
+    // 打开时自动展开首表并执行“适应屏幕”自动排布
+    spawnInitialAnchorTable(false);
   </script>
 </body>
 </html>
