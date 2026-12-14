@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>意图校准雷达 V5.0（实验版）：不可能三角图钉 × 透视叠层便签沙盘</title>
+  <title>意图校准雷达 V5.1：日常搜索池 × 不可能三角图钉透视沙盘</title>
   <style>
     :root {
       /* 浅色软木/亚麻背景板色系 */
@@ -98,6 +98,39 @@
       font-size: 11.5px;
       font-weight: 700;
       border-radius: 4px;
+    }
+
+    .pool-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .pool-btn {
+      padding: 2px 9px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-sec);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .pool-btn:hover {
+      background: rgba(0, 0, 0, 0.06);
+      color: var(--ink);
+    }
+
+    .pool-btn.active {
+      background: #2b312e;
+      color: #ffffff;
     }
 
     .query-text {
@@ -223,6 +256,22 @@
       color: var(--ink-muted);
     }
 
+    .tb-legend {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .tb-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
     .tags-cloud {
       display: flex;
       flex-wrap: wrap;
@@ -233,8 +282,8 @@
     .target-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 3px 8px 3px 5px;
+      gap: 6px;
+      padding: 3px 8px 3px 4px;
       background: #ffffff;
       border: 1px solid var(--border-soft);
       border-radius: 999px;
@@ -243,16 +292,27 @@
     }
 
     .corner-dot-btn {
-      padding: 1px 6px;
-      border-radius: 999px;
-      border: none;
-      font-size: 11px;
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      font-size: 10px;
       font-weight: 700;
       cursor: pointer;
-      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      line-height: 1;
+      transition: transform 0.12s ease;
     }
 
-    .corner-A { background: #fef3c7; color: #92400e; }
+    .corner-dot-btn:hover {
+      transform: scale(1.12);
+    }
+
+    .corner-A { background: #fef3c7; color: #b45309; }
     .corner-B { background: #e0e7ff; color: #3730a3; }
     .corner-C { background: #dcfce7; color: #166534; }
 
@@ -745,8 +805,8 @@
 
     /* 形态 2：拉到最顶面完全展开态（完整大白话介绍 + 双列紧凑靶心点亮标签 + 衔接提示，确保零遮挡） */
     .sticky-note.lod-expanded {
-      width: 218px;
-      padding: 8px 10px 7px;
+      width: 214px;
+      padding: 7px 9px 6px;
     }
 
     .note-head {
@@ -812,17 +872,17 @@
 
     /* 拉近后完全展开的便签正文 */
     .note-detail-body {
-      margin-top: 6px;
-      padding-top: 5px;
+      margin-top: 4px;
+      padding-top: 4px;
       border-top: 1px dashed rgba(0, 0, 0, 0.12);
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
     }
 
     .note-intro-txt {
-      font-size: 11.5px;
-      line-height: 1.38;
+      font-size: 11px;
+      line-height: 1.32;
       color: var(--ink-sec);
     }
 
@@ -1044,13 +1104,17 @@
     <!-- 1. 顶部栏 -->
     <header class="topbar">
       <div class="topbar-left">
-        <span class="ver-badge">V5.0 透视便签沙盘</span>
-        <span class="query-text">模糊意图：<strong>“给多端 AI 助手加跨会话长期记忆，且能人工可视化修剪错乱记忆”</strong></span>
-        <span class="anchor-chip">📌 起点锚点便签：Mem0</span>
+        <span class="ver-badge">V5.1 透视便签沙盘</span>
+        <div class="pool-switcher" id="poolSwitcher">
+          <button type="button" class="pool-btn active" data-pool="search">🔍 日常搜索与信息掌握感</button>
+          <button type="button" class="pool-btn" data-pool="memory">🧠 AI 长期记忆层</button>
+        </div>
+        <span class="query-text" id="scenarioQueryText"></span>
+        <span class="anchor-chip" id="scenarioAnchorChip"></span>
       </div>
       <div class="topbar-right">
-        <span class="archive-hint">Git 已存档 V4.2 (v4.2-archive)，当前可自由试手感</span>
-        <button type="button" class="btn-top" id="btnResetDemo">重置默认沙盘</button>
+        <span class="archive-hint">Git 已存档 V4.2 / V5.0，可随时切换比对</span>
+        <button type="button" class="btn-top" id="btnResetDemo">重置当前场景</button>
       </div>
     </header>
 
@@ -1066,9 +1130,10 @@
             <div>
               <div class="tb-header">
                 <span class="tb-title">🎯 AI 靶心标签池</span>
-                <span class="tb-sub">点击角标可换归属角 · 程度由图钉决定</span>
+                <span class="tb-sub">点角标小圆点可切换三角拉向</span>
               </div>
-              <div class="tags-cloud" id="tagsCloud" style="margin-top:7px;"></div>
+              <div class="tb-legend" id="targetsLegend"></div>
+              <div class="tags-cloud" id="tagsCloud" style="margin-top:6px;"></div>
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;" id="addTagArea"></div>
           </div>
@@ -1127,295 +1192,529 @@
     const SVG_NS = "http://www.w3.org/2000/svg";
 
     // =========================================================================
-    // 1. 不可能三角的三个角定义（由 AI 靶心标签聚类生成）
+    // 1. 多场景标签与沙盘池（默认：日常信息搜索与掌握感；支持切换回 AI 长期记忆层）
     // =========================================================================
-    const TRI_CORNERS = {
-      A: {
-        id: "A",
-        short: "▲ 省心自动",
-        title: "省心即插 · 自动提炼",
-        badgeClass: "corner-A",
-        color: "#b45309",
-        // SVG viewBox(460 x 182) 顶点坐标
-        x: 230,
-        y: 18
+    const SCENARIO_POOLS = {
+      search: {
+        id: "search",
+        query: "想搭一套日常信息搜索与收集组合，破除信息茧房并找回对信息的掌握感",
+        anchorName: "OpenBiliClaw",
+        captureHint: "+ 叠入第3层(深搜监控)",
+        defaultGreenNotes: ["openbiliclaw", "surfsense"],
+        defaultOrangeNotes: ["folo", "readwise-reader"],
+        triCorners: {
+          A: { id: "A", symbol: "▲", short: "▲ 零折腾开箱", title: "省心开箱 · 无广告即用", badgeClass: "corner-A", color: "#b45309", x: 230, y: 18 },
+          B: { id: "B", symbol: "◀", short: "◀ 广度破茧",   title: "全网雷达 · 跨平台破茧", badgeClass: "corner-B", color: "#3730a3", x: 82,  y: 162 },
+          C: { id: "C", symbol: "▶", short: "▶ 深度沉淀",   title: "抽丝剥茧 · 沉淀掌控",   badgeClass: "corner-C", color: "#166534", x: 378, y: 162 }
+        },
+        defaultTargets: [
+          { text: "零折腾开箱即用",   corner: "A" },
+          { text: "无广告去营销噪音", corner: "A" },
+          { text: "跨平台破信息茧房", corner: "B" },
+          { text: "全网冷门原帖深搜", corner: "B" },
+          { text: "抽丝剥茧看脉络",   corner: "C" },
+          { text: "长期沉淀复盘掌控", corner: "C" }
+        ],
+        suggestTargets: [
+          { text: "关键词实时告警推送", corner: "B" },
+          { text: "纯免费开源本地可控", corner: "C" }
+        ],
+        shortTagMap: {
+          "零折腾开箱即用": "零折腾开箱",
+          "无广告去营销噪音": "去营销噪音",
+          "跨平台破信息茧房": "跨平台破茧",
+          "全网冷门原帖深搜": "冷门原帖深搜",
+          "抽丝剥茧看脉络": "抽丝剥茧脉络",
+          "长期沉淀复盘掌控": "沉淀复盘掌控",
+          "关键词实时告警推送": "关键词告警",
+          "纯免费开源本地可控": "免费开源可控"
+        },
+        layerDefs: [
+          {
+            id: "layer_core", order: 0, shortTag: "第 1 层",
+            title: "信息入口与搜索雷达便签盘（中心锚点：OpenBiliClaw）",
+            themeClass: "theme-core", noteClass: "note-core",
+            quadTL: "↖ 偏折腾 · 广度破茧/原帖",
+            quadTR: "↗ 零折腾 · 一站式实时看",
+            quadBL: "↙ 重自托管 · 万物皆可订阅",
+            quadBR: "↘ 极简无算法热榜"
+          },
+          {
+            id: "layer_prune", order: 1, shortTag: "第 2 层",
+            title: "深挖脉络与沉淀复盘补位盘（补齐深度掌控缺口）",
+            themeClass: "theme-prune", noteClass: "note-prune",
+            quadTL: "↖ 重型多Agent自动深研",
+            quadTR: "↗ 轻量免库脉络分析/问答",
+            quadBL: "↙ 自托管本地研读笔记本",
+            quadBR: "↘ 高亮稍后读 / 纯手写复盘"
+          },
+          {
+            id: "layer_capture", order: 2, shortTag: "第 3 层",
+            title: "精准深搜与网页监控扩展盘（按需叠入）",
+            themeClass: "theme-capture", noteClass: "note-capture",
+            quadTL: "↖ 自托管防丢快照剪藏",
+            quadTR: "↗ 自然语言秒出引用深搜",
+            quadBL: "↙ 自定义网页变动监控流",
+            quadBR: "↘ 商业纯净无广告搜索"
+          }
+        ],
+        notes: {
+          "openbiliclaw": {
+            id: "openbiliclaw", layerId: "layer_core", name: "OpenBiliClaw", isAnchor: true,
+            posX: 0.00, posY: 0.00, ease: 0.15,
+            intro: "免费开源本地部署，跨 14 平台主动破茧抓一手热点与非算法源。",
+            supply: {
+              "跨平台破信息茧房": 3, "全网冷门原帖深搜": 2, "无广告去营销噪音": 2,
+              "关键词实时告警推送": 2, "纯免费开源本地可控": 3,
+              "零折腾开箱即用": 1, "抽丝剥茧看脉络": 1, "长期沉淀复盘掌控": 1
+            }
+          },
+          "folo": {
+            id: "folo", layerId: "layer_core", name: "Folo",
+            posX: 0.76, posY: 0.62, ease: 0.82,
+            intro: "全端一站式信息订阅中枢，基础免费、界面清爽开箱即用。",
+            supply: {
+              "零折腾开箱即用": 3, "跨平台破信息茧房": 2, "无广告去营销噪音": 2,
+              "长期沉淀复盘掌控": 1, "抽丝剥茧看脉络": 0, "全网冷门原帖深搜": 1,
+              "关键词实时告警推送": 1, "纯免费开源本地可控": 1
+            }
+          },
+          "newsnow": {
+            id: "newsnow", layerId: "layer_core", name: "NewsNow",
+            posX: 0.76, posY: -0.58, ease: 0.94,
+            intro: "纯免费开源无算法实时热榜，打开网页秒刷全网热点。",
+            supply: {
+              "零折腾开箱即用": 3, "无广告去营销噪音": 2, "跨平台破信息茧房": 2,
+              "纯免费开源本地可控": 2, "全网冷门原帖深搜": 0, "抽丝剥茧看脉络": 0, "长期沉淀复盘掌控": 0
+            }
+          },
+          "inoreader": {
+            id: "inoreader", layerId: "layer_core", name: "Inoreader",
+            posX: 0.20, posY: 0.72, ease: 0.78,
+            intro: "老牌商业订阅器，零部署即用、关键词规则过滤与追踪极稳。",
+            supply: {
+              "零折腾开箱即用": 3, "跨平台破信息茧房": 2, "无广告去营销噪音": 2,
+              "关键词实时告警推送": 3, "长期沉淀复盘掌控": 2, "抽丝剥茧看脉络": 1, "纯免费开源本地可控": 0
+            }
+          },
+          "trendradar": {
+            id: "trendradar", layerId: "layer_core", name: "TrendRadar",
+            posX: -0.68, posY: 0.02, ease: -0.10,
+            intro: "开源多源热点 AI 筛查与告警推送，需简单配置推送源。",
+            supply: {
+              "跨平台破信息茧房": 3, "关键词实时告警推送": 3, "无广告去营销噪音": 2,
+              "纯免费开源本地可控": 2, "零折腾开箱即用": 1, "抽丝剥茧看脉络": 1, "全网冷门原帖深搜": 1
+            }
+          },
+          "rsshub-freshrss": {
+            id: "rsshub-freshrss", layerId: "layer_core", name: "RSSHub + FreshRSS",
+            posX: -0.72, posY: -0.68, ease: -0.65,
+            intro: "纯免费开源自托管组合，万物皆可转订阅，折腾偏重但掌控拉满。",
+            supply: {
+              "跨平台破信息茧房": 3, "无广告去营销噪音": 3, "纯免费开源本地可控": 3,
+              "长期沉淀复盘掌控": 2, "关键词实时告警推送": 2, "全网冷门原帖深搜": 2, "零折腾开箱即用": 0
+            }
+          },
+          "marginalia": {
+            id: "marginalia", layerId: "layer_core", name: "[冷门] Marginalia",
+            posX: -0.72, posY: 0.68, ease: 0.65,
+            intro: "纯免费零部署搜索引擎，屏蔽 SEO 营销号，专搜个人独立原帖。",
+            supply: {
+              "全网冷门原帖深搜": 3, "无广告去营销噪音": 3, "零折腾开箱即用": 3,
+              "跨平台破信息茧房": 2, "纯免费开源本地可控": 1, "抽丝剥茧看脉络": 1, "长期沉淀复盘掌控": 0
+            }
+          },
+          "bettafish-skill": {
+            id: "bettafish-skill", layerId: "layer_prune", name: "BettaFish-skill",
+            posX: 0.36, posY: 0.54, ease: 0.62,
+            intro: "免建库快速倒查事件前因与舆论演变脉络的轻量分析技能。",
+            supply: {
+              "抽丝剥茧看脉络": 3, "零折腾开箱即用": 2, "全网冷门原帖深搜": 2,
+              "跨平台破信息茧房": 1, "无广告去营销噪音": 2, "长期沉淀复盘掌控": 1
+            }
+          },
+          "surfsense": {
+            id: "surfsense", layerId: "layer_prune", name: "SurfSense",
+            posX: 0.68, posY: 0.48, ease: 0.65,
+            intro: "本地知识库跨期对比与 AI 检索问答，把零散热点串成长期脉络。",
+            supply: {
+              "抽丝剥茧看脉络": 3, "长期沉淀复盘掌控": 3, "纯免费开源本地可控": 2,
+              "零折腾开箱即用": 2, "无广告去营销噪音": 2
+            }
+          },
+          "readwise-reader": {
+            id: "readwise-reader", layerId: "layer_prune", name: "Readwise Reader",
+            posX: 0.74, posY: -0.34, ease: 0.86,
+            intro: "付费全能稍后读与深度阅读高亮工具，批注复盘体验极顺手。",
+            supply: {
+              "长期沉淀复盘掌控": 3, "零折腾开箱即用": 3, "无广告去营销噪音": 3,
+              "抽丝剥茧看脉络": 2, "纯免费开源本地可控": 0
+            }
+          },
+          "deerflow": {
+            id: "deerflow", layerId: "layer_prune", name: "DeerFlow 2.0",
+            posX: -0.68, posY: 0.52, ease: -0.45,
+            intro: "多 Agent 自动深搜与长报告研究流水线，部署偏重但挖得极深。",
+            supply: {
+              "抽丝剥茧看脉络": 3, "全网冷门原帖深搜": 3, "跨平台破信息茧房": 2,
+              "长期沉淀复盘掌控": 2, "纯免费开源本地可控": 2, "零折腾开箱即用": 0
+            }
+          },
+          "open-notebook": {
+            id: "open-notebook", layerId: "layer_prune", name: "Open Notebook",
+            posX: -0.56, posY: -0.44, ease: -0.32,
+            intro: "自托管多源资料研读与脉络笔记本，纯本地零云端锁定。",
+            supply: {
+              "长期沉淀复盘掌控": 3, "抽丝剥茧看脉络": 3, "纯免费开源本地可控": 3,
+              "无广告去营销噪音": 2, "零折腾开箱即用": 0
+            }
+          },
+          "local-md-flow": {
+            id: "local-md-flow", layerId: "layer_prune", name: "本地 Markdown 复盘流",
+            posX: 0.12, posY: -0.52, ease: 0.45,
+            intro: "专属分析框架 + 本地 Markdown 手写复盘流，零黑盒掌控感最高。",
+            supply: {
+              "长期沉淀复盘掌控": 3, "纯免费开源本地可控": 3, "抽丝剥茧看脉络": 2,
+              "无广告去营销噪音": 3, "零折腾开箱即用": 1
+            }
+          },
+          "tavily-perplexity": {
+            id: "tavily-perplexity", layerId: "layer_capture", name: "Tavily / Perplexity",
+            posX: 0.62, posY: 0.48, ease: 0.88,
+            intro: "自然语言提问秒出带溯源引用的全网综合检索摘要。",
+            supply: {
+              "零折腾开箱即用": 3, "全网冷门原帖深搜": 2, "抽丝剥茧看脉络": 2, "无广告去营销噪音": 2
+            }
+          },
+          "kagi-search": {
+            id: "kagi-search", layerId: "layer_capture", name: "Kagi 纯净搜索",
+            posX: 0.66, posY: -0.34, ease: 0.86,
+            intro: "商业无广告纯净搜索，可手动拉黑内容农场、加权独立博客。",
+            supply: {
+              "无广告去营销噪音": 3, "零折腾开箱即用": 3, "全网冷门原帖深搜": 3, "跨平台破信息茧房": 1
+            }
+          },
+          "karakeep": {
+            id: "karakeep", layerId: "layer_capture", name: "Karakeep 快照剪藏",
+            posX: -0.34, posY: 0.40, ease: 0.15,
+            intro: "自托管网页永久快照剪藏与 AI 自动打标，防收藏原帖 404 失效。",
+            supply: {
+              "长期沉淀复盘掌控": 3, "纯免费开源本地可控": 3, "无广告去营销噪音": 2, "零折腾开箱即用": 1
+            }
+          },
+          "n8n-huginn": {
+            id: "n8n-huginn", layerId: "layer_capture", name: "n8n / Huginn 监控流",
+            posX: -0.66, posY: -0.42, ease: -0.55,
+            intro: "自定义网页变动监控与多渠道推送工作流，自动化掌控上限高。",
+            supply: {
+              "关键词实时告警推送": 3, "跨平台破信息茧房": 2, "纯免费开源本地可控": 3, "零折腾开箱即用": 0
+            }
+          }
+        },
+        links: [
+          { from: "openbiliclaw", to: "surfsense", mode: "mcp", text: "本地抓取直推入库 + AI 跨期追问" },
+          { from: "openbiliclaw", to: "bettafish-skill", mode: "mcp", text: "Skill 直接接手热点线索免库倒查脉络" },
+          { from: "openbiliclaw", to: "local-md-flow", mode: "api", text: "自动落盘日报供本地 Markdown 梳理" },
+          { from: "openbiliclaw", to: "open-notebook", mode: "semi", text: "半自动导出专题资料进笔记本深读" },
+
+          { from: "folo", to: "readwise-reader", mode: "api", text: "一键转发高亮精读与跨端同步" },
+          { from: "folo", to: "bettafish-skill", mode: "semi", text: "复制订阅热点切入免库深挖前因" },
+          { from: "folo", to: "surfsense", mode: "semi", text: "订阅汇总导入本地知识库做长期问答" },
+          { from: "folo", to: "local-md-flow", mode: "manual", text: "手工摘录重点写进个人复盘库" },
+
+          { from: "trendradar", to: "deerflow", mode: "api", text: "告警触发多 Agent 深度调查并出长报告" },
+          { from: "trendradar", to: "open-notebook", mode: "semi", text: "筛选结果自动汇入自托管研读本" },
+          { from: "trendradar", to: "local-md-flow", mode: "semi", text: "每日推文摘要落盘手工复盘" },
+          { from: "trendradar", to: "bettafish-skill", mode: "semi", text: "异常热点交给 Skill 倒查源头" },
+
+          { from: "rsshub-freshrss", to: "open-notebook", mode: "api", text: "全自托管订阅流直通本地研读笔记本" },
+          { from: "rsshub-freshrss", to: "surfsense", mode: "api", text: "RSS 全文定时同步至 SurfSense 索引" },
+          { from: "rsshub-freshrss", to: "readwise-reader", mode: "api", text: "星标条目自动流向 Reader 精读标注" },
+
+          { from: "marginalia", to: "readwise-reader", mode: "semi", text: "搜出冷门独立长文后一键收进 Reader 精读" },
+          { from: "marginalia", to: "surfsense", mode: "semi", text: "原帖链接批量喂入本地知识库交叉对比" },
+          { from: "marginalia", to: "local-md-flow", mode: "manual", text: "零营销号原帖手抄精华并整理脉络" },
+
+          { from: "inoreader", to: "readwise-reader", mode: "api", text: "官方规则过滤后自动推送到 Reader" },
+          { from: "inoreader", to: "open-notebook", mode: "semi", text: "定期导出规则流到笔记本沉淀" },
+          { from: "newsnow", to: "bettafish-skill", mode: "manual", text: "看中热榜话题后手动触发脉络深挖" },
+          { from: "newsnow", to: "local-md-flow", mode: "manual", text: "极简扫榜后随手记本地复盘笔记" },
+
+          { from: "tavily-perplexity", to: "openbiliclaw", mode: "mcp", text: "双 MCP 协同补全即时带引用深搜" },
+          { from: "kagi-search", to: "readwise-reader", mode: "semi", text: "纯净搜出优质博客送入 Reader 沉淀" },
+          { from: "karakeep", to: "openbiliclaw", mode: "api", text: "快照存档防源帖 404，供随时回查" },
+          { from: "n8n-huginn", to: "rsshub-freshrss", mode: "api", text: "自定义网页监控直接转成私有 RSS 源" }
+        ]
       },
-      B: {
-        id: "B",
-        short: "◀ 深度图谱",
-        title: "深度图谱 · 时序脉络",
-        badgeClass: "corner-B",
-        color: "#3730a3",
-        x: 82,
-        y: 162
-      },
-      C: {
-        id: "C",
-        short: "▶ 本地修剪",
-        title: "本地白盒 · 可视化修剪",
-        badgeClass: "corner-C",
-        color: "#166534",
-        x: 378,
-        y: 162
+
+      memory: {
+        id: "memory",
+        query: "给多端 AI 助手加跨会话长期记忆，且能人工可视化修剪错乱记忆",
+        anchorName: "Mem0",
+        captureHint: "+ 叠入第3层(采集盘)",
+        defaultGreenNotes: ["mem0", "openmemory-ui"],
+        defaultOrangeNotes: ["graphiti", "neo4j-bloom"],
+        triCorners: {
+          A: { id: "A", symbol: "▲", short: "▲ 省心自动", title: "省心即插 · 自动提炼", badgeClass: "corner-A", color: "#b45309", x: 230, y: 18 },
+          B: { id: "B", symbol: "◀", short: "◀ 深度图谱", title: "深度图谱 · 时序脉络", badgeClass: "corner-B", color: "#3730a3", x: 82,  y: 162 },
+          C: { id: "C", symbol: "▶", short: "▶ 本地修剪", title: "本地白盒 · 可视化修剪", badgeClass: "corner-C", color: "#166534", x: 378, y: 162 }
+        },
+        defaultTargets: [
+          { text: "跨会话自动提炼记忆", corner: "A" },
+          { text: "多端MCP即插即用",    corner: "A" },
+          { text: "时序知识图谱推理",   corner: "B" },
+          { text: "可视化记忆审阅修剪", corner: "C" },
+          { text: "纯本地零云端依赖",   corner: "C" }
+        ],
+        suggestTargets: [
+          { text: "桌面与网页自动采集", corner: "C" },
+          { text: "记忆冲突版本回滚",   corner: "B" }
+        ],
+        shortTagMap: {
+          "跨会话自动提炼记忆": "自动提炼记忆",
+          "多端MCP即插即用": "多端MCP即插",
+          "时序知识图谱推理": "时序图谱推理",
+          "可视化记忆审阅修剪": "可视审阅修剪",
+          "纯本地零云端依赖": "纯本地零云端",
+          "桌面与网页自动采集": "桌面网页采集",
+          "记忆冲突版本回滚": "冲突版本回滚"
+        },
+        layerDefs: [
+          {
+            id: "layer_core", order: 0, shortTag: "第 1 层",
+            title: "长期记忆底座便签盘（中心锚点：Mem0）",
+            themeClass: "theme-core", noteClass: "note-core",
+            quadTL: "↖ 重部署 · 强图谱演进",
+            quadTR: "↗ 零折腾 · 跨端自动记忆",
+            quadBL: "↙ 重装框架接管",
+            quadBR: "↘ 轻量文件 / 内嵌库"
+          },
+          {
+            id: "layer_prune", order: 1, shortTag: "第 2 层",
+            title: "可视化审阅修剪补位盘（补齐人工删改缺口）",
+            themeClass: "theme-prune", noteClass: "note-prune",
+            quadTL: "↖ 底层图谱边级手术刀",
+            quadTR: "↗ 零门槛白板 / 官配面板",
+            quadBL: "↙ 链路回放追踪",
+            quadBR: "↘ 每日时间轴流水手改"
+          },
+          {
+            id: "layer_capture", order: 2, shortTag: "第 3 层",
+            title: "桌面与网页采集扩展盘（按需挂载）",
+            themeClass: "theme-capture", noteClass: "note-capture",
+            quadTL: "↖ 全天候本地屏幕录制",
+            quadTR: "↗ 轻量浏览器随手剪藏",
+            quadBL: "↙ 跨软件浏览足迹索引",
+            quadBR: "↘ 极简单文件 Git 版控"
+          }
+        ],
+        notes: {
+          "mem0": {
+            id: "mem0", layerId: "layer_core", name: "Mem0", isAnchor: true,
+            posX: 0.00, posY: 0.00, ease: 0.35,
+            intro: "主流通用 AI 记忆层，从对话自动提取事实存入向量库与可选图存储。",
+            supply: {
+              "跨会话自动提炼记忆": 2, "多端MCP即插即用": 2, "时序知识图谱推理": 1,
+              "可视化记忆审阅修剪": 0, "纯本地零云端依赖": 1, "桌面与网页自动采集": 0, "记忆冲突版本回滚": 1
+            }
+          },
+          "memos": {
+            id: "memos", layerId: "layer_core", name: "MemOS",
+            posX: 0.62, posY: 0.56, ease: 0.75,
+            intro: "多客户端共享云记忆 MCP 服务，内建事实、用户画像与纠偏反馈闭环。",
+            supply: {
+              "跨会话自动提炼记忆": 3, "多端MCP即插即用": 3, "时序知识图谱推理": 2,
+              "可视化记忆审阅修剪": 1, "纯本地零云端依赖": 0, "桌面与网页自动采集": 0, "记忆冲突版本回滚": 2
+            }
+          },
+          "graphiti": {
+            id: "graphiti", layerId: "layer_core", name: "Graphiti",
+            posX: -0.68, posY: 0.64, ease: -0.45,
+            intro: "Zep 开源双时序知识图谱引擎，专门追踪事实何时发生、何时被新事实推翻。",
+            supply: {
+              "跨会话自动提炼记忆": 2, "多端MCP即插即用": 2, "时序知识图谱推理": 3,
+              "可视化记忆审阅修剪": 0, "纯本地零云端依赖": 2, "桌面与网页自动采集": 0, "记忆冲突版本回滚": 3
+            }
+          },
+          "cognee": {
+            id: "cognee", layerId: "layer_core", name: "Cognee",
+            posX: -0.34, posY: 0.28, ease: -0.30,
+            intro: "通过语义管道把长文档与零散对话统一铸造成本地可替换的本体知识图谱。",
+            supply: {
+              "跨会话自动提炼记忆": 2, "多端MCP即插即用": 2, "时序知识图谱推理": 3,
+              "可视化记忆审阅修剪": 1, "纯本地零云端依赖": 2, "桌面与网页自动采集": 1, "记忆冲突版本回滚": 1
+            }
+          },
+          "basic-memory": {
+            id: "basic-memory", layerId: "layer_core", name: "basic-memory",
+            posX: 0.72, posY: -0.22, ease: 0.82,
+            intro: "把 AI 记忆全部落盘为本地双链 Markdown 文件的轻量透明 MCP 服务。",
+            supply: {
+              "跨会话自动提炼记忆": 1, "多端MCP即插即用": 3, "时序知识图谱推理": 1,
+              "可视化记忆审阅修剪": 2, "纯本地零云端依赖": 3, "桌面与网页自动采集": 0, "记忆冲突版本回滚": 2
+            }
+          },
+          "letta": {
+            id: "letta", layerId: "layer_core", name: "Letta (MemGPT)",
+            posX: -0.72, posY: -0.48, ease: -0.55,
+            intro: "把上下文当虚拟内存自主调度的重装有状态 Agent 运行时，自带内存调试台。",
+            supply: {
+              "跨会话自动提炼记忆": 2, "多端MCP即插即用": 1, "时序知识图谱推理": 0,
+              "可视化记忆审阅修剪": 2, "纯本地零云端依赖": 2, "桌面与网页自动采集": 0, "记忆冲突版本回滚": 1
+            }
+          },
+          "langmem": {
+            id: "langmem", layerId: "layer_core", name: "LangMem",
+            posX: 0.34, posY: -0.62, ease: 0.56,
+            intro: "LangGraph 出品的嵌入式 Python 记忆提取与提示词演化轻量函数包。",
+            supply: {
+              "跨会话自动提炼记忆": 2, "多端MCP即插即用": 0, "时序知识图谱推理": 0,
+              "可视化记忆审阅修剪": 0, "纯本地零云端依赖": 2, "桌面与网页自动采集": 0, "记忆冲突版本回滚": 0
+            }
+          },
+          "openmemory-ui": {
+            id: "openmemory-ui", layerId: "layer_prune", name: "OpenMemory 控制台",
+            posX: 0.32, posY: 0.48, ease: 0.45,
+            intro: "Mem0/MCP 官方同源本地可视化记忆审计面板，按来源客户端一键删改污染条目。",
+            supply: {
+              "可视化记忆审阅修剪": 3, "多端MCP即插即用": 3, "纯本地零云端依赖": 2,
+              "记忆冲突版本回滚": 2, "跨会话自动提炼记忆": 1, "时序知识图谱推理": 0
+            }
+          },
+          "obsidian-canvas": {
+            id: "obsidian-canvas", layerId: "layer_prune", name: "Obsidian 双链画布",
+            posX: 0.74, posY: 0.62, ease: 0.85,
+            intro: "将落盘或同步出的记忆条目在本地双链白板中直观检视、合并与手改。",
+            supply: {
+              "可视化记忆审阅修剪": 3, "纯本地零云端依赖": 3, "记忆冲突版本回滚": 2,
+              "多端MCP即插即用": 2, "时序知识图谱推理": 1, "跨会话自动提炼记忆": 0
+            }
+          },
+          "neo4j-bloom": {
+            id: "neo4j-bloom", layerId: "layer_prune", name: "Neo4j Browser/Bloom",
+            posX: -0.66, posY: 0.46, ease: -0.48,
+            intro: "直连 Graphiti/Cognee/Mem0 图存储底层，可视化展开实体关系边并剪除脏边。",
+            supply: {
+              "可视化记忆审阅修剪": 3, "时序知识图谱推理": 2, "纯本地零云端依赖": 2,
+              "多端MCP即插即用": 0, "跨会话自动提炼记忆": 0
+            }
+          },
+          "nocodb-audit": {
+            id: "nocodb-audit", layerId: "layer_prune", name: "NocoDB 记忆审计表",
+            posX: -0.15, posY: -0.14, ease: 0.05,
+            intro: "把底层 Postgres/SQLite 映射成电子表格，像筛 Excel 一样批量清理低置信度噪音。",
+            supply: {
+              "可视化记忆审阅修剪": 2, "纯本地零云端依赖": 2, "记忆冲突版本回滚": 1,
+              "多端MCP即插即用": 1, "跨会话自动提炼记忆": 0
+            }
+          },
+          "logseq-journal": {
+            id: "logseq-journal", layerId: "layer_prune", name: "Logseq 时间轴大纲",
+            posX: 0.64, posY: -0.36, ease: 0.72,
+            intro: "按每日日记流展示 AI 新增的原子记忆块，复盘时顺手划掉胡编条目。",
+            supply: {
+              "可视化记忆审阅修剪": 2, "纯本地零云端依赖": 3, "时序知识图谱推理": 1,
+              "多端MCP即插即用": 1, "跨会话自动提炼记忆": 0
+            }
+          },
+          "langfuse-trace": {
+            id: "langfuse-trace", layerId: "layer_prune", name: "Langfuse 记忆追踪台",
+            posX: -0.62, posY: -0.56, ease: -0.35,
+            intro: "回放每次记忆写入与检索的完整 Prompt 链路，专查哪轮对话写坏了记忆。",
+            supply: {
+              "可视化记忆审阅修剪": 1, "记忆冲突版本回滚": 3, "纯本地零云端依赖": 2,
+              "多端MCP即插即用": 0, "跨会话自动提炼记忆": 0
+            }
+          },
+          "screenpipe": {
+            id: "screenpipe", layerId: "layer_capture", name: "Screenpipe",
+            posX: -0.25, posY: 0.45, ease: 0.15,
+            intro: "24 小时本地屏幕 OCR 与音频回溯，把聊天框外的阅读与会议变成可查记忆。",
+            supply: {
+              "桌面与网页自动采集": 3, "纯本地零云端依赖": 3, "多端MCP即插即用": 2,
+              "跨会话自动提炼记忆": 2, "可视化记忆审阅修剪": 1
+            }
+          },
+          "surfsense-ext": {
+            id: "surfsense-ext", layerId: "layer_capture", name: "SurfSense 网页采集",
+            posX: 0.58, posY: 0.42, ease: 0.65,
+            intro: "浏览器插件随手将看过的网页、PDF 喂入个人长期记忆库。",
+            supply: {
+              "桌面与网页自动采集": 2, "可视化记忆审阅修剪": 2, "纯本地零云端依赖": 1, "多端MCP即插即用": 1
+            }
+          },
+          "mcp-memory-ref": {
+            id: "mcp-memory-ref", layerId: "layer_capture", name: "MCP 官方 JSONL 核",
+            posX: 0.68, posY: -0.35, ease: 0.88,
+            intro: "一行 npx 即开的极简本地单文件 JSONL 图谱服务，方便直接 Git 回滚。",
+            supply: {
+              "多端MCP即插即用": 3, "纯本地零云端依赖": 3, "记忆冲突版本回滚": 2, "跨会话自动提炼记忆": 1
+            }
+          },
+          "promnesia": {
+            id: "promnesia", layerId: "layer_capture", name: "Promnesia 足迹引擎",
+            posX: -0.60, posY: -0.42, ease: -0.40,
+            intro: "跨浏览器历史与本地批注建立“我上次从哪见过它”的纯本地上下文索引。",
+            supply: {
+              "桌面与网页自动采集": 3, "纯本地零云端依赖": 3, "可视化记忆审阅修剪": 2
+            }
+          }
+        },
+        links: [
+          { from: "mem0", to: "openmemory-ui", mode: "mcp", text: "原生 MCP/API 同源直连" },
+          { from: "mem0", to: "nocodb-audit", mode: "api", text: "直连底层存储表批量筛删" },
+          { from: "mem0", to: "obsidian-canvas", mode: "semi", text: "半自动导出双链 Markdown 审阅" },
+          { from: "mem0", to: "neo4j-bloom", mode: "api", text: "开启 Graph 模式后直连查边" },
+          { from: "mem0", to: "logseq-journal", mode: "manual", text: "需定时单向导出日记块" },
+          { from: "mem0", to: "langfuse-trace", mode: "api", text: "Callback 追踪写入链路" },
+          { from: "memos", to: "obsidian-canvas", mode: "semi", text: "客户端双挂 MCP 与本地库核对" },
+          { from: "memos", to: "nocodb-audit", mode: "api", text: "通过检索/删除 API 同步巡检" },
+          { from: "memos", to: "logseq-journal", mode: "manual", text: "人工挑拣修正至本地大纲" },
+          { from: "memos", to: "langfuse-trace", mode: "api", text: "客户端埋点追踪检索调用" },
+          { from: "graphiti", to: "neo4j-bloom", mode: "api", text: "原生共用 Neo4j 零转换剪脏边" },
+          { from: "graphiti", to: "obsidian-canvas", mode: "semi", text: "实体定时导出为双链 .md 检视" },
+          { from: "graphiti", to: "openmemory-ui", mode: "semi", text: "需 MCP 适配层包装字段" },
+          { from: "graphiti", to: "langfuse-trace", mode: "api", text: "原生 OpenTelemetry 追踪建图" },
+          { from: "cognee", to: "neo4j-bloom", mode: "api", text: "直连 Neo4j 图后端查图修剪" },
+          { from: "cognee", to: "obsidian-canvas", mode: "semi", text: "共用本地 Markdown 目录审阅" },
+          { from: "cognee", to: "nocodb-audit", mode: "semi", text: "元数据表接入表格审阅" },
+          { from: "basic-memory", to: "obsidian-canvas", mode: "mcp", text: "天作之合：直接共用同一本地仓库实时共改" },
+          { from: "basic-memory", to: "logseq-journal", mode: "api", text: "同一 Markdown 文件夹直接打开手改" },
+          { from: "letta", to: "nocodb-audit", mode: "api", text: "直连 Postgres 归档表批量筛查" },
+          { from: "screenpipe", to: "mem0", mode: "api", text: "定时把屏幕摘要写入 Mem0" },
+          { from: "screenpipe", to: "basic-memory", mode: "mcp", text: "双 MCP 自动沉淀每日屏幕摘要" },
+          { from: "screenpipe", to: "obsidian-canvas", mode: "semi", text: "原生生成每日 Obsidian 日志" },
+          { from: "surfsense-ext", to: "mem0", mode: "api", text: "网页摘要同步推送至 Mem0" },
+          { from: "surfsense-ext", to: "obsidian-canvas", mode: "semi", text: "剪藏导出 Markdown 统一修剪" },
+          { from: "mcp-memory-ref", to: "mem0", mode: "semi", text: "双 MCP 互补并存" }
+        ]
       }
     };
 
-    const DEFAULT_TARGETS = [
-      { text: "跨会话自动提炼记忆", corner: "A" },
-      { text: "多端MCP即插即用",    corner: "A" },
-      { text: "时序知识图谱推理",   corner: "B" },
-      { text: "可视化记忆审阅修剪", corner: "C" },
-      { text: "纯本地零云端依赖",   corner: "C" }
-    ];
-
-    const SUGGEST_TARGETS = [
-      { text: "桌面与网页自动采集", corner: "C" },
-      { text: "记忆冲突版本回滚",   corner: "B" }
-    ];
-
-    // =========================================================================
-    // 2. 候选项目便签数据（固定象限坐标 posX/posY，单项目不打高低分，只记录靶心供给度）
-    // =========================================================================
-    const NOTES_DB = {
-      // --- 第 1 层：长期记忆底座层（以 Mem0 为十字中心 0, 0） ---
-      "mem0": {
-        id: "mem0", layerId: "layer_core", name: "Mem0", isAnchor: true,
-        posX: 0.00, posY: 0.00, ease: 0.35,
-        intro: "主流通用 AI 记忆层，从对话自动提取事实存入向量库与可选图存储。",
-        supply: {
-          "跨会话自动提炼记忆": 2, "多端MCP即插即用": 2, "时序知识图谱推理": 1,
-          "可视化记忆审阅修剪": 0, "纯本地零云端依赖": 1, "桌面与网页自动采集": 0, "记忆冲突版本回滚": 1
-        }
-      },
-      "memos": {
-        id: "memos", layerId: "layer_core", name: "MemOS",
-        posX: 0.62, posY: 0.56, ease: 0.75,
-        intro: "多客户端共享云记忆 MCP 服务，内建事实、用户画像与纠偏反馈闭环。",
-        supply: {
-          "跨会话自动提炼记忆": 3, "多端MCP即插即用": 3, "时序知识图谱推理": 2,
-          "可视化记忆审阅修剪": 1, "纯本地零云端依赖": 0, "桌面与网页自动采集": 0, "记忆冲突版本回滚": 2
-        }
-      },
-      "graphiti": {
-        id: "graphiti", layerId: "layer_core", name: "Graphiti",
-        posX: -0.68, posY: 0.64, ease: -0.45,
-        intro: "Zep 开源双时序知识图谱引擎，专门追踪事实何时发生、何时被新事实推翻。",
-        supply: {
-          "跨会话自动提炼记忆": 2, "多端MCP即插即用": 2, "时序知识图谱推理": 3,
-          "可视化记忆审阅修剪": 0, "纯本地零云端依赖": 2, "桌面与网页自动采集": 0, "记忆冲突版本回滚": 3
-        }
-      },
-      "cognee": {
-        id: "cognee", layerId: "layer_core", name: "Cognee",
-        posX: -0.34, posY: 0.28, ease: -0.30,
-        intro: "通过语义管道把长文档与零散对话统一铸造成本地可替换的本体知识图谱。",
-        supply: {
-          "跨会话自动提炼记忆": 2, "多端MCP即插即用": 2, "时序知识图谱推理": 3,
-          "可视化记忆审阅修剪": 1, "纯本地零云端依赖": 2, "桌面与网页自动采集": 1, "记忆冲突版本回滚": 1
-        }
-      },
-      "basic-memory": {
-        id: "basic-memory", layerId: "layer_core", name: "basic-memory",
-        posX: 0.72, posY: -0.22, ease: 0.82,
-        intro: "把 AI 记忆全部落盘为本地双链 Markdown 文件的轻量透明 MCP 服务。",
-        supply: {
-          "跨会话自动提炼记忆": 1, "多端MCP即插即用": 3, "时序知识图谱推理": 1,
-          "可视化记忆审阅修剪": 2, "纯本地零云端依赖": 3, "桌面与网页自动采集": 0, "记忆冲突版本回滚": 2
-        }
-      },
-      "letta": {
-        id: "letta", layerId: "layer_core", name: "Letta (MemGPT)",
-        posX: -0.72, posY: -0.48, ease: -0.55,
-        intro: "把上下文当虚拟内存自主调度的重装有状态 Agent 运行时，自带内存调试台。",
-        supply: {
-          "跨会话自动提炼记忆": 2, "多端MCP即插即用": 1, "时序知识图谱推理": 0,
-          "可视化记忆审阅修剪": 2, "纯本地零云端依赖": 2, "桌面与网页自动采集": 0, "记忆冲突版本回滚": 1
-        }
-      },
-      "langmem": {
-        id: "langmem", layerId: "layer_core", name: "LangMem",
-        posX: 0.34, posY: -0.62, ease: 0.56,
-        intro: "LangGraph 出品的嵌入式 Python 记忆提取与提示词演化轻量函数包。",
-        supply: {
-          "跨会话自动提炼记忆": 2, "多端MCP即插即用": 0, "时序知识图谱推理": 0,
-          "可视化记忆审阅修剪": 0, "纯本地零云端依赖": 2, "桌面与网页自动采集": 0, "记忆冲突版本回滚": 0
-        }
-      },
-
-      // --- 第 2 层：可视化记忆审阅修剪补位层 ---
-      "openmemory-ui": {
-        id: "openmemory-ui", layerId: "layer_prune", name: "OpenMemory 控制台",
-        posX: 0.32, posY: 0.48, ease: 0.45,
-        intro: "Mem0/MCP 官方同源本地可视化记忆审计面板，按来源客户端一键删改污染条目。",
-        supply: {
-          "可视化记忆审阅修剪": 3, "多端MCP即插即用": 3, "纯本地零云端依赖": 2,
-          "记忆冲突版本回滚": 2, "跨会话自动提炼记忆": 1, "时序知识图谱推理": 0
-        }
-      },
-      "obsidian-canvas": {
-        id: "obsidian-canvas", layerId: "layer_prune", name: "Obsidian 双链画布",
-        posX: 0.74, posY: 0.62, ease: 0.85,
-        intro: "将落盘或同步出的记忆条目在本地双链白板中直观检视、合并与手改。",
-        supply: {
-          "可视化记忆审阅修剪": 3, "纯本地零云端依赖": 3, "记忆冲突版本回滚": 2,
-          "多端MCP即插即用": 2, "时序知识图谱推理": 1, "跨会话自动提炼记忆": 0
-        }
-      },
-      "neo4j-bloom": {
-        id: "neo4j-bloom", layerId: "layer_prune", name: "Neo4j Browser/Bloom",
-        posX: -0.66, posY: 0.46, ease: -0.48,
-        intro: "直连 Graphiti/Cognee/Mem0 图存储底层，可视化展开实体关系边并剪除脏边。",
-        supply: {
-          "可视化记忆审阅修剪": 3, "时序知识图谱推理": 2, "纯本地零云端依赖": 2,
-          "多端MCP即插即用": 0, "跨会话自动提炼记忆": 0
-        }
-      },
-      "nocodb-audit": {
-        id: "nocodb-audit", layerId: "layer_prune", name: "NocoDB 记忆审计表",
-        posX: -0.15, posY: -0.14, ease: 0.05,
-        intro: "把底层 Postgres/SQLite 映射成电子表格，像筛 Excel 一样批量清理低置信度噪音。",
-        supply: {
-          "可视化记忆审阅修剪": 2, "纯本地零云端依赖": 2, "记忆冲突版本回滚": 1,
-          "多端MCP即插即用": 1, "跨会话自动提炼记忆": 0
-        }
-      },
-      "logseq-journal": {
-        id: "logseq-journal", layerId: "layer_prune", name: "Logseq 时间轴大纲",
-        posX: 0.64, posY: -0.36, ease: 0.72,
-        intro: "按每日日记流展示 AI 新增的原子记忆块，复盘时顺手划掉胡编条目。",
-        supply: {
-          "可视化记忆审阅修剪": 2, "纯本地零云端依赖": 3, "时序知识图谱推理": 1,
-          "多端MCP即插即用": 1, "跨会话自动提炼记忆": 0
-        }
-      },
-      "langfuse-trace": {
-        id: "langfuse-trace", layerId: "layer_prune", name: "Langfuse 记忆追踪台",
-        posX: -0.62, posY: -0.56, ease: -0.35,
-        intro: "回放每次记忆写入与检索的完整 Prompt 链路，专查哪轮对话写坏了记忆。",
-        supply: {
-          "可视化记忆审阅修剪": 1, "记忆冲突版本回滚": 3, "纯本地零云端依赖": 2,
-          "多端MCP即插即用": 0, "跨会话自动提炼记忆": 0
-        }
-      },
-
-      // --- 第 3 层（可选展开）：桌面与网页采集扩展层 ---
-      "screenpipe": {
-        id: "screenpipe", layerId: "layer_capture", name: "Screenpipe",
-        posX: -0.25, posY: 0.45, ease: 0.15,
-        intro: "24 小时本地屏幕 OCR 与音频回溯，把聊天框外的阅读与会议变成可查记忆。",
-        supply: {
-          "桌面与网页自动采集": 3, "纯本地零云端依赖": 3, "多端MCP即插即用": 2,
-          "跨会话自动提炼记忆": 2, "可视化记忆审阅修剪": 1
-        }
-      },
-      "surfsense-ext": {
-        id: "surfsense-ext", layerId: "layer_capture", name: "SurfSense 网页采集",
-        posX: 0.58, posY: 0.42, ease: 0.65,
-        intro: "浏览器插件随手将看过的网页、PDF 喂入个人长期记忆库。",
-        supply: {
-          "桌面与网页自动采集": 2, "可视化记忆审阅修剪": 2, "纯本地零云端依赖": 1, "多端MCP即插即用": 1
-        }
-      },
-      "mcp-memory-ref": {
-        id: "mcp-memory-ref", layerId: "layer_capture", name: "MCP 官方 JSONL 核",
-        posX: 0.68, posY: -0.35, ease: 0.88,
-        intro: "一行 npx 即开的极简本地单文件 JSONL 图谱服务，方便直接 Git 回滚。",
-        supply: {
-          "多端MCP即插即用": 3, "纯本地零云端依赖": 3, "记忆冲突版本回滚": 2, "跨会话自动提炼记忆": 1
-        }
-      },
-      "promnesia": {
-        id: "promnesia", layerId: "layer_capture", name: "Promnesia 足迹引擎",
-        posX: -0.60, posY: -0.42, ease: -0.40,
-        intro: "跨浏览器历史与本地批注建立“我上次从哪见过它”的纯本地上下文索引。",
-        supply: {
-          "桌面与网页自动采集": 3, "纯本地零云端依赖": 3, "可视化记忆审阅修剪": 2
-        }
-      }
-    };
-
-    const LAYER_DEFS = [
-      {
-        id: "layer_core",
-        order: 0,
-        shortTag: "第 1 层",
-        title: "长期记忆底座便签盘（中心锚点：Mem0）",
-        themeClass: "theme-core",
-        noteClass: "note-core",
-        quadTL: "↖ 重部署 · 强图谱演进",
-        quadTR: "↗ 零折腾 · 跨端自动记忆",
-        quadBL: "↙ 重装框架接管",
-        quadBR: "↘ 轻量文件 / 内嵌库"
-      },
-      {
-        id: "layer_prune",
-        order: 1,
-        shortTag: "第 2 层",
-        title: "可视化审阅修剪补位盘（补齐人工删改缺口）",
-        themeClass: "theme-prune",
-        noteClass: "note-prune",
-        quadTL: "↖ 底层图谱边级手术刀",
-        quadTR: "↗ 零门槛白板 / 官配面板",
-        quadBL: "↙ 链路回放追踪",
-        quadBR: "↘ 每日时间轴流水手改"
-      },
-      {
-        id: "layer_capture",
-        order: 2,
-        shortTag: "第 3 层",
-        title: "桌面与网页采集扩展盘（按需挂载）",
-        themeClass: "theme-capture",
-        noteClass: "note-capture",
-        quadTL: "↖ 全天候本地屏幕录制",
-        quadTR: "↗ 轻量浏览器随手剪藏",
-        quadBL: "↙ 跨软件浏览足迹索引",
-        quadBR: "↘ 极简单文件 Git 版控"
-      }
-    ];
-
-    // 跨层衔接关系
-    const LINKS = [
-      { from: "mem0", to: "openmemory-ui", mode: "mcp", text: "原生 MCP/API 同源直连" },
-      { from: "mem0", to: "nocodb-audit", mode: "api", text: "直连底层存储表批量筛删" },
-      { from: "mem0", to: "obsidian-canvas", mode: "semi", text: "半自动导出双链 Markdown 审阅" },
-      { from: "mem0", to: "neo4j-bloom", mode: "api", text: "开启 Graph 模式后直连查边" },
-      { from: "mem0", to: "logseq-journal", mode: "manual", text: "需定时单向导出日记块" },
-      { from: "mem0", to: "langfuse-trace", mode: "api", text: "Callback 追踪写入链路" },
-
-      { from: "memos", to: "obsidian-canvas", mode: "semi", text: "客户端双挂 MCP 与本地库核对" },
-      { from: "memos", to: "nocodb-audit", mode: "api", text: "通过检索/删除 API 同步巡检" },
-      { from: "memos", to: "logseq-journal", mode: "manual", text: "人工挑拣修正至本地大纲" },
-      { from: "memos", to: "langfuse-trace", mode: "api", text: "客户端埋点追踪检索调用" },
-
-      { from: "graphiti", to: "neo4j-bloom", mode: "api", text: "原生共用 Neo4j 零转换剪脏边" },
-      { from: "graphiti", to: "obsidian-canvas", mode: "semi", text: "实体定时导出为双链 .md 检视" },
-      { from: "graphiti", to: "openmemory-ui", mode: "semi", text: "需 MCP 适配层包装字段" },
-      { from: "graphiti", to: "langfuse-trace", mode: "api", text: "原生 OpenTelemetry 追踪建图" },
-
-      { from: "cognee", to: "neo4j-bloom", mode: "api", text: "直连 Neo4j 图后端查图修剪" },
-      { from: "cognee", to: "obsidian-canvas", mode: "semi", text: "共用本地 Markdown 目录审阅" },
-      { from: "cognee", to: "nocodb-audit", mode: "semi", text: "元数据表接入表格审阅" },
-
-      { from: "basic-memory", to: "obsidian-canvas", mode: "mcp", text: "天作之合：直接共用同一本地仓库实时共改" },
-      { from: "basic-memory", to: "logseq-journal", mode: "api", text: "同一 Markdown 文件夹直接打开手改" },
-
-      { from: "letta", to: "nocodb-audit", mode: "api", text: "直连 Postgres 归档表批量筛查" },
-      { from: "screenpipe", to: "mem0", mode: "api", text: "定时把屏幕摘要写入 Mem0" },
-      { from: "screenpipe", to: "basic-memory", mode: "mcp", text: "双 MCP 自动沉淀每日屏幕摘要" },
-      { from: "screenpipe", to: "obsidian-canvas", mode: "semi", text: "原生生成每日 Obsidian 日志" },
-      { from: "surfsense-ext", to: "mem0", mode: "api", text: "网页摘要同步推送至 Mem0" },
-      { from: "surfsense-ext", to: "obsidian-canvas", mode: "semi", text: "剪藏导出 Markdown 统一修剪" },
-      { from: "mcp-memory-ref", to: "mem0", mode: "semi", text: "双 MCP 互补并存" }
-    ];
+    function getActivePool() {
+      return SCENARIO_POOLS[state.poolId] || SCENARIO_POOLS.search;
+    }
+    function getTriCorners() {
+      return getActivePool().triCorners;
+    }
+    function getNotesDb() {
+      return getActivePool().notes;
+    }
+    function getLayerDefs() {
+      return getActivePool().layerDefs;
+    }
+    function getLinksList() {
+      return getActivePool().links;
+    }
 
     function getLinkInfo(idA, idB) {
-      const hit = LINKS.find((l) => (l.from === idA && l.to === idB) || (l.from === idB && l.to === idA));
+      const hit = getLinksList().find((l) => (l.from === idA && l.to === idB) || (l.from === idB && l.to === idA));
       if (hit) return hit;
-      return { mode: "unknown", text: "暂无现成桥接（需写胶水脚本）" };
+      return { mode: "unknown", text: "暂无现成桥接（需轻度人工中转）" };
     }
 
     // =========================================================================
-    // 3. 全局状态（图钉 = 方案；camZoom 控制《钢四》拉近拉远 0.0 ~ 1.0）
+    // 2. 全局状态（图钉 = 方案；camZoom 控制《钢四》拉近拉远 0.0 ~ 1.0）
     // =========================================================================
     const PIN_META = {
       green:  { id: "green",  name: "绿图钉（主方案）", short: "绿图钉", color: "#15803d", light: "#dcfce7" },
@@ -1423,7 +1722,8 @@
     };
 
     const state = {
-      targets: DEFAULT_TARGETS.map((t) => ({ ...t })),
+      poolId: "search",
+      targets: SCENARIO_POOLS.search.defaultTargets.map((t) => ({ ...t })),
       editingTagIdx: -1,
       addingTag: false,
 
@@ -1436,14 +1736,13 @@
       orangeEnabled: false,
       pins: {
         green: {
-          // 重心权重 wA + wB + wC = 1
-          weights: { A: 0.44, B: 0.20, C: 0.36 },
-          noteIds: ["mem0", "openmemory-ui"],
-          driveMode: "manual" // "pin" = 刚拖过图钉自动推荐；"manual" = 点选便签反推图钉位置
+          weights: { A: 0.34, B: 0.33, C: 0.33 },
+          noteIds: [...SCENARIO_POOLS.search.defaultGreenNotes],
+          driveMode: "manual"
         },
         orange: {
-          weights: { A: 0.22, B: 0.45, C: 0.33 },
-          noteIds: ["graphiti", "neo4j-bloom"],
+          weights: { A: 0.34, B: 0.33, C: 0.33 },
+          noteIds: [...SCENARIO_POOLS.search.defaultOrangeNotes],
           driveMode: "manual"
         }
       }
@@ -1466,6 +1765,11 @@
     // =========================================================================
     function classifyTagCorner(text) {
       const t = text.toLowerCase();
+      if (state.poolId === "search") {
+        if (t.includes("跨平台") || t.includes("破茧") || t.includes("冷门") || t.includes("原帖") || t.includes("告警") || t.includes("推送") || t.includes("雷达") || t.includes("搜")) return "B";
+        if (t.includes("脉络") || t.includes("沉淀") || t.includes("复盘") || t.includes("开源") || t.includes("本地") || t.includes("掌控") || t.includes("深度")) return "C";
+        return "A";
+      }
       if (t.includes("图谱") || t.includes("时序") || t.includes("推理") || t.includes("回滚") || t.includes("演化")) return "B";
       if (t.includes("可视") || t.includes("修剪") || t.includes("审阅") || t.includes("本地") || t.includes("隐私") || t.includes("采集")) return "C";
       return "A";
@@ -1475,19 +1779,30 @@
       if (Object.prototype.hasOwnProperty.call(note.supply, tagText)) {
         return note.supply[tagText];
       }
-      // 自定义新增靶心按文本关键词柔和匹配
       const t = tagText.toLowerCase();
-      if ((t.includes("本地") || t.includes("离线")) && (note.supply["纯本地零云端依赖"] || 0) >= 2) return 2;
-      if ((t.includes("修剪") || t.includes("面板") || t.includes("可视")) && (note.supply["可视化记忆审阅修剪"] || 0) >= 2) return 2;
-      if ((t.includes("图谱") || t.includes("推理")) && (note.supply["时序知识图谱推理"] || 0) >= 2) return 2;
-      if ((t.includes("mcp") || t.includes("多端")) && (note.supply["多端MCP即插即用"] || 0) >= 2) return 2;
+      if (state.poolId === "search") {
+        if ((t.includes("零折腾") || t.includes("开箱") || t.includes("省心")) && (note.supply["零折腾开箱即用"] || 0) >= 2) return 2;
+        if ((t.includes("无广告") || t.includes("去营销") || t.includes("纯净")) && (note.supply["无广告去营销噪音"] || 0) >= 2) return 2;
+        if ((t.includes("破茧") || t.includes("跨平台") || t.includes("多源")) && (note.supply["跨平台破信息茧房"] || 0) >= 2) return 2;
+        if ((t.includes("冷门") || t.includes("原帖") || t.includes("深搜")) && (note.supply["全网冷门原帖深搜"] || 0) >= 2) return 2;
+        if ((t.includes("脉络") || t.includes("深挖") || t.includes("前因")) && (note.supply["抽丝剥茧看脉络"] || 0) >= 2) return 2;
+        if ((t.includes("沉淀") || t.includes("复盘") || t.includes("掌控")) && (note.supply["长期沉淀复盘掌控"] || 0) >= 2) return 2;
+        if ((t.includes("告警") || t.includes("推送") || t.includes("监控")) && (note.supply["关键词实时告警推送"] || 0) >= 2) return 2;
+        if ((t.includes("免费") || t.includes("开源") || t.includes("本地")) && (note.supply["纯免费开源本地可控"] || 0) >= 2) return 2;
+      } else {
+        if ((t.includes("本地") || t.includes("离线")) && (note.supply["纯本地零云端依赖"] || 0) >= 2) return 2;
+        if ((t.includes("修剪") || t.includes("面板") || t.includes("可视")) && (note.supply["可视化记忆审阅修剪"] || 0) >= 2) return 2;
+        if ((t.includes("图谱") || t.includes("推理")) && (note.supply["时序知识图谱推理"] || 0) >= 2) return 2;
+        if ((t.includes("mcp") || t.includes("多端")) && (note.supply["多端MCP即插即用"] || 0) >= 2) return 2;
+      }
       if (note.intro.toLowerCase().includes(t) && t.length >= 2) return 1;
       return 0;
     }
 
     // 根据一组选中便签，反推它们在不可能三角中的真实重心位置 (wA, wB, wC)
     function computeComboTriangleWeights(noteIds) {
-      const notes = noteIds.map((id) => NOTES_DB[id]).filter(Boolean);
+      const notesDb = getNotesDb();
+      const notes = noteIds.map((id) => notesDb[id]).filter(Boolean);
       if (notes.length === 0) return { A: 0.34, B: 0.33, C: 0.33 };
 
       const cornerScores = { A: 0.15, B: 0.15, C: 0.15 };
@@ -1499,10 +1814,10 @@
         cornerCounts[tg.corner] += 3;
       });
 
-      // 省心度还会自然拉动顶角 A，重部署拉动 B/C
+      // 省心度自然拉动顶角 A，偏重配置/深挖拉动 B/C
       const avgEase = notes.reduce((s, n) => s + n.ease, 0) / notes.length;
-      cornerScores.A += Math.max(0, avgEase) * 1.4;
-      if (avgEase < 0) cornerScores.B += Math.abs(avgEase) * 0.9;
+      cornerScores.A += Math.max(0, avgEase) * 1.3;
+      if (avgEase < 0) cornerScores.B += Math.abs(avgEase) * 0.85;
 
       const normA = cornerCounts.A > 0 ? cornerScores.A / (cornerCounts.A + 1.2) : cornerScores.A * 0.3;
       const normB = cornerCounts.B > 0 ? cornerScores.B / (cornerCounts.B + 1.0) : cornerScores.B * 0.3;
@@ -1518,50 +1833,48 @@
 
     // 正向联动：当用户在三角里拖动图钉扎到 (wA, wB, wC) 时，从当前可见层里挑出重心最契合且衔接顺畅的 1~2 张便签组合！
     function recommendNotesForWeights(weights) {
-      const coreNotes = Object.values(NOTES_DB).filter((n) => n.layerId === "layer_core");
+      const notesDb = getNotesDb();
+      const pool = getActivePool();
+      const allNotes = Object.values(notesDb);
+      const coreNotes = allNotes.filter((n) => n.layerId === "layer_core");
       const pruneVisible = state.visibleLayerIds.includes("layer_prune");
-      const pruneNotes = pruneVisible ? Object.values(NOTES_DB).filter((n) => n.layerId === "layer_prune") : [];
+      const pruneNotes = pruneVisible ? allNotes.filter((n) => n.layerId === "layer_prune") : [];
       const capVisible = state.visibleLayerIds.includes("layer_capture");
-      const capNotes = capVisible ? Object.values(NOTES_DB).filter((n) => n.layerId === "layer_capture") : [];
+      const capNotes = capVisible ? allNotes.filter((n) => n.layerId === "layer_capture") : [];
 
       const candidates = [];
-      // 单张主层便签（当用户把图钉使劲往顶角“极简省心”扎时允许单便签直出）
       coreNotes.forEach((cn) => {
         candidates.push([cn.id]);
         pruneNotes.forEach((pn) => {
           candidates.push([cn.id, pn.id]);
         });
-        if (capNotes.length > 0 && weights.C > 0.45) {
+        if (capNotes.length > 0 && (weights.B > 0.42 || weights.C > 0.42)) {
           capNotes.forEach((kn) => candidates.push([cn.id, kn.id]));
         }
       });
 
-      let bestCombo = ["mem0"];
+      let bestCombo = [pool.defaultGreenNotes[0]];
       let bestScore = -Infinity;
 
       candidates.forEach((combo) => {
         const cw = computeComboTriangleWeights(combo);
         const dist = Math.hypot(cw.A - weights.A, cw.B - weights.B, cw.C - weights.C);
 
-        // 按图钉三个角的权重，加权计算靶心覆盖满足度
         let weightedCov = 0;
         state.targets.forEach((tg) => {
-          const maxSup = Math.max(0, ...combo.map((id) => getNoteSupplyForTag(NOTES_DB[id], tg.text)));
+          const maxSup = Math.max(0, ...combo.map((id) => getNoteSupplyForTag(notesDb[id], tg.text)));
           weightedCov += (maxSup / 3) * (weights[tg.corner] || 0.33);
         });
 
-        // 跨层衔接顺畅加权（如果两张便签接不上，不优先推荐）
         let linkBonus = 0;
         if (combo.length === 2) {
           const lk = getLinkInfo(combo[0], combo[1]);
           if (lk.mode === "mcp" || lk.mode === "api") linkBonus = 0.14;
           else if (lk.mode === "semi") linkBonus = 0.06;
-          else if (lk.mode === "manual") linkBonus = -0.05;
-          else linkBonus = -0.22;
-          // 如果顶角 A（省心）权重极高 (>0.62)，少绑零件更省心
+          else if (lk.mode === "manual") linkBonus = -0.04;
+          else linkBonus = -0.20;
           if (weights.A > 0.62) linkBonus -= 0.16;
         } else if (weights.C > 0.28) {
-          // 只要用户需要右下角（可视化修剪/本地），双层互补更有优势
           linkBonus -= 0.08;
         }
 
@@ -1577,9 +1890,10 @@
 
     // 重心坐标 <-> 三角形 SVG 平面坐标转换
     function weightsToTriXY(w) {
-      const A = TRI_CORNERS.A;
-      const B = TRI_CORNERS.B;
-      const C = TRI_CORNERS.C;
+      const triCorners = getTriCorners();
+      const A = triCorners.A;
+      const B = triCorners.B;
+      const C = triCorners.C;
       return {
         x: w.A * A.x + w.B * B.x + w.C * C.x,
         y: w.A * A.y + w.B * B.y + w.C * C.y
@@ -1587,15 +1901,15 @@
     }
 
     function triXYToWeights(px, py) {
-      const A = TRI_CORNERS.A;
-      const B = TRI_CORNERS.B;
-      const C = TRI_CORNERS.C;
+      const triCorners = getTriCorners();
+      const A = triCorners.A;
+      const B = triCorners.B;
+      const C = triCorners.C;
       const det = (B.y - C.y) * (A.x - C.x) + (C.x - B.x) * (A.y - C.y);
       let wA = ((B.y - C.y) * (px - C.x) + (C.x - B.x) * (py - C.y)) / det;
       let wB = ((C.y - A.y) * (px - C.x) + (A.x - C.x) * (py - C.y)) / det;
       let wC = 1 - wA - wB;
 
-      // 投影钳制在三角形内部（留 0.05 边距防止图钉扎出边线外）
       wA = Math.max(0.04, wA);
       wB = Math.max(0.04, wB);
       wC = Math.max(0.04, wC);
@@ -1607,7 +1921,7 @@
     // 5. 便签固定坐标防重叠排布（预计算每层无重叠固定位置，永不乱跳）
     // =========================================================================
     function computeFixedBoardPositions(layerId, boardW, boardH, cardW, cardH) {
-      const notes = Object.values(NOTES_DB).filter((n) => n.layerId === layerId);
+      const notes = Object.values(getNotesDb()).filter((n) => n.layerId === layerId);
       const padX = cardW / 2 + 14;
       const padY = cardH / 2 + 16;
       const cx = boardW / 2;
@@ -1667,12 +1981,16 @@
     // =========================================================================
     // 6. 渲染上层：靶心标签池 + 不可能三角 SVG 与可拖拽图钉
     // =========================================================================
+    const targetsLegendEl = document.getElementById("targetsLegend");
     const tagsCloudEl = document.getElementById("tagsCloud");
     const addTagAreaEl = document.getElementById("addTagArea");
     const triangleSvg = document.getElementById("triangleSvg");
     const pinSwitcherEl = document.getElementById("pinSwitcher");
     const pinWeightsReadoutEl = document.getElementById("pinWeightsReadout");
     const btnToggleOrangePin = document.getElementById("btnToggleOrangePin");
+    const scenarioQueryTextEl = document.getElementById("scenarioQueryText");
+    const scenarioAnchorChipEl = document.getElementById("scenarioAnchorChip");
+    const poolSwitcherEl = document.getElementById("poolSwitcher");
 
     function svgEl(tag, attrs = {}) {
       const el = document.createElementNS(SVG_NS, tag);
@@ -1680,7 +1998,24 @@
       return el;
     }
 
+    function renderScenarioHeader() {
+      const pool = getActivePool();
+      scenarioQueryTextEl.innerHTML = `模糊意图：<strong>“${escapeHtml(pool.query)}”</strong>`;
+      scenarioAnchorChipEl.textContent = `📌 起点锚点便签：${pool.anchorName}`;
+      poolSwitcherEl.querySelectorAll(".pool-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-pool") === state.poolId);
+      });
+    }
+
     function renderTargetsPool() {
+      const triCorners = getTriCorners();
+      const pool = getActivePool();
+
+      targetsLegendEl.innerHTML = ["A", "B", "C"].map((cid) => {
+        const c = triCorners[cid];
+        return `<span class="tb-legend-item"><span class="corner-dot-btn ${c.badgeClass}" style="width:15px;height:15px;font-size:9px;cursor:default;">${c.symbol}</span><span>${escapeHtml(c.short.replace(/^[▲◀▶]\s*/, ""))}</span></span>`;
+      }).join("");
+
       tagsCloudEl.innerHTML = "";
       const orderCycle = { A: "B", B: "C", C: "A" };
 
@@ -1715,12 +2050,12 @@
           return;
         }
 
-        const cMeta = TRI_CORNERS[tg.corner];
+        const cMeta = triCorners[tg.corner];
         const cBtn = document.createElement("button");
         cBtn.type = "button";
         cBtn.className = `corner-dot-btn ${cMeta.badgeClass}`;
-        cBtn.title = "点击切换该靶心归属的三角顶点";
-        cBtn.textContent = cMeta.short;
+        cBtn.title = `当前拉向：【${cMeta.short}】— 点击切换三角归属角`;
+        cBtn.textContent = cMeta.symbol;
         cBtn.addEventListener("click", () => {
           tg.corner = orderCycle[tg.corner];
           syncPinsAfterTargetsChange();
@@ -1768,7 +2103,7 @@
           if (text && !state.targets.some((t) => t.text === text)) {
             const corner = classifyTagCorner(text);
             state.targets.push({ text, corner });
-            if (text.includes("采集") && !state.visibleLayerIds.includes("layer_capture")) {
+            if ((text.includes("采集") || text.includes("告警") || text.includes("监控")) && !state.visibleLayerIds.includes("layer_capture")) {
               state.visibleLayerIds.push("layer_capture");
             }
             syncPinsAfterTargetsChange();
@@ -1782,7 +2117,7 @@
         inp.addEventListener("blur", () => setTimeout(() => commit(), 120));
         addTagAreaEl.appendChild(inp);
 
-        SUGGEST_TARGETS.filter((s) => !state.targets.some((t) => t.text === s.text)).forEach((sug) => {
+        pool.suggestTargets.filter((s) => !state.targets.some((t) => t.text === s.text)).forEach((sug) => {
           const b = document.createElement("button");
           b.type = "button";
           b.className = "btn-add-target";
@@ -1819,9 +2154,10 @@
 
     function renderImpossibleTriangle() {
       triangleSvg.innerHTML = "";
-      const A = TRI_CORNERS.A;
-      const B = TRI_CORNERS.B;
-      const C = TRI_CORNERS.C;
+      const triCorners = getTriCorners();
+      const A = triCorners.A;
+      const B = triCorners.B;
+      const C = triCorners.C;
 
       // 渐变底色定义
       const defs = svgEl("defs");
@@ -1992,12 +2328,14 @@
       btnToggleOrangePin.textContent = state.orangeEnabled ? "× 移除橙图钉" : "+ 橙图钉对比";
       pinSwitcherEl.innerHTML = "";
 
+      const notesDb = getNotesDb();
+      const triCorners = getTriCorners();
       const list = state.orangeEnabled ? ["green", "orange"] : ["green"];
       list.forEach((pid) => {
         const pm = PIN_META[pid];
         const ps = state.pins[pid];
         const isAct = state.activePinId === pid;
-        const names = ps.noteIds.map((id) => NOTES_DB[id]?.name).filter(Boolean).join(" + ") || "未绑便签";
+        const names = ps.noteIds.map((id) => notesDb[id]?.name).filter(Boolean).join(" + ") || "未绑便签";
 
         const div = document.createElement("div");
         div.className = "pin-pill" + (isAct ? " active" : "");
@@ -2025,7 +2363,7 @@
 
       pinWeightsReadoutEl.innerHTML = `
         <div style="margin-bottom:3px;"><span class="mode-status-tag">${modeText}</span></div>
-        <div>▲省心 <strong>${wA}%</strong> · ◀图谱 <strong>${wB}%</strong> · ▶本地修剪 <strong>${wC}%</strong></div>
+        <div>${escapeHtml(triCorners.A.short)} <strong>${wA}%</strong> · ${escapeHtml(triCorners.B.short)} <strong>${wB}%</strong> · ${escapeHtml(triCorners.C.short)} <strong>${wC}%</strong></div>
       `;
     }
 
@@ -2073,6 +2411,8 @@
     }, { passive: false });
 
     function renderCameraHud() {
+      const layerDefs = getLayerDefs();
+      const pool = getActivePool();
       hudLayerBtns.innerHTML = "";
 
       const overviewBtn = document.createElement("button");
@@ -2082,7 +2422,7 @@
       overviewBtn.addEventListener("click", () => setCameraZoom(0.20));
       hudLayerBtns.appendChild(overviewBtn);
 
-      LAYER_DEFS.filter((ld) => state.visibleLayerIds.includes(ld.id)).forEach((ld) => {
+      layerDefs.filter((ld) => state.visibleLayerIds.includes(ld.id)).forEach((ld) => {
         const isTop = state.camZoom >= 0.58 && state.focusedLayerId === ld.id;
         const b = document.createElement("button");
         b.type = "button";
@@ -2097,7 +2437,7 @@
         addLayerB.type = "button";
         addLayerB.className = "btn-hud-layer";
         addLayerB.style.borderStyle = "dashed";
-        addLayerB.innerHTML = `<span>+ 叠入第3层(采集盘)</span>`;
+        addLayerB.innerHTML = `<span>${escapeHtml(pool.captureHint)}</span>`;
         addLayerB.addEventListener("click", () => {
           state.visibleLayerIds.push("layer_capture");
           renderAll();
@@ -2107,17 +2447,16 @@
     }
 
     function toggleNoteOnActivePin(note) {
+      const notesDb = getNotesDb();
       const ps = state.pins[state.activePinId];
       const existingIdx = ps.noteIds.indexOf(note.id);
 
       if (existingIdx >= 0) {
-        // 至少保留 1 张便签绑在图钉上，除非还有别的层便签
         if (ps.noteIds.length > 1) {
           ps.noteIds.splice(existingIdx, 1);
         }
       } else {
-        // 同一层只绑一张代表便签（点击同层另一张便签 = 换绑到这张便签；跨层点击 = 串绑两层便签）
-        const sameLayerIdx = ps.noteIds.findIndex((id) => NOTES_DB[id]?.layerId === note.layerId);
+        const sameLayerIdx = ps.noteIds.findIndex((id) => notesDb[id]?.layerId === note.layerId);
         if (sameLayerIdx >= 0) {
           ps.noteIds[sameLayerIdx] = note.id;
         } else {
@@ -2125,11 +2464,9 @@
         }
       }
 
-      // 按层顺序排好挂线顺序（第1层 -> 第2层 -> 第3层）
       const orderMap = { layer_core: 0, layer_prune: 1, layer_capture: 2 };
-      ps.noteIds.sort((a, b) => (orderMap[NOTES_DB[a].layerId] || 0) - (orderMap[NOTES_DB[b].layerId] || 0));
+      ps.noteIds.sort((a, b) => (orderMap[notesDb[a].layerId] || 0) - (orderMap[notesDb[b].layerId] || 0));
 
-      // 反向联动：根据用户手选的便签组合，反推并移动三角里的图钉位置！
       ps.driveMode = "manual";
       ps.weights = computeComboTriangleWeights(ps.noteIds);
 
@@ -2142,14 +2479,18 @@
       const z = state.camZoom;
       const isExpanded = z >= 0.58;
 
-      const visibleLayers = LAYER_DEFS.filter((ld) => state.visibleLayerIds.includes(ld.id));
+      const layerDefs = getLayerDefs();
+      const notesDb = getNotesDb();
+      const pool = getActivePool();
+
+      const visibleLayers = layerDefs.filter((ld) => state.visibleLayerIds.includes(ld.id));
       const validSet = new Set(visibleLayers.map((l) => l.id));
       Array.from(layersStackEl.children).forEach((el) => {
         if (!validSet.has(el.getAttribute("data-layer-id"))) el.remove();
       });
 
       const activePin = state.pins[state.activePinId];
-      const corePinnedId = activePin.noteIds.find((id) => NOTES_DB[id]?.layerId === "layer_core");
+      const corePinnedId = activePin.noteIds.find((id) => notesDb[id]?.layerId === "layer_core");
 
       visibleLayers.forEach((ld, idx) => {
         let boardEl = layersStackEl.querySelector(`.sticky-board-layer[data-layer-id="${ld.id}"]`);
@@ -2211,8 +2552,9 @@
         const totalL = visibleLayers.length;
         const overviewW = clamp(vpW * 0.76, 700, 940);
         const overviewH = totalL >= 3 ? clamp(vpH * 0.34, 195, 240) : clamp(vpH * 0.44, 245, 292);
-        const fullW = clamp(vpW - 224, 900, 1220);
-        const fullH = clamp(vpH - 22, 500, 690);
+        const fullW = clamp(vpW - 258, 860, 1180);
+        const fullH = clamp(vpH - 22, 520, 710);
+        const expandedShiftX = vpW >= 1120 ? -104 : 0;
 
         let curW, curH, rotX = 0;
 
@@ -2234,7 +2576,7 @@
           boardEl.style.transform =
             `translate(-50%, calc(-50% + ${centerOffset.toFixed(0)}px)) perspective(1280px) rotateX(${rotX.toFixed(1)}deg) scale(${(0.95 - idx * 0.025).toFixed(3)})`;
         } else {
-          // 战术特写态：焦点层拉到最顶面 0° 正视完全展开；其余层退居上下边缘半透明透视候命
+          // 战术特写态：焦点层拉到最顶面 0° 正视完全展开；左移避开右侧悬浮视角控制盒，确保右上角按钮不被遮挡
           if (isFocusedLayer) {
             curW = fullW;
             curH = fullH;
@@ -2243,11 +2585,11 @@
             boardEl.style.opacity = "1";
             boardEl.style.zIndex = "22";
             boardEl.classList.add("is-focused-flat");
-            boardEl.style.transform = `translate(-50%, -50%) perspective(1280px) rotateX(0deg) scale(1)`;
+            boardEl.style.transform = `translate(calc(-50% + ${expandedShiftX}px), -50%) perspective(1280px) rotateX(0deg) scale(1)`;
           } else {
             curW = overviewW;
             curH = overviewH;
-            const focusedOrder = LAYER_DEFS.find((d) => d.id === state.focusedLayerId)?.order || 0;
+            const focusedOrder = layerDefs.find((d) => d.id === state.focusedLayerId)?.order || 0;
             const dir = ld.order < focusedOrder ? -1 : 1;
             const peekY = dir * (fullH / 2 + 86);
             boardEl.style.width = `${Math.round(curW)}px`;
@@ -2255,22 +2597,22 @@
             boardEl.style.opacity = "0.38";
             boardEl.style.zIndex = "5";
             boardEl.classList.remove("is-focused-flat");
-            boardEl.style.transform = `translate(-50%, calc(-50% + ${peekY.toFixed(0)}px)) perspective(1280px) rotateX(28deg) scale(0.82)`;
+            boardEl.style.transform = `translate(calc(-50% + ${expandedShiftX}px), calc(-50% + ${peekY.toFixed(0)}px)) perspective(1280px) rotateX(28deg) scale(0.82)`;
           }
         }
 
-        // 计算本层便签固定无重叠坐标（百分比定位，动画缩放全程平滑跟随不裁切）
+        // 计算本层便签固定无重叠坐标（百分比定位，展开态按真实 6 标签便签高度 184px 计算防碰撞）
         const showFullNote = isExpanded && isFocusedLayer;
         const stageW = curW;
         const stageH = curH - 35;
-        const cardW = showFullNote ? 218 : 146;
-        const cardH = showFullNote ? 148 : 52;
+        const cardW = showFullNote ? 214 : 146;
+        const cardH = showFullNote ? 184 : 52;
         const posMap = computeFixedBoardPositions(ld.id, stageW, stageH, cardW, cardH);
 
         const mount = boardEl.querySelector(".notes-mount");
         mount.innerHTML = "";
 
-        const layerNotes = Object.values(NOTES_DB).filter((n) => n.layerId === ld.id);
+        const layerNotes = Object.values(notesDb).filter((n) => n.layerId === ld.id);
         layerNotes.forEach((note) => {
           const pos = posMap[note.id];
           const inGreen = state.pins.green.noteIds.includes(note.id);
@@ -2315,16 +2657,7 @@
           }).join("");
 
           const shortTagLabel = (str) => {
-            const map = {
-              "跨会话自动提炼记忆": "自动提炼记忆",
-              "多端MCP即插即用": "多端MCP即插",
-              "时序知识图谱推理": "时序图谱推理",
-              "可视化记忆审阅修剪": "可视审阅修剪",
-              "纯本地零云端依赖": "纯本地零云端",
-              "桌面与网页自动采集": "桌面网页采集",
-              "记忆冲突版本回滚": "冲突版本回滚"
-            };
-            return map[str] || str.slice(0, 6);
+            return pool.shortTagMap[str] || str.slice(0, 6);
           };
 
           const litChipsHtml = state.targets
@@ -2337,7 +2670,7 @@
           let linkStripHtml = "";
           if (showFullNote && ld.id !== "layer_core" && corePinnedId) {
             const lk = getLinkInfo(corePinnedId, note.id);
-            const coreName = NOTES_DB[corePinnedId]?.name || "";
+            const coreName = notesDb[corePinnedId]?.name || "";
             linkStripHtml = `<div class="note-link-strip">🔗 与 ${escapeHtml(coreName)}：${escapeHtml(lk.text)}</div>`;
           }
 
@@ -2499,13 +2832,15 @@
     const comboSidebarBody = document.getElementById("comboSidebarBody");
 
     function renderComboSidebar() {
+      const notesDb = getNotesDb();
+      const layerDefs = getLayerDefs();
       comboSidebarBody.innerHTML = "";
       const list = state.orangeEnabled ? ["green", "orange"] : ["green"];
 
       list.forEach((pid) => {
         const pm = PIN_META[pid];
         const ps = state.pins[pid];
-        const notes = ps.noteIds.map((id) => NOTES_DB[id]).filter(Boolean);
+        const notes = ps.noteIds.map((id) => notesDb[id]).filter(Boolean);
 
         // 统计组合合体后每个 AI 靶心的覆盖情况
         let coveredPoints = 0;
@@ -2544,7 +2879,7 @@
         // 串联节点与层间衔接描述
         let chainHtml = "";
         notes.forEach((n, idx) => {
-          const lDef = LAYER_DEFS.find((l) => l.id === n.layerId);
+          const lDef = layerDefs.find((l) => l.id === n.layerId);
           chainHtml += `
             <div class="chain-node-row">
               <span><strong>[${lDef ? lDef.shortTag : ""}] ${escapeHtml(n.name)}</strong></span>
@@ -2628,7 +2963,9 @@
             e.stopPropagation();
             state.activePinId = pid;
             const tgText = btn.getAttribute("data-patch-tag");
-            const targetLayer = tgText.includes("采集") ? "layer_capture" : "layer_prune";
+            const targetLayer = (tgText.includes("采集") || tgText.includes("告警") || tgText.includes("监控") || tgText.includes("冷门"))
+              ? "layer_capture"
+              : "layer_prune";
             if (!state.visibleLayerIds.includes(targetLayer)) {
               state.visibleLayerIds.push(targetLayer);
             }
@@ -2642,9 +2979,10 @@
     }
 
     // =========================================================================
-    // 10. 全局刷新与窗口自适应
+    // 10. 场景池切换、全局调度与初始化
     // =========================================================================
     function renderAll() {
+      renderScenarioHeader();
       renderTargetsPool();
       renderImpossibleTriangle();
       renderPinControls();
@@ -2654,19 +2992,44 @@
       requestAnimationFrame(drawPinStrings);
     }
 
-    document.getElementById("btnResetDemo").addEventListener("click", () => {
-      state.targets = DEFAULT_TARGETS.map((t) => ({ ...t }));
+    function switchScenarioPool(poolKey) {
+      const pool = SCENARIO_POOLS[poolKey];
+      if (!pool) return;
+      state.poolId = pool.id;
+      state.targets = pool.defaultTargets.map((t) => ({ ...t }));
+      state.editingTagIdx = -1;
+      state.addingTag = false;
       state.visibleLayerIds = ["layer_core", "layer_prune"];
       state.focusedLayerId = "layer_core";
       state.activePinId = "green";
       state.orangeEnabled = false;
       state.pins.green = {
-        weights: computeComboTriangleWeights(["mem0", "openmemory-ui"]),
-        noteIds: ["mem0", "openmemory-ui"],
+        weights: computeComboTriangleWeights(pool.defaultGreenNotes),
+        noteIds: [...pool.defaultGreenNotes],
         driveMode: "manual"
       };
+      state.pins.orange = {
+        weights: computeComboTriangleWeights(pool.defaultOrangeNotes),
+        noteIds: [...pool.defaultOrangeNotes],
+        driveMode: "manual"
+      };
+      // 切池子后清空旧层 DOM 并重建
+      layersStackEl.innerHTML = "";
       setCameraZoom(0.22, "layer_core");
       renderAll();
+    }
+
+    poolSwitcherEl.querySelectorAll(".pool-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextPool = btn.getAttribute("data-pool");
+        if (nextPool !== state.poolId) {
+          switchScenarioPool(nextPool);
+        }
+      });
+    });
+
+    document.getElementById("btnResetDemo").addEventListener("click", () => {
+      switchScenarioPool(state.poolId);
     });
 
     layersStackEl.addEventListener("transitionend", () => {
@@ -2678,9 +3041,8 @@
       requestAnimationFrame(drawPinStrings);
     });
 
-    // 初始化：用默认组合 Mem0 + OpenMemory 的真实重心定位绿图钉
-    state.pins.green.weights = computeComboTriangleWeights(state.pins.green.noteIds);
-    renderAll();
+    // 初始化：用默认搜索池初始组合计算绿图钉真实重心
+    switchScenarioPool("search");
   </script>
 </body>
 </html>
