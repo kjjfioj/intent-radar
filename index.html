@@ -562,7 +562,7 @@
 
     .canvas-table-node {
       position: absolute;
-      width: 840px;
+      width: 868px;
       min-height: 445px;
       background: var(--bg);
       border: 1.5px solid var(--line);
@@ -622,8 +622,9 @@
       color: #ffffff;
     }
 
-    /* 表主体：左图 + 右侧完整无截断编号列表 */
+    /* 表主体：左图 + 32px内部引线槽 + 右侧完整无截断编号列表（保证连线绝不横穿任何文字） */
     .ctn-body {
+      position: relative;
       display: flex;
       flex: 1;
       min-height: 390px;
@@ -631,11 +632,20 @@
 
     .ctn-plot {
       position: relative;
-      width: 400px;
+      width: 392px;
       min-height: 390px;
       flex-shrink: 0;
       border-right: 1px solid var(--line-mid);
       background: var(--bg);
+    }
+
+    .ctn-gutter {
+      position: relative;
+      width: 32px;
+      flex-shrink: 0;
+      background: #fafbfc;
+      border-right: 1px dashed var(--line-light);
+      pointer-events: none;
     }
 
     .ctn-grid-svg {
@@ -681,7 +691,15 @@
       border: 2px solid #111111;
       cursor: pointer;
       pointer-events: auto;
-      transition: opacity 0.15s ease, transform 0.12s ease;
+      transition: opacity 0.15s ease, box-shadow 0.12s ease;
+    }
+
+    /* 扩大圆点隐形拾取热区，避免悬停边缘抖动触发 mouseleave/mouseenter 振荡 */
+    .cand-dot::after {
+      content: "";
+      position: absolute;
+      inset: -7px;
+      border-radius: 50%;
     }
 
     .cand-dot.in-route {
@@ -708,7 +726,13 @@
 
     .cand-dot.is-hovered,
     .cand-dot:hover {
-      transform: translate(-50%, -50%) scale(1.3);
+      box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.25);
+      z-index: 20;
+    }
+
+    .cand-dot.in-route.is-hovered,
+    .cand-dot.in-route:hover {
+      box-shadow: 0 0 0 2px currentColor, 0 0 0 5px rgba(17, 17, 17, 0.18);
       z-index: 20;
     }
 
@@ -1014,7 +1038,6 @@
       width: 375px;
       border-left: 1.5px solid var(--line);
       background: var(--bg);
-      transition: width 0.22s ease;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
@@ -1916,8 +1939,8 @@
     // =========================================================================
     // 4. 应用状态（三色路线 甲#2563eb / 乙#ea580c / 丙#16a34a + 缩放平移视口）
     // =========================================================================
-    const TABLE_CARD_WIDTH = 840;
-    const TABLE_GAP_X = 150;
+    const TABLE_CARD_WIDTH = 868;
+    const TABLE_GAP_X = 160;
 
     const ROUTE_META = [
       { id: "A", name: "路线甲", short: "甲", symbol: "●", color: "#2563eb", strokeWidth: 3 },
@@ -3061,6 +3084,7 @@
                 <span class="quad-corner bl">不如原来的</span>
                 <div class="plot-nodes-layer"></div>
               </div>
+              <div class="ctn-gutter"></div>
               <div class="ctn-side">
                 <div class="side-list"></div>
                 <div class="ctn-elim"></div>
@@ -3126,7 +3150,10 @@
           row.className = "side-row" + (isAnchor ? " is-anchor-row" : "");
           row.setAttribute("data-node-key", key);
           if (memberships.length > 0) {
-            row.style.borderLeft = `4px solid ${memberships[0].rm.color}`;
+            const leadColor = memberships[0].rm.color;
+            row.style.borderLeft = `4px solid ${leadColor}`;
+            row.style.borderRight = `3px solid ${leadColor}`;
+            row.style.borderColor = leadColor;
           }
 
           const routeBadgesHtml = memberships.map((m) =>
@@ -3201,6 +3228,19 @@
       updateGeometryAndWires(tableEvals, bestRef);
     }
 
+    // 计算元素相对祖先容器的未缩放布局偏移（完全免疫 CSS transform scale）
+    function getOffsetRelativeTo(el, ancestor) {
+      let x = 0;
+      let y = 0;
+      let cur = el;
+      while (cur && cur !== ancestor && cur instanceof HTMLElement) {
+        x += cur.offsetLeft;
+        y += cur.offsetTop;
+        cur = cur.offsetParent;
+      }
+      return { x, y };
+    }
+
     // 测量各十字表未缩放世界坐标，渲染 8px/12px 圆点与 ①②③ 编号，并绘制边框端口贝塞尔连线
     function updateGeometryAndWires(tableEvals, bestRef) {
       worldNodeMap = {};
@@ -3215,21 +3255,27 @@
         if (!cardEl) return;
 
         const plotEl = cardEl.querySelector(".ctn-plot");
+        const sideEl = cardEl.querySelector(".ctn-side");
         const gridSvg = cardEl.querySelector(".ctn-grid-svg");
         const nodesLayer = cardEl.querySelector(".plot-nodes-layer");
 
         const cardW = cardEl.offsetWidth || TABLE_CARD_WIDTH;
         const cardH = cardEl.offsetHeight || 455;
-        const plotLeftInCard = plotEl.offsetLeft;
-        const plotTopInCard = plotEl.offsetTop;
-        const plotW = plotEl.offsetWidth || 400;
+        const plotOff = getOffsetRelativeTo(plotEl, cardEl);
+        const sideOff = sideEl ? getOffsetRelativeTo(sideEl, cardEl) : { x: plotOff.x + 424, y: plotOff.y };
+        const plotLeftInCard = plotOff.x;
+        const plotTopInCard = plotOff.y;
+        const plotW = plotEl.offsetWidth || 392;
         const plotH = plotEl.offsetHeight || 390;
 
         worldTableBoxes[tbl.id] = {
+          id: tbl.id,
           left: tbl.x,
           right: tbl.x + cardW,
           top: tbl.y,
           bottom: tbl.y + cardH,
+          plotRight: tbl.x + plotLeftInCard + plotW,
+          sideLeft: tbl.x + sideOff.x,
           dividerX: tbl.x + plotLeftInCard + plotW,
           plotTop: tbl.y + plotTopInCard,
           plotBottom: tbl.y + plotTopInCard + plotH
@@ -3255,7 +3301,39 @@
 
           const wx = tbl.x + plotLeftInCard + lx;
           const wy = tbl.y + plotTopInCard + ly;
-          worldNodeMap[key] = { wx, wy, lx, ly, tableId: tbl.id, compId: cid, itemEval: it };
+
+          // 测量右侧对应列表行的精确未缩放世界坐标，供 32px 引线槽桥接与右边框端口对齐（绝不横穿文字）
+          const rowEl = cardEl.querySelector(`.side-row[data-node-key="${key}"]`);
+          let rowWy = wy;
+          let rowTopWy = wy - 18;
+          let rowBottomWy = wy + 18;
+          let rowLeftWx = tbl.x + sideOff.x + 8;
+          let rowRightWx = tbl.x + cardW - 8;
+          if (rowEl) {
+            const rOff = getOffsetRelativeTo(rowEl, cardEl);
+            const rH = rowEl.offsetHeight || 42;
+            const rW = rowEl.offsetWidth || 420;
+            rowTopWy = tbl.y + rOff.y;
+            rowBottomWy = tbl.y + rOff.y + rH;
+            rowWy = tbl.y + rOff.y + rH / 2;
+            rowLeftWx = tbl.x + rOff.x;
+            rowRightWx = tbl.x + rOff.x + rW;
+          }
+
+          worldNodeMap[key] = {
+            wx,
+            wy,
+            lx,
+            ly,
+            rowWy,
+            rowTopWy,
+            rowBottomWy,
+            rowLeftWx,
+            rowRightWx,
+            tableId: tbl.id,
+            compId: cid,
+            itemEval: it
+          };
 
           const matchedRoutes = ROUTE_META.filter((rm) =>
             state.routes[rm.id].some((s) => s.tableId === tbl.id && s.compId === cid)
@@ -3351,24 +3429,31 @@
       if (mode === "mcp" || mode === "api") {
         el.setAttribute("stroke-dasharray", "none");
       } else if (mode === "semi") {
-        el.setAttribute("stroke-dasharray", "9,6");
+        el.setAttribute("stroke-dasharray", strokeW <= 1.5 ? "6,4" : "9,5.5");
       } else if (mode === "manual") {
-        el.setAttribute("stroke-dasharray", "2,6");
+        el.setAttribute("stroke-dasharray", strokeW <= 1.5 ? "2,3.5" : "3.2,4.5");
         el.setAttribute("stroke-linecap", "round");
       } else {
         el.setAttribute("stroke-dasharray", "none");
       }
     }
 
-    function drawUnknownQuestionBadge(layer, x, y, borderColor) {
-      const g = svgEl("g", { transform: `translate(${x.toFixed(1)}, ${y.toFixed(1)})` });
+    function drawUnknownQuestionBadge(layer, x, y, borderColor, compact = false) {
+      const sz = compact ? 13 : 16;
+      const half = sz / 2;
+      const g = svgEl("g", {
+        transform: `translate(${x.toFixed(1)}, ${y.toFixed(1)})`,
+        "pointer-events": "none"
+      });
       g.appendChild(svgEl("rect", {
-        x: -8, y: -8, width: 16, height: 16, rx: 3,
-        fill: "#ffffff", stroke: borderColor || "#777777", "stroke-width": 1.5
+        x: -half, y: -half, width: sz, height: sz, rx: compact ? 2.5 : 3,
+        fill: "#ffffff", stroke: borderColor || "#777777", "stroke-width": compact ? 1 : 1.5
       }));
       const txt = svgEl("text", {
-        x: 0, y: 4, "text-anchor": "middle",
-        fill: "#222222", "font-size": "12", "font-weight": "700",
+        x: 0, y: compact ? 3.5 : 4, "text-anchor": "middle",
+        fill: compact ? "#7b8494" : "#222222",
+        "font-size": compact ? "10" : "12",
+        "font-weight": "700",
         "font-family": "ui-monospace, Consolas, monospace"
       });
       txt.textContent = "?";
@@ -3376,48 +3461,170 @@
       layer.appendChild(g);
     }
 
-    // 规则 4：点 -> 水平至本表右边框 6px 出口圆点 -> 三次贝塞尔曲线 -> 下表左边框 6px 入口圆点 -> 水平至目标点
-    function buildPortRoutedPath(srcPos, dstPos, srcBox, dstBox, outPortY, inPortY) {
-      // 若两表横向排列（常规左->右）
-      if (dstBox.left >= srcBox.left) {
+    // 表内 32px 专用引线槽桥接：圆点 -> 水平至十字图右边缘 -> 引线槽 S 曲线至对应列表行左边缘（绝不穿过任何文字）
+    function buildInternalPlotToRowD(nodePos, tableBox, targetRowY) {
+      const pRight = tableBox.plotRight;
+      const rLeft = nodePos.rowLeftWx;
+      const clampedY = clamp(
+        targetRowY !== undefined ? targetRowY : nodePos.rowWy,
+        nodePos.rowTopWy + 5,
+        nodePos.rowBottomWy - 5
+      );
+      const span = Math.max(10, (rLeft - pRight) * 0.55);
+      return (
+        `M ${nodePos.wx.toFixed(1)} ${nodePos.wy.toFixed(1)} ` +
+        `L ${pRight.toFixed(1)} ${nodePos.wy.toFixed(1)} ` +
+        `C ${(pRight + span).toFixed(1)} ${nodePos.wy.toFixed(1)}, ${(rLeft - span).toFixed(1)} ${clampedY.toFixed(1)}, ${rLeft.toFixed(1)} ${clampedY.toFixed(1)}`
+      );
+    }
+
+    // 表左边框入口水平接入圆点（若有多线错开则在前 22px 留白区内平滑过渡后水平直达目标点）
+    function buildLeftPortToDotD(nodePos, tableBox, inPortY) {
+      const inX = tableBox.left;
+      if (Math.abs(inPortY - nodePos.wy) < 0.8) {
+        return `M ${inX.toFixed(1)} ${inPortY.toFixed(1)} L ${nodePos.wx.toFixed(1)} ${nodePos.wy.toFixed(1)}`;
+      }
+      const jogEndX = Math.min(nodePos.wx - 4, inX + 24);
+      const cSpan = Math.max(6, (jogEndX - inX) * 0.5);
+      return (
+        `M ${inX.toFixed(1)} ${inPortY.toFixed(1)} ` +
+        `C ${(inX + cSpan).toFixed(1)} ${inPortY.toFixed(1)}, ${(jogEndX - cSpan).toFixed(1)} ${nodePos.wy.toFixed(1)}, ${jogEndX.toFixed(1)} ${nodePos.wy.toFixed(1)} ` +
+        `L ${nodePos.wx.toFixed(1)} ${nodePos.wy.toFixed(1)}`
+      );
+    }
+
+    function evalCubicBezierPoint(x0, y0, x1, y1, x2, y2, x3, y3, t) {
+      const mt = 1 - t;
+      const a = mt * mt * mt;
+      const b = 3 * mt * mt * t;
+      const c = 3 * mt * t * t;
+      const d = t * t * t;
+      return {
+        x: a * x0 + b * x1 + c * x2 + d * x3,
+        y: a * y0 + b * y1 + c * y2 + d * y3
+      };
+    }
+
+    // 检测两张左右表之间是否夹了另一张中间表（用于跨表跳连绕顶弧线 & 悬停邻表过滤）
+    function findInterveningTables(leftBox, rightBox) {
+      return Object.values(worldTableBoxes).filter((b) => {
+        if (b.id === leftBox.id || b.id === rightBox.id) return false;
+        const horizBetween = b.left < rightBox.left - 20 && b.right > leftBox.right + 20 &&
+          b.left >= leftBox.left + 40 && b.right <= rightBox.right - 40;
+        const vertOverlap = b.bottom > Math.min(leftBox.top, rightBox.top) - 20 &&
+          b.top < Math.max(leftBox.bottom, rightBox.bottom) + 20;
+        return horizBetween && vertOverlap;
+      });
+    }
+
+    // 空间感知端口连线（支持左->右、右->左悬停/反连、上下叠放）：
+    // - 靠左的表永远从其右边框端口出入（经 32px 引线槽对齐列表行，零文字遮挡）
+    // - 靠右的表永远从其左边框端口出入（直接水平连入左侧十字坐标图圆点，零文字遮挡）
+    // - 外部跨表贝塞尔段单独返回 externalD，使点击热区 .seg-hit-line 仅存在于表外空白走廊，绝不拦截表内鼠标悬停！
+    function buildPortRoutedPath(srcPos, dstPos, srcBox, dstBox, srcPortY, dstPortY, opts = {}) {
+      const includeLeftBridge = opts.includeLeftBridge !== false;
+      const midT = opts.midT !== undefined ? opts.midT : 0.5;
+
+      // 情况 1：src 在左，dst 在右（常规左 -> 右）
+      if (dstBox.left >= srcBox.right - 28) {
         const outX = srcBox.right;
+        const outY = srcPortY !== undefined ? srcPortY : srcPos.rowWy;
         const inX = dstBox.left;
-        const jogOutX = srcBox.dividerX - 12;
-        const jogInX = inX + 12;
-        const ctrl = Math.max(58, Math.abs(inX - outX) * 0.45);
+        const inY = dstPortY !== undefined ? dstPortY : dstPos.wy;
 
-        const internalOutD = Math.abs(outPortY - srcPos.wy) < 1
-          ? `M ${srcPos.wx.toFixed(1)} ${srcPos.wy.toFixed(1)} L ${outX.toFixed(1)} ${outPortY.toFixed(1)}`
-          : `M ${srcPos.wx.toFixed(1)} ${srcPos.wy.toFixed(1)} L ${jogOutX.toFixed(1)} ${srcPos.wy.toFixed(1)} L ${(jogOutX + 10).toFixed(1)} ${outPortY.toFixed(1)} L ${outX.toFixed(1)} ${outPortY.toFixed(1)}`;
+        const leftInternalD = includeLeftBridge
+          ? `${buildInternalPlotToRowD(srcPos, srcBox, outY)} M ${srcPos.rowRightWx.toFixed(1)} ${outY.toFixed(1)} L ${outX.toFixed(1)} ${outY.toFixed(1)}`
+          : `M ${srcPos.rowRightWx.toFixed(1)} ${outY.toFixed(1)} L ${outX.toFixed(1)} ${outY.toFixed(1)}`;
+        const rightInternalD = buildLeftPortToDotD(dstPos, dstBox, inY);
 
-        const bezierD = `M ${outX.toFixed(1)} ${outPortY.toFixed(1)} C ${(outX + ctrl).toFixed(1)} ${outPortY.toFixed(1)}, ${(inX - ctrl).toFixed(1)} ${inPortY.toFixed(1)}, ${inX.toFixed(1)} ${inPortY.toFixed(1)}`;
-
-        const internalInD = Math.abs(inPortY - dstPos.wy) < 1
-          ? `M ${inX.toFixed(1)} ${inPortY.toFixed(1)} L ${dstPos.wx.toFixed(1)} ${dstPos.wy.toFixed(1)}`
-          : `M ${inX.toFixed(1)} ${inPortY.toFixed(1)} L ${jogInX.toFixed(1)} ${inPortY.toFixed(1)} L ${(jogInX + 10).toFixed(1)} ${dstPos.wy.toFixed(1)} L ${dstPos.wx.toFixed(1)} ${dstPos.wy.toFixed(1)}`;
+        const blockers = findInterveningTables(srcBox, dstBox);
+        let externalD;
+        let mid;
+        if (blockers.length > 0) {
+          const archY = Math.min(srcBox.top, dstBox.top, ...blockers.map((b) => b.top)) - 44;
+          const c1x = outX + 70;
+          const c2x = inX - 70;
+          externalD = `M ${outX.toFixed(1)} ${outY.toFixed(1)} C ${c1x.toFixed(1)} ${archY.toFixed(1)}, ${c2x.toFixed(1)} ${archY.toFixed(1)}, ${inX.toFixed(1)} ${inY.toFixed(1)}`;
+          mid = evalCubicBezierPoint(outX, outY, c1x, archY, c2x, archY, inX, inY, midT);
+        } else {
+          const ctrl = clamp(Math.abs(inX - outX) * 0.45, 52, 240);
+          externalD = `M ${outX.toFixed(1)} ${outY.toFixed(1)} C ${(outX + ctrl).toFixed(1)} ${outY.toFixed(1)}, ${(inX - ctrl).toFixed(1)} ${inY.toFixed(1)}, ${inX.toFixed(1)} ${inY.toFixed(1)}`;
+          mid = evalCubicBezierPoint(outX, outY, outX + ctrl, outY, inX - ctrl, inY, inX, inY, midT);
+        }
 
         return {
-          fullD: `${internalOutD} ${bezierD} ${internalInD}`,
-          outPort: { x: outX, y: outPortY },
-          inPort: { x: inX, y: inPortY },
-          mid: { x: (outX + inX) / 2, y: (outPortY + inPortY) / 2 }
+          internalD: `${leftInternalD} ${rightInternalD}`,
+          externalD,
+          fullD: `${leftInternalD} ${externalD} ${rightInternalD}`,
+          outPort: { x: outX, y: outY },
+          inPort: { x: inX, y: inY },
+          mid
         };
       }
 
-      // 若用户将目标表拖到了源表左侧（反向右->左：仍走源表右出口 -> 大弧度贝塞尔 -> 目标表左入口，保证端口语义一致）
-      const outX = srcBox.right;
+      // 情况 2：src 在右，dst 在左（如悬停右表节点查看左表潜在线，或从右表反向连往左表）
+      // 必须从右表【左边框】连往左表【右边框】，直接跨越中间空白走廊，严禁绕表外大圈横穿两表文字！
+      if (srcBox.left >= dstBox.right - 28) {
+        const rightPortX = srcBox.left;
+        const rightPortY = srcPortY !== undefined ? srcPortY : srcPos.wy;
+        const leftPortX = dstBox.right;
+        const leftPortY = dstPortY !== undefined ? dstPortY : dstPos.rowWy;
+
+        const rightInternalD = buildLeftPortToDotD(srcPos, srcBox, rightPortY);
+        const leftInternalD = includeLeftBridge
+          ? `${buildInternalPlotToRowD(dstPos, dstBox, leftPortY)} M ${dstPos.rowRightWx.toFixed(1)} ${leftPortY.toFixed(1)} L ${leftPortX.toFixed(1)} ${leftPortY.toFixed(1)}`
+          : `M ${dstPos.rowRightWx.toFixed(1)} ${leftPortY.toFixed(1)} L ${leftPortX.toFixed(1)} ${leftPortY.toFixed(1)}`;
+
+        const blockers = findInterveningTables(dstBox, srcBox);
+        let externalD;
+        let mid;
+        if (blockers.length > 0) {
+          const archY = Math.min(srcBox.top, dstBox.top, ...blockers.map((b) => b.top)) - 44;
+          const c1x = rightPortX - 70;
+          const c2x = leftPortX + 70;
+          externalD = `M ${rightPortX.toFixed(1)} ${rightPortY.toFixed(1)} C ${c1x.toFixed(1)} ${archY.toFixed(1)}, ${c2x.toFixed(1)} ${archY.toFixed(1)}, ${leftPortX.toFixed(1)} ${leftPortY.toFixed(1)}`;
+          mid = evalCubicBezierPoint(rightPortX, rightPortY, c1x, archY, c2x, archY, leftPortX, leftPortY, midT);
+        } else {
+          const ctrl = clamp(Math.abs(rightPortX - leftPortX) * 0.45, 52, 240);
+          externalD = `M ${rightPortX.toFixed(1)} ${rightPortY.toFixed(1)} C ${(rightPortX - ctrl).toFixed(1)} ${rightPortY.toFixed(1)}, ${(leftPortX + ctrl).toFixed(1)} ${leftPortY.toFixed(1)}, ${leftPortX.toFixed(1)} ${leftPortY.toFixed(1)}`;
+          mid = evalCubicBezierPoint(rightPortX, rightPortY, rightPortX - ctrl, rightPortY, leftPortX + ctrl, leftPortY, leftPortX, leftPortY, midT);
+        }
+
+        return {
+          internalD: `${rightInternalD} ${leftInternalD}`,
+          externalD,
+          fullD: `${rightInternalD} ${externalD} ${leftInternalD}`,
+          outPort: { x: rightPortX, y: rightPortY },
+          inPort: { x: leftPortX, y: leftPortY },
+          mid
+        };
+      }
+
+      // 情况 3：两表被用户拖拽为上下垂直叠放 -> 统一走两表左侧坐标图外边框 C 型弧线，同样零文字遮挡
+      const outX = srcBox.left;
+      const outY = srcPortY !== undefined ? srcPortY : srcPos.wy;
       const inX = dstBox.left;
-      const ctrl = 90;
-      const fullD =
-        `M ${srcPos.wx.toFixed(1)} ${srcPos.wy.toFixed(1)} L ${outX.toFixed(1)} ${outPortY.toFixed(1)} ` +
-        `C ${(outX + ctrl).toFixed(1)} ${outPortY.toFixed(1)}, ${(inX - ctrl).toFixed(1)} ${inPortY.toFixed(1)}, ${inX.toFixed(1)} ${inPortY.toFixed(1)} ` +
-        `L ${dstPos.wx.toFixed(1)} ${dstPos.wy.toFixed(1)}`;
+      const inY = dstPortY !== undefined ? dstPortY : dstPos.wy;
+      const arcX = Math.min(outX, inX) - 72;
+      const internalA = buildLeftPortToDotD(srcPos, srcBox, outY);
+      const internalB = buildLeftPortToDotD(dstPos, dstBox, inY);
+      const externalD = `M ${outX.toFixed(1)} ${outY.toFixed(1)} C ${arcX.toFixed(1)} ${outY.toFixed(1)}, ${arcX.toFixed(1)} ${inY.toFixed(1)}, ${inX.toFixed(1)} ${inY.toFixed(1)}`;
+      const mid = evalCubicBezierPoint(outX, outY, arcX, outY, arcX, inY, inX, inY, midT);
       return {
-        fullD,
-        outPort: { x: outX, y: outPortY },
-        inPort: { x: inX, y: inPortY },
-        mid: { x: (outX + inX) / 2, y: (outPortY + inPortY) / 2 }
+        internalD: `${internalA} ${internalB}`,
+        externalD,
+        fullD: `${internalA} ${externalD} ${internalB}`,
+        outPort: { x: outX, y: outY },
+        inPort: { x: inX, y: inY },
+        mid
       };
+    }
+
+    // 判断两表对于某个接口端点各自使用哪侧边框（"right" 走列表行 Y，"left" 走圆点 Y）
+    function getSegmentPortSides(srcBox, dstBox) {
+      if (dstBox.left >= srcBox.right - 28) return { srcSide: "right", dstSide: "left" };
+      if (srcBox.left >= dstBox.right - 28) return { srcSide: "left", dstSide: "right" };
+      return { srcSide: "left", dstSide: "left" };
     }
 
     function renderBorderPortWires(bestRef) {
@@ -3425,7 +3632,7 @@
       refWireLayer.innerHTML = "";
       routeWireLayer.innerHTML = "";
 
-      // 1) 缺口补位待定灰线（同样从源表右端口连向新表左端口）
+      // 1) 缺口补位待定灰线（经源表引线槽与右边框端口连向补位表左边框端口）
       if (state.pendingWire) {
         const pw = state.pendingWire;
         const srcPos = worldNodeMap[`${pw.fromTableId}::${pw.fromCompId}`];
@@ -3433,13 +3640,14 @@
         const dstBox = worldTableBoxes[pw.toTableId];
         if (srcPos && srcBox && dstBox) {
           const outX = srcBox.right;
-          const outY = srcPos.wy;
+          const outY = srcPos.rowWy;
           const inX = dstBox.left;
           const inY = (dstBox.plotTop + dstBox.plotBottom) / 2;
-          const ctrl = Math.max(55, Math.abs(inX - outX) * 0.45);
-          const d = `M ${srcPos.wx.toFixed(1)} ${outY.toFixed(1)} L ${outX.toFixed(1)} ${outY.toFixed(1)} C ${(outX + ctrl).toFixed(1)} ${outY.toFixed(1)}, ${(inX - ctrl).toFixed(1)} ${inY.toFixed(1)}, ${inX.toFixed(1)} ${inY.toFixed(1)}`;
+          const ctrl = clamp(Math.abs(inX - outX) * 0.45, 52, 220);
+          const bridgeD = buildInternalPlotToRowD(srcPos, srcBox, outY);
+          const extD = `M ${srcPos.rowRightWx.toFixed(1)} ${outY.toFixed(1)} L ${outX.toFixed(1)} ${outY.toFixed(1)} C ${(outX + ctrl).toFixed(1)} ${outY.toFixed(1)}, ${(inX - ctrl).toFixed(1)} ${inY.toFixed(1)}, ${inX.toFixed(1)} ${inY.toFixed(1)}`;
           pendingWireLayer.appendChild(svgEl("path", {
-            d, fill: "none", stroke: "#888888", "stroke-width": 2, "stroke-dasharray": "6,5"
+            d: `${bridgeD} ${extD}`, fill: "none", stroke: "#888888", "stroke-width": 2, "stroke-dasharray": "6,5"
           }));
           pendingWireLayer.appendChild(svgEl("circle", { cx: outX, cy: outY, r: 3, fill: "#888888" }));
           pendingWireLayer.appendChild(svgEl("circle", { cx: inX, cy: inY, r: 3, fill: "#888888" }));
@@ -3456,7 +3664,10 @@
           const boxA = worldTableBoxes[sA.tableId];
           const boxB = worldTableBoxes[sB.tableId];
           if (posA && posB && boxA && boxB) {
-            const routed = buildPortRoutedPath(posA, posB, boxA, boxB, posA.wy - 6, posB.wy - 6);
+            const sides = getSegmentPortSides(boxA, boxB);
+            const pyA = (sides.srcSide === "right" ? posA.rowWy : posA.wy) - 5;
+            const pyB = (sides.dstSide === "right" ? posB.rowWy : posB.wy) - 5;
+            const routed = buildPortRoutedPath(posA, posB, boxA, boxB, pyA, pyB);
             refWireLayer.appendChild(svgEl("path", {
               d: routed.fullD, fill: "none", stroke: "#9ca3af", "stroke-width": 2, "stroke-dasharray": "6,5"
             }));
@@ -3464,10 +3675,9 @@
         }
       }
 
-      // 3) 收集甲/乙/丙所有跨表线段，统一按各表左右边框错开出入口 Y 坐标
+      // 3) 收集甲/乙/丙所有跨表线段，统一按各表左/右边框分别错开出入口 Y 坐标
       const allSegDescs = [];
-      const outByTable = {};
-      const inByTable = {};
+      const portsByTableSide = {}; // key = `${tableId}::left|right`
 
       ROUTE_META.forEach((rm, routeOrder) => {
         const steps = state.routes[rm.id];
@@ -3479,6 +3689,13 @@
           const pA = validPts[i];
           const pB = validPts[i + 1];
           if (pA.s.tableId === pB.s.tableId) continue;
+          const boxA = worldTableBoxes[pA.s.tableId];
+          const boxB = worldTableBoxes[pB.s.tableId];
+          if (!boxA || !boxB) continue;
+
+          const { srcSide, dstSide } = getSegmentPortSides(boxA, boxB);
+          const desA = srcSide === "right" ? pA.pos.rowWy : pA.pos.wy;
+          const desB = dstSide === "right" ? pB.pos.rowWy : pB.pos.wy;
 
           const segObj = {
             rm,
@@ -3488,35 +3705,45 @@
             dstPos: pB.pos,
             srcTableId: pA.s.tableId,
             dstTableId: pB.s.tableId,
+            srcSide,
+            dstSide,
             lk: getLink(pA.s.compId, pB.s.compId),
-            outReq: { desiredY: pA.pos.wy, order: routeOrder, portY: pA.pos.wy },
-            inReq:  { desiredY: pB.pos.wy, order: routeOrder, portY: pB.pos.wy }
+            outReq: { desiredY: desA, order: routeOrder, portY: desA },
+            inReq:  { desiredY: desB, order: routeOrder, portY: desB }
           };
 
           allSegDescs.push(segObj);
-          (outByTable[segObj.srcTableId] = outByTable[segObj.srcTableId] || []).push(segObj.outReq);
-          (inByTable[segObj.dstTableId] = inByTable[segObj.dstTableId] || []).push(segObj.inReq);
+          const kA = `${segObj.srcTableId}::${srcSide}`;
+          const kB = `${segObj.dstTableId}::${dstSide}`;
+          (portsByTableSide[kA] = portsByTableSide[kA] || []).push(segObj.outReq);
+          (portsByTableSide[kB] = portsByTableSide[kB] || []).push(segObj.inReq);
         }
       });
 
-      Object.entries(outByTable).forEach(([tId, reqs]) => {
+      Object.entries(portsByTableSide).forEach(([key, reqs]) => {
+        const [tId, side] = key.split("::");
         const box = worldTableBoxes[tId];
-        if (box) assignStaggeredPorts(reqs, box.plotTop + 14, box.plotBottom - 14, 14);
-      });
-      Object.entries(inByTable).forEach(([tId, reqs]) => {
-        const box = worldTableBoxes[tId];
-        if (box) assignStaggeredPorts(reqs, box.plotTop + 14, box.plotBottom - 14, 14);
+        if (!box) return;
+        if (side === "left") {
+          assignStaggeredPorts(reqs, box.plotTop + 14, box.plotBottom - 14, 14);
+        } else {
+          assignStaggeredPorts(reqs, box.plotTop + 10, box.bottom - 18, 10);
+        }
       });
 
-      // 按路线分组渲染 `<g data-route-wire="A|B|C">` 便于悬停/选中时对无关路线降到 0.3 透明度
+      // 按路线分组渲染 `<g data-route-wire="A|B|C">`
       ROUTE_META.forEach((rm) => {
         const gRoute = svgEl("g", { "data-route-wire": rm.id });
         const segs = allSegDescs.filter((s) => s.rm.id === rm.id);
+        const rightBridgedNodes = new Set();
 
         segs.forEach((seg) => {
           const srcBox = worldTableBoxes[seg.srcTableId];
           const dstBox = worldTableBoxes[seg.dstTableId];
           if (!srcBox || !dstBox) return;
+
+          if (seg.srcSide === "right") rightBridgedNodes.add(`${seg.srcTableId}::${seg.srcPos.compId}`);
+          if (seg.dstSide === "right") rightBridgedNodes.add(`${seg.dstTableId}::${seg.dstPos.compId}`);
 
           const routed = buildPortRoutedPath(
             seg.srcPos,
@@ -3527,16 +3754,16 @@
             seg.inReq.portY
           );
 
-          // 宽透明点击热区：支持点击某段重连
+          // 关键修复：宽透明点击热区仅绑定在表外空白走廊的 externalD 上，绝不覆盖表内圆点与文字列表！
           const hit = svgEl("path", {
-            d: routed.fullD,
+            d: routed.externalD,
             fill: "none",
             stroke: "transparent",
             "stroke-width": 14,
             class: "seg-hit-line"
           });
           const tt = svgEl("title", {});
-          tt.textContent = `${rm.name} [${LINK_LABEL[seg.lk.mode]}]：点击此段可断开重连`;
+          tt.textContent = `${rm.name} [${LINK_LABEL[seg.lk.mode]}]：点击此跨表段可断开重连`;
           hit.appendChild(tt);
           hit.addEventListener("mouseenter", () => {
             state.hoveredRouteId = rm.id;
@@ -3557,33 +3784,68 @@
           });
           gRoute.appendChild(hit);
 
-          // 3px 彩色路线线条（按衔接方式实线/虚线/点线/灰+?）
-          const vis = svgEl("path", { d: routed.fullD, fill: "none" });
+          // 3px 彩色路线线条（表内引线 + 跨表贝塞尔均为 pointer-events: none）
+          const vis = svgEl("path", {
+            d: routed.fullD,
+            fill: "none",
+            "pointer-events": "none"
+          });
           applyWireStrokePattern(vis, seg.lk.mode, rm.color, rm.strokeWidth);
           gRoute.appendChild(vis);
 
-          // 6px 直径（半径 3px）右边框出口圆点 & 左边框入口圆点
+          // 6px 直径（半径 3px）表边框出入口圆点
           gRoute.appendChild(svgEl("circle", {
             cx: routed.outPort.x, cy: routed.outPort.y, r: 3,
-            fill: rm.color, stroke: "#ffffff", "stroke-width": 1
+            fill: rm.color, stroke: "#ffffff", "stroke-width": 1,
+            "pointer-events": "none"
           }));
           gRoute.appendChild(svgEl("circle", {
             cx: routed.inPort.x, cy: routed.inPort.y, r: 3,
-            fill: rm.color, stroke: "#ffffff", "stroke-width": 1
+            fill: rm.color, stroke: "#ffffff", "stroke-width": 1,
+            "pointer-events": "none"
           }));
 
           if (seg.lk.mode === "unknown") {
-            drawUnknownQuestionBadge(gRoute, routed.mid.x, routed.mid.y, rm.color);
+            drawUnknownQuestionBadge(gRoute, routed.mid.x, routed.mid.y, rm.color, false);
           }
+        });
+
+        // 对该路线中尚未向右桥接的终点（或单表选中点），也在其所在表 32px 引线槽内补画圆点->列表行桥接线，静态一眼看清连到了哪一行
+        state.routes[rm.id].forEach((step) => {
+          const nKey = `${step.tableId}::${step.compId}`;
+          if (rightBridgedNodes.has(nKey)) return;
+          const pos = worldNodeMap[nKey];
+          const box = worldTableBoxes[step.tableId];
+          if (!pos || !box) return;
+          const termBridge = svgEl("path", {
+            d: buildInternalPlotToRowD(pos, box, pos.rowWy),
+            fill: "none",
+            stroke: rm.color,
+            "stroke-width": 2,
+            "stroke-opacity": "0.75",
+            "pointer-events": "none"
+          });
+          gRoute.appendChild(termBridge);
         });
 
         routeWireLayer.appendChild(gRoute);
       });
     }
 
-    // 悬停节点与列表双向联动 + 规则 6（1px 浅灰潜在线）+ 规则 5（无关点和线降到 0.3 透明度）
+    // 悬停节点与列表双向联动（含 40ms 跨行防抖，彻底消除滑过行间隙时的闪烁漂移）
+    let hoverClearTimer = null;
+
     function setHoverNode(tableId, compId, clientX, clientY) {
+      if (hoverClearTimer) {
+        clearTimeout(hoverClearTimer);
+        hoverClearTimer = null;
+      }
+      const prev = state.hoveredNode;
       state.hoveredNode = { tableId, compId, clientX, clientY };
+      if (prev && prev.tableId === tableId && prev.compId === compId) {
+        positionHoverCard(clientX, clientY);
+        return;
+      }
       syncDimmingAndHover();
     }
 
@@ -3595,19 +3857,55 @@
     }
 
     function clearHoverNode(tableId, compId) {
-      if (state.hoveredNode && state.hoveredNode.tableId === tableId && state.hoveredNode.compId === compId) {
-        state.hoveredNode = null;
-        syncDimmingAndHover();
-      }
+      if (hoverClearTimer) clearTimeout(hoverClearTimer);
+      hoverClearTimer = setTimeout(() => {
+        hoverClearTimer = null;
+        if (state.hoveredNode && state.hoveredNode.tableId === tableId && state.hoveredNode.compId === compId) {
+          state.hoveredNode = null;
+          syncDimmingAndHover();
+        }
+      }, 40);
     }
 
     function positionHoverCard(cx, cy) {
       if (!cx && !cy) return;
-      let left = cx + 16;
-      if (left + 290 > window.innerWidth) left = cx - 296;
-      let top = clamp(cy - 20, 12, window.innerHeight - 170);
-      hoverCard.style.left = `${left}px`;
-      hoverCard.style.top = `${top}px`;
+      const vpRect = canvasViewport.getBoundingClientRect();
+      const cardW = 284;
+      const cardH = hoverCard.offsetHeight || 152;
+      const minLeft = Math.max(12, vpRect.left + 12);
+      const maxLeft = Math.max(minLeft, Math.min(window.innerWidth - cardW - 12, vpRect.right - cardW - 12));
+
+      // 优先贴在当前悬停十字表下边缘或上边缘之外的留白区，100% 不遮挡表内任何文字、圆点与表间连线
+      let placedOutsideTable = false;
+      let top = cy + 20;
+      let left = clamp(cx - cardW / 2, minLeft, maxLeft);
+
+      if (state.hoveredNode) {
+        const tblEl = tablesLayer.querySelector(`.canvas-table-node[data-table-id="${state.hoveredNode.tableId}"]`);
+        if (tblEl) {
+          const tblRect = tblEl.getBoundingClientRect();
+          if (tblRect.bottom + 10 + cardH <= window.innerHeight - 10) {
+            top = tblRect.bottom + 10;
+            placedOutsideTable = true;
+          } else if (tblRect.top - 10 - cardH >= vpRect.top + 8) {
+            top = tblRect.top - cardH - 10;
+            placedOutsideTable = true;
+          }
+        }
+      }
+
+      if (!placedOutsideTable) {
+        if (top + cardH > window.innerHeight - 12) {
+          top = Math.max(12, cy - cardH - 16);
+        }
+        left = cx + 18;
+        if (left > maxLeft) {
+          left = Math.max(minLeft, cx - cardW - 18);
+        }
+      }
+
+      hoverCard.style.left = `${Math.round(left)}px`;
+      hoverCard.style.top = `${Math.round(top)}px`;
     }
 
     function syncDimmingAndHover() {
@@ -3629,8 +3927,6 @@
         });
 
         const srcBox = worldTableBoxes[src.tableId];
-        const otherEntries = Object.entries(worldNodeMap).filter(([_, p]) => p.tableId !== src.tableId);
-
         canvasWorld.classList.add("is-dimming");
 
         // 路线线层整体降噪到 0.3
@@ -3638,22 +3934,71 @@
           g.setAttribute("opacity", "0.3");
         });
 
-        // 规则 6：1px 浅灰潜在线（同样走边框端口，与 3px 彩色路线截然区分）
-        otherEntries.forEach(([tKey, tPos]) => {
-          document.querySelectorAll(`[data-node-key="${tKey}"]`).forEach((el) => el.classList.add("keep-full"));
-          const dstBox = worldTableBoxes[tPos.tableId];
-          if (!srcBox || !dstBox) return;
+        if (srcBox) {
+          // 悬停节点自身始终画出圆点 <-> 列表行 1px 桥接，强化点行对应
+          hoverWireLayer.appendChild(svgEl("path", {
+            d: buildInternalPlotToRowD(src, srcBox, src.rowWy),
+            fill: "none",
+            stroke: "#94a3b8",
+            "stroke-width": 1.2,
+            "pointer-events": "none"
+          }));
 
-          const lk = getLink(src.compId, tPos.compId);
-          const routed = buildPortRoutedPath(src, tPos, srcBox, dstBox, src.wy, tPos.wy);
-          const p = svgEl("path", { d: routed.fullD, fill: "none" });
-          applyWireStrokePattern(p, lk.mode, "#b8bec8", 1);
-          hoverWireLayer.appendChild(p);
+          // 按目标表分组：仅向无中间表遮挡的相邻表扇出 1px 浅灰潜在线，并错开目标端口与 ? 标记
+          const otherTables = Object.values(worldTableBoxes).filter((b) => {
+            if (b.id === src.tableId) return false;
+            if (b.left >= srcBox.right - 28) return findInterveningTables(srcBox, b).length === 0;
+            if (srcBox.left >= b.right - 28) return findInterveningTables(b, srcBox).length === 0;
+            return true;
+          });
 
-          if (lk.mode === "unknown") {
-            drawUnknownQuestionBadge(hoverWireLayer, routed.mid.x, routed.mid.y, "#b8bec8");
-          }
-        });
+          otherTables.forEach((dstBox) => {
+            const sides = getSegmentPortSides(srcBox, dstBox);
+            const targets = Object.entries(worldNodeMap)
+              .filter(([_, p]) => p.tableId === dstBox.id)
+              .map(([tKey, tPos], idx) => ({
+                tKey,
+                tPos,
+                req: {
+                  desiredY: sides.dstSide === "right" ? tPos.rowWy : tPos.wy,
+                  order: idx,
+                  portY: sides.dstSide === "right" ? tPos.rowWy : tPos.wy
+                }
+              }));
+
+            if (sides.dstSide === "left") {
+              assignStaggeredPorts(targets.map((t) => t.req), dstBox.plotTop + 12, dstBox.plotBottom - 12, 11);
+            } else {
+              assignStaggeredPorts(targets.map((t) => t.req), dstBox.plotTop + 10, dstBox.bottom - 18, 10);
+            }
+
+            const srcPortY = sides.srcSide === "right" ? src.rowWy : src.wy;
+            const totalT = Math.max(1, targets.length - 1);
+
+            targets.forEach((item, idx) => {
+              document.querySelectorAll(`[data-node-key="${item.tKey}"]`).forEach((el) => el.classList.add("keep-full"));
+              const lk = getLink(src.compId, item.tPos.compId);
+              // 目标侧若走右边框（即悬停右表看左表），连到左表各行右边框即可，不在左表引线槽内叠画 7 条交叉线
+              const midT = 0.42 + (idx / totalT) * 0.16;
+              const routed = buildPortRoutedPath(src, item.tPos, srcBox, dstBox, srcPortY, item.req.portY, {
+                includeLeftBridge: sides.srcSide === "right",
+                midT
+              });
+
+              const p = svgEl("path", {
+                d: routed.fullD,
+                fill: "none",
+                "pointer-events": "none"
+              });
+              applyWireStrokePattern(p, lk.mode, "#b8bec8", 1);
+              hoverWireLayer.appendChild(p);
+
+              if (lk.mode === "unknown") {
+                drawUnknownQuestionBadge(hoverWireLayer, routed.mid.x, routed.mid.y, "#cbd5e1", true);
+              }
+            });
+          });
+        }
 
         // 悬停优缺点卡片
         const part = src.itemEval.part;
@@ -3775,14 +4120,29 @@
       return "■".repeat(n) + "□".repeat(3 - n);
     }
 
+    let lastDrawerColClass = "";
+
     function renderSummaryDrawer(routeEvals) {
       const activeRoutes = ROUTE_META.map((rm) => routeEvals[rm.id]).filter(Boolean);
       drawerTopTitle.textContent = `路线结算对比（${activeRoutes.length}/3 条）`;
 
+      let nextColClass = state.drawerCollapsed ? "collapsed" : "cols-1";
       summaryDrawer.classList.remove("cols-2", "cols-3");
       if (!state.drawerCollapsed) {
-        if (activeRoutes.length === 2) summaryDrawer.classList.add("cols-2");
-        else if (activeRoutes.length >= 3) summaryDrawer.classList.add("cols-3");
+        if (activeRoutes.length === 2) {
+          summaryDrawer.classList.add("cols-2");
+          nextColClass = "cols-2";
+        } else if (activeRoutes.length >= 3) {
+          summaryDrawer.classList.add("cols-3");
+          nextColClass = "cols-3";
+        }
+      }
+      const drawerChanged = Boolean(lastDrawerColClass && lastDrawerColClass !== nextColClass);
+      lastDrawerColClass = nextColClass;
+      if (drawerChanged) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => fitCanvasToScreen());
+        });
       }
 
       closeDiffArea.innerHTML = "";
@@ -3988,8 +4348,10 @@
       });
     }
 
-    summaryDrawer.addEventListener("transitionend", () => {
-      fitCanvasToScreen();
+    summaryDrawer.addEventListener("transitionend", (e) => {
+      if (e.target === summaryDrawer && e.propertyName === "width") {
+        fitCanvasToScreen();
+      }
     });
 
     window.addEventListener("keydown", (e) => {
